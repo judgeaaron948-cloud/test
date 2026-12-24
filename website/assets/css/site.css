@@ -214,7 +214,9 @@ button { font: inherit; color: inherit; }
   .hero h1 .line { white-space: normal; }
   .hero-lede { font-size: 1rem; }
   .hero-actions .btn { width: 100%; }
-  .scene-tabs { justify-content: flex-start; }
+  .scene-tabs { flex-wrap: wrap; overflow: visible; gap: .1rem .2rem; }
+  .scene-tab { padding: .55rem .7rem; font-size: .86rem; }
+  .scene-tab::after { left: .7rem; right: .7rem; }
   .news-pill span:last-child { display: none; }
   .hero-proof { flex-direction: column; gap: .6rem; }
 }
@@ -223,7 +225,7 @@ button { font: inherit; color: inherit; }
 
 .dc {
   --fit-width: 820;
-  position: relative; flex: none; width: 820px; height: 600px; overflow: hidden;
+  position: relative; flex: none; width: 820px; height: 660px; overflow: hidden;
   display: grid; grid-template-columns: 72px 224px minmax(0, 1fr);
   border: 1px solid rgba(255, 255, 255, .08); border-radius: 14px; background: #313338;
   box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .9), 0 0 0 1px rgba(0, 0, 0, .4);
@@ -273,10 +275,11 @@ button { font: inherit; color: inherit; }
 
 /* Phones see the chat only, at a readable size, like Discord mobile. */
 @media (max-width: 640px) {
-  .dc { --fit-width: 470; width: 470px; height: 640px; grid-template-columns: minmax(0, 1fr); }
+  .dc { --fit-width: 400; width: 400px; height: 620px; grid-template-columns: minmax(0, 1fr); }
   .dc-servers, .dc-side { display: none; }
   .dc-top .topic { display: none; }
 }
+
 
 /* Messages */
 .dc-msg { position: relative; display: none; margin-top: 16px; padding: 2px 16px 2px 72px; }
@@ -347,6 +350,49 @@ button { font: inherit; color: inherit; }
 .dc-msg.in .stagger:nth-child(6) { animation-delay: .25s; }
 @keyframes field-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
+/* The bot's own emoji, at the sizes Discord draws them. */
+.dc img.e, .dc-card img.e { display: inline-block; width: 20px; height: 20px; margin: 0 1px; vertical-align: -5px; object-fit: contain; }
+.dc-embed img.e { width: 18px; height: 18px; vertical-align: -4px; }
+.dc-embed .stars img.e { width: 16px; height: 16px; vertical-align: -3px; }
+.dc-text b { color: #f2f3f5; font-weight: 600; }
+.dc-sub { color: #949ba4; font-size: 13px; line-height: 18px; }
+.dc img.e + .dc-btn, .dc-sub img.e { width: 16px; height: 16px; margin-right: 3px; vertical-align: -3px; }
+.dc-ed .stars { display: inline-flex; gap: 0; vertical-align: 0; }
+.dc-ed .stars img.e { margin: 0; }
+.dc-ed a, .dc-v2 a { color: #00a8fc; cursor: pointer; }
+/* A pick in Discord's own embed colour: its colour bar disappears into the embed. */
+.dc-embed.blend { --c: #2b2d31; }
+.dc-embed.blend .dc-ed p + p, .dc-embed.blend .dc-ed .dc-quote + p { margin-top: 2px; }
+.dc-embed.blend .dc-quote { margin: 4px 0 2px; }
+.dc-ed h3 img.e { width: 22px; height: 22px; vertical-align: -5px; }
+
+/* Components V2: a container with an optional accent strip. */
+.dc-v2 {
+  --accent: transparent;
+  position: relative; max-width: 520px; margin-top: 4px; padding: 14px 16px 14px 18px;
+  border: 1px solid #3f4147; border-radius: 8px; background: #2b2d31; color: #dbdee1; font-size: 15px; line-height: 20px;
+  transition: border-color .35s;
+}
+.dc-v2::before { content: ''; position: absolute; left: -1px; top: -1px; bottom: -1px; width: 4px; border-radius: 8px 0 0 8px; background: var(--accent); transition: background-color .35s; }
+.dc-v2 > * + * { margin-top: 8px; }
+.dc-v2 p { margin: 0; }
+.dc-v2 h2, .dc-v2 h3 { margin: 0; color: #f2f3f5; }
+.dc-v2 h2 { font-size: 20px; line-height: 26px; }
+.dc-v2 h3 { font-size: 16px; line-height: 22px; }
+.dc-v2 h2 img.e { width: 26px; height: 26px; vertical-align: -6px; }
+.dc-v2 h3 img.e { width: 22px; height: 22px; vertical-align: -5px; }
+.dc-v2 > .dc-sep { height: 1px; margin: 12px 0; background: #3f4147; }
+.dc-v2 > .dc-sep + * { margin-top: 0; }
+.dc-v2 .dc-row { margin-top: 8px; }
+.dc-v2 .dc-select { pointer-events: none; }
+.dc-v2 .dc-select + .dc-select { margin-top: 8px; }
+.dc-section { display: flex; align-items: flex-start; gap: 16px; }
+.dc-td { flex: 1; min-width: 0; }
+.dc-td > * + * { margin-top: 2px; }
+.dc img.dc-thumb, .dc-card img.dc-thumb { width: 85px; height: 85px; flex: none; border-radius: 8px; object-fit: cover; }
+.dc-gallery img { width: 100%; height: auto; border-radius: 8px; }
+.dc-btn .ext { width: 14px; height: 14px; margin-left: 2px; opacity: .85; }
+
 /* Components */
 .dc-rows { display: grid; gap: 4px; margin-top: 8px; max-width: 432px; }
 .dc-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -380,6 +426,7 @@ button { font: inherit; color: inherit; }
 .dc-select.open > svg { transform: rotate(180deg); }
 .dc-select-label { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .dc-select-label .i { width: 18px; height: 18px; margin-right: 6px; color: #ff4d6d; vertical-align: -4px; }
+.dc-select-label img.e { width: 20px; height: 20px; margin: 0 8px 0 0; vertical-align: -5px; }
 .dc-menu-anchor { position: relative; }
 .dc-menu {
   position: absolute; z-index: 5; left: 0; right: 0; bottom: calc(100% + 6px); overflow: hidden;
@@ -449,9 +496,10 @@ button { font: inherit; color: inherit; }
 .stat span { display: block; margin-top: .6rem; color: var(--muted); font-size: .8rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
 @media (max-width: 760px) {
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
-  .stat { border-bottom: 1px solid var(--line); }
+  .stat { padding: 1.4rem .75rem; border-bottom: 1px solid var(--line); }
   .stat:nth-child(2n) { border-right: 0; }
   .stat:last-child { grid-column: 1 / -1; border-bottom: 0; }
+  .stat span { font-size: .72rem; }
 }
 
 /* ── Sections ───────────────────────────────────────────────────────────── */
@@ -485,7 +533,16 @@ button { font: inherit; color: inherit; }
 .feature a::after { content: '→'; transition: transform .2s; }
 .feature a:hover::after { transform: translateX(4px); }
 @media (max-width: 960px) { .features { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 620px) { .features { grid-template-columns: 1fr; } }
+@media (max-width: 620px) {
+  /* Phones: icon beside the text, so six features fit in about two screens instead of five. */
+  .features { grid-template-columns: 1fr; gap: .75rem; }
+  .feature { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 1rem; padding: 1.2rem 1.15rem 1.1rem; border-radius: 16px; }
+  .f-icon { width: 44px; height: 44px; grid-row: span 3; border-radius: 12px; }
+  .f-icon svg { width: 21px; height: 21px; }
+  .feature h3 { margin: .15rem 0 .35rem; font-size: 1.12rem; }
+  .feature p { margin: 0 0 .65rem; font-size: .93rem; line-height: 1.55; }
+  .feature a { font-size: .9rem; }
+}
 
 /* Showcase rows */
 .showcase { display: grid; gap: clamp(5rem, 9vw, 7.5rem); }
@@ -518,9 +575,21 @@ button { font: inherit; color: inherit; }
 .chip-b { right: -22px; bottom: -22px; animation-delay: -2.7s; }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 @media (max-width: 960px) {
-  .show-row { grid-template-columns: 1fr; }
+  /* minmax(0, …): a plain 1fr column grows to the card's fixed width and pushes the page wider than a phone. */
+  .show-row { grid-template-columns: minmax(0, 1fr); }
   .show-row.flip .show-copy { order: 0; }
+  .show-visual { min-width: 0; }
   .chip { display: none; }
+}
+/* On a phone the cards below the hero reflow at full width instead of shrinking, like Discord mobile.
+   This comes after every replica rule so it wins over them. */
+@media (max-width: 560px) {
+  .dc-card { --fit-width: 0; width: 100%; }
+  .dc-msg { padding: 2px 12px 2px 60px; }
+  .dc-av { left: 12px; }
+  .dc-reply::before { left: -26px; width: 23px; }
+  .dc-embed, .dc-rows, .dc-v2 { max-width: none; }
+  .dc img.dc-thumb, .dc-card img.dc-thumb { width: 64px; height: 64px; }
 }
 
 /* Commands */
@@ -540,6 +609,19 @@ button { font: inherit; color: inherit; }
 @media (max-width: 1000px) { .cmd-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 720px) { .cmd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 460px) { .cmd-grid { grid-template-columns: 1fr; } }
+.cmd-more { display: none; }
+@media (max-width: 560px) {
+  /* One scrollable row of filters, and the first eight commands until asked for the rest. */
+  .cat-pills { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin: 0 -1rem 1.4rem; padding: 0 1rem .3rem; scrollbar-width: none; }
+  .cat-pills::-webkit-scrollbar { display: none; }
+  .cat-pill { flex: none; }
+  .cmd-card { padding: .85rem 1rem .9rem; }
+  .cmd-grid.collapsed .cmd-card:nth-child(n+9) { display: none; }
+  .cmd-more {
+    display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; margin-top: .8rem; padding: .9rem 1rem;
+    border: 1px solid var(--line-bright); border-radius: 12px; background: rgba(255, 255, 255, .03); color: #fff; font-weight: 600; cursor: pointer;
+  }
+}
 
 /* FAQ */
 .faq { max-width: 820px; margin: 0 auto; }

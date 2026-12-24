@@ -6,11 +6,19 @@
   <title>BetBuddies · The Discord bot for betting communities</title>
   <meta name="description" content="BetBuddies is the Discord bot for betting communities. Post picks as polished betslips, grade them in one tap, and get leaderboards, profit and ROI that update themselves. Plus tickets, roles and verification.">
   <meta name="theme-color" content="#09090b">
+  <link rel="canonical" href="https://betbuddies.xyz/">
+  <!-- Link previews (Discord, X, iMessage): the image needs a full URL. -->
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BetBuddies">
+  <meta property="og:url" content="https://betbuddies.xyz/">
   <meta property="og:title" content="BetBuddies · Track every pick. Rank every capper.">
-  <meta property="og:description" content="The Discord bot for betting communities: betslips, one-tap grading, leaderboards, tickets and roles.">
-  <meta property="og:image" content="assets/img/banner.png">
+  <meta property="og:description" content="The pick tracker for Discord betting servers. Cappers post picks, one tap grades them, and every record, ROI and leaderboard updates by itself.">
+  <meta property="og:image" content="https://betbuddies.xyz/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BetBuddies: track every pick, rank every capper. A capper profile card with +54.42U profit.">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://betbuddies.xyz/assets/img/og.jpg">
   <link rel="icon" type="image/png" href="assets/img/favicon-64.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,12 +35,14 @@
 <symbol id="i-basketball" viewBox="0 0 256 256"><path d="M63.6,46.39a103.48,103.48,0,0,1,52-21.65,4,4,0,0,1,4.45,4V120H95.7A103.77,103.77,0,0,0,63.38,52.44,4,4,0,0,1,63.6,46.39ZM46,64.07a103.51,103.51,0,0,0-21.29,51.46,4,4,0,0,0,4,4.47H79.63A87.86,87.86,0,0,0,51.89,63.59,4,4,0,0,0,46,64.07ZM192.4,46.39a103.48,103.48,0,0,0-52-21.65,4,4,0,0,0-4.45,4V120h24.3a103.77,103.77,0,0,1,32.32-67.56A4,4,0,0,0,192.4,46.39Zm38.86,69.14A103.51,103.51,0,0,0,210,64.07a4,4,0,0,0-5.86-.48A87.86,87.86,0,0,0,176.37,120h50.91A4,4,0,0,0,231.26,115.53ZM24.74,140.47A103.51,103.51,0,0,0,46,191.93a4,4,0,0,0,5.86.48A87.86,87.86,0,0,0,79.63,136H28.72A4,4,0,0,0,24.74,140.47ZM210,191.93a103.51,103.51,0,0,0,21.29-51.46,4,4,0,0,0-4-4.47H176.37a87.86,87.86,0,0,0,27.74,56.41A4,4,0,0,0,210,191.93ZM63.6,209.61a103.48,103.48,0,0,0,52,21.65,4,4,0,0,0,4.45-4V136H95.7a103.77,103.77,0,0,1-32.32,67.56A4,4,0,0,0,63.6,209.61ZM160.3,136H136v91.28a4,4,0,0,0,4.45,4,103.48,103.48,0,0,0,52-21.65,4,4,0,0,0,.22-6.05A103.77,103.77,0,0,1,160.3,136Z"/></symbol>
 <symbol id="i-bell-ringing" viewBox="0 0 256 256"><path d="M224,71.1a8,8,0,0,1-10.78-3.42,94.13,94.13,0,0,0-33.46-36.91,8,8,0,1,1,8.54-13.54,111.46,111.46,0,0,1,39.12,43.09A8,8,0,0,1,224,71.1ZM35.71,72a8,8,0,0,0,7.1-4.32A94.13,94.13,0,0,1,76.27,30.77a8,8,0,1,0-8.54-13.54A111.46,111.46,0,0,0,28.61,60.32,8,8,0,0,0,35.71,72Zm186.1,103.94A16,16,0,0,1,208,200H167.2a40,40,0,0,1-78.4,0H48a16,16,0,0,1-13.79-24.06C43.22,160.39,48,138.28,48,112a80,80,0,0,1,160,0C208,138.27,212.78,160.38,221.81,175.94ZM150.62,200H105.38a24,24,0,0,0,45.24,0Z"/></symbol>
 <symbol id="i-broom" viewBox="0 0 256 256"><path d="M235.29,216.7C212.86,205.69,200,182.12,200,152V134.69a15.94,15.94,0,0,0-10.09-14.87l-28.65-11.46A8,8,0,0,1,156.79,98l22.32-56.67C184,28.79,178,14.21,165.34,9.51a24,24,0,0,0-30.7,13.71L112.25,80.08a8,8,0,0,1-10.41,4.5L73.11,73.08a15.91,15.91,0,0,0-17.38,3.66C34.68,98.4,24,123.71,24,152a111.53,111.53,0,0,0,31.15,77.53A8.06,8.06,0,0,0,61,232H232a8,8,0,0,0,8-7.51A8.21,8.21,0,0,0,235.29,216.7ZM115.11,216a87.52,87.52,0,0,1-24.26-41.71,8.21,8.21,0,0,0-9.25-6.18A8,8,0,0,0,75.28,178a105.33,105.33,0,0,0,18.36,38H64.44A95.62,95.62,0,0,1,40,152a85.92,85.92,0,0,1,7.73-36.3l137.8,55.13c3,18.06,10.55,33.5,21.89,45.19Z"/></symbol>
+<symbol id="i-chart-bar" viewBox="0 0 256 256"><path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1,0-16h8V136a8,8,0,0,1,8-8H72a8,8,0,0,1,8,8v64H96V88a8,8,0,0,1,8-8h32a8,8,0,0,1,8,8V200h16V40a8,8,0,0,1,8-8h40a8,8,0,0,1,8,8V200h8A8,8,0,0,1,232,208Z"/></symbol>
 <symbol id="i-chart-line-up" viewBox="0 0 256 256"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM200,192H56a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v76.69l34.34-34.35a8,8,0,0,1,11.32,0L128,132.69,172.69,88H144a8,8,0,0,1,0-16h48a8,8,0,0,1,8,8v48a8,8,0,0,1-16,0V99.31l-50.34,50.35a8,8,0,0,1-11.32,0L104,131.31l-40,40V176H200a8,8,0,0,1,0,16Z"/></symbol>
 <symbol id="i-chats-circle" viewBox="0 0 256 256"><path d="M232.07,186.76a80,80,0,0,0-62.5-114.17A80,80,0,1,0,23.93,138.76l-7.27,24.71a16,16,0,0,0,19.87,19.87l24.71-7.27a80.39,80.39,0,0,0,25.18,7.35,80,80,0,0,0,108.34,40.65l24.71,7.27a16,16,0,0,0,19.87-19.86Zm-16.25,1.47L224,216l-27.76-8.17a8,8,0,0,0-6,.63,64.05,64.05,0,0,1-85.87-24.88A79.93,79.93,0,0,0,174.7,89.71a64,64,0,0,1,41.75,92.48A8,8,0,0,0,215.82,188.23Z"/></symbol>
-<symbol id="i-check-circle" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"/></symbol>
 <symbol id="i-check" viewBox="0 0 256 256"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM205.66,85.66l-96,96a8,8,0,0,1-11.32,0l-40-40a8,8,0,0,1,11.32-11.32L104,164.69l90.34-90.35a8,8,0,0,1,11.32,11.32Z"/></symbol>
+<symbol id="i-check-circle" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"/></symbol>
 <symbol id="i-circle" viewBox="0 0 256 256"><path d="M232,128A104,104,0,1,1,128,24,104.13,104.13,0,0,1,232,128Z"/></symbol>
 <symbol id="i-clock" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm56,112H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48a8,8,0,0,1,0,16Z"/></symbol>
+<symbol id="i-clock-counter-clockwise" viewBox="0 0 256 256"><path d="M224,128A96,96,0,0,1,62.11,197.82a8,8,0,1,1,11-11.64A80,80,0,1,0,71.43,71.43C67.9,75,64.58,78.51,61.35,82L77.66,98.34A8,8,0,0,1,72,112H32a8,8,0,0,1-8-8V64a8,8,0,0,1,13.66-5.66L50,70.7c3.22-3.49,6.54-7,10.06-10.55A96,96,0,0,1,224,128ZM128,72a8,8,0,0,0-8,8v48a8,8,0,0,0,3.88,6.86l40,24a8,8,0,1,0,8.24-13.72L136,123.47V80A8,8,0,0,0,128,72Z"/></symbol>
 <symbol id="i-coins" viewBox="0 0 256 256"><path d="M184,89.57V84c0-25.08-37.83-44-88-44S8,58.92,8,84v40c0,20.89,26.25,37.49,64,42.46V172c0,25.08,37.83,44,88,44s88-18.92,88-44V132C248,111.3,222.58,94.68,184,89.57ZM56,146.87C36.41,141.4,24,132.39,24,124V109.93c8.16,5.78,19.09,10.44,32,13.57Zm80-23.37c12.91-3.13,23.84-7.79,32-13.57V124c0,8.39-12.41,17.4-32,22.87Zm-16,71.37C100.41,189.4,88,180.39,88,172v-4.17c2.63.1,5.29.17,8,.17,3.88,0,7.67-.13,11.39-.35A121.92,121.92,0,0,0,120,171.41Zm0-44.62A163,163,0,0,1,96,152a163,163,0,0,1-24-1.75V126.46A183.74,183.74,0,0,0,96,128a183.74,183.74,0,0,0,24-1.54Zm64,48a165.45,165.45,0,0,1-48,0V174.4a179.48,179.48,0,0,0,24,1.6,183.74,183.74,0,0,0,24-1.54ZM232,172c0,8.39-12.41,17.4-32,22.87V171.5c12.91-3.13,23.84-7.79,32-13.57Z"/></symbol>
 <symbol id="i-credit-card" viewBox="0 0 256 256"><path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM136,176H120a8,8,0,0,1,0-16h16a8,8,0,0,1,0,16Zm64,0H168a8,8,0,0,1,0-16h32a8,8,0,0,1,0,16ZM32,88V64H224V88Z"/></symbol>
 <symbol id="i-diamond" viewBox="0 0 256 256"><path d="M240,128a15.85,15.85,0,0,1-4.67,11.28l-96.05,96.06a16,16,0,0,1-22.56,0h0l-96-96.06a16,16,0,0,1,0-22.56l96.05-96.06a16,16,0,0,1,22.56,0l96.05,96.06A15.85,15.85,0,0,1,240,128Z"/></symbol>
@@ -43,6 +53,7 @@
 <symbol id="i-handshake" viewBox="0 0 256 256"><path d="M254.3,107.91,228.78,56.85a16,16,0,0,0-21.47-7.15L182.44,62.13,130.05,48.27a8.14,8.14,0,0,0-4.1,0L73.56,62.13,48.69,49.7a16,16,0,0,0-21.47,7.15L1.7,107.9a16,16,0,0,0,7.15,21.47l27,13.51,55.49,39.63a8.06,8.06,0,0,0,2.71,1.25l64,16a8,8,0,0,0,7.6-2.1l40-40,15.08-15.08,26.42-13.21a16,16,0,0,0,7.15-21.46Zm-54.89,33.37L165,113.72a8,8,0,0,0-10.68.61C136.51,132.27,116.66,130,104,122L147.24,80h31.81l27.21,54.41Zm-41.87,41.86L99.42,168.61l-49.2-35.14,28-56L128,64.28l9.8,2.59-45,43.68-.08.09a16,16,0,0,0,2.72,24.81c20.56,13.13,45.37,11,64.91-5L188,152.66Zm-25.72,34.8a8,8,0,0,1-7.75,6.06,8.13,8.13,0,0,1-1.95-.24L80.41,213.33a7.89,7.89,0,0,1-2.71-1.25L51.35,193.26a8,8,0,0,1,9.3-13l25.11,17.94L126,208.24A8,8,0,0,1,131.82,217.94Z"/></symbol>
 <symbol id="i-hockey" viewBox="0 0 256 256"><path d="M149.9,122.82l68-80a8,8,0,0,1,12.2,10.36l-68,80a8,8,0,1,1-12.2-10.36ZM240,168v32a16,16,0,0,1-16,16H171.7a16,16,0,0,1-12.19-5.64L25.9,53.18h0A8,8,0,0,1,38.1,42.82L130.9,152H224A16,16,0,0,1,240,168Zm-16,0H208v32h16ZM115.3,183.06a4,4,0,0,1,0,5.18L96.49,210.36A16,16,0,0,1,84.3,216H32a16,16,0,0,1-16-16V168a16,16,0,0,1,16-16H87.05a4,4,0,0,1,3,1.41ZM48,168H32v32H48Z"/></symbol>
 <symbol id="i-lifebuoy" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24ZM96,128a32,32,0,1,1,32,32A32,32,0,0,1,96,128Zm88.28-67.6L155.79,88.9a47.84,47.84,0,0,0-55.58,0L71.72,60.4a87.83,87.83,0,0,1,112.56,0ZM71.72,195.6l28.49-28.5a47.84,47.84,0,0,0,55.58,0l28.49,28.5a87.83,87.83,0,0,1-112.56,0Z"/></symbol>
+<symbol id="i-link" viewBox="0 0 256 256"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM115.7,192.49a43.31,43.31,0,0,1-55-66.43l25.37-25.37a43.35,43.35,0,0,1,61.25,0,42.9,42.9,0,0,1,9.95,15.43,8,8,0,1,1-15,5.6A27.33,27.33,0,0,0,97.37,112L72,137.37a27.32,27.32,0,0,0,34.68,41.91,8,8,0,1,1,9,13.21Zm79.61-62.55-25.37,25.37A43,43,0,0,1,139.32,168h0a43.35,43.35,0,0,1-40.53-28.12,8,8,0,1,1,15-5.6A27.35,27.35,0,0,0,139.28,152h0a27.14,27.14,0,0,0,19.32-8L184,118.63a27.32,27.32,0,0,0-34.68-41.91,8,8,0,1,1-9-13.21,43.32,43.32,0,0,1,55,66.43Z"/></symbol>
 <symbol id="i-map-pin" viewBox="0 0 256 256"><path d="M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132.17,83.41,134.55a8,8,0,0,0,9.18,0C136,236.17,216,179.3,216,104A88.1,88.1,0,0,0,128,16Zm0,56a32,32,0,1,1-32,32A32,32,0,0,1,128,72Z"/></symbol>
 <symbol id="i-medal" viewBox="0 0 256 256"><path d="M216,96A88,88,0,1,0,72,163.83V240a8,8,0,0,0,11.58,7.16L128,225l44.43,22.21A8.07,8.07,0,0,0,176,248a8,8,0,0,0,8-8V163.83A87.85,87.85,0,0,0,216,96ZM56,96a72,72,0,1,1,72,72A72.08,72.08,0,0,1,56,96Zm16,0a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></symbol>
 <symbol id="i-minus-circle" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm40,112H88a8,8,0,0,1,0-16h80a8,8,0,0,1,0,16Z"/></symbol>
@@ -176,40 +187,43 @@
                     <article class="dc-msg" data-step>
                       <img class="dc-av" src="assets/img/logo-128.png" alt="">
                       <div class="dc-head"><span class="dc-name bot">BetBuddies</span><span class="dc-app">APP</span><span class="dc-ts">Today at 7:42 PM</span></div>
-                      <div class="dc-text"><span class="dc-mention">@Pick Alerts</span></div>
-                      <div class="dc-embed" style="--c:#f1c40f" data-pick>
-                        <div class="dc-ea"><img src="https://cdn.discordapp.com/embed/avatars/2.png" alt="">The Closer • NBA</div>
-                        <div class="dc-et"><svg class="i c-red"><use href="#i-basketball"/></svg>Lakers vs Celtics</div>
-                        <div class="dc-ed"><div class="dc-quote"><p>Celtics -4.5. They are 8-2 against the spread at home and Porzingis is back.</p></div><p><svg class="i c-fire"><use href="#i-fire"/></svg> <b>Strong Play</b> • <span class="stars"><svg class="i c-gold"><use href="#i-star"/></svg><svg class="i c-gold"><use href="#i-star"/></svg><svg class="i c-gold"><use href="#i-star"/></svg></span></p></div>
-                        <div class="dc-fields">
-                          <div class="dc-field stagger"><div class="dc-fn"><svg class="i c-gold"><use href="#i-coins"/></svg>Stake</div><div class="dc-fv"><b>2U</b></div></div>
-                          <div class="dc-field stagger"><div class="dc-fn"><svg class="i c-red"><use href="#i-chart-line-up"/></svg>Odds</div><div class="dc-fv"><b>-110</b><br><code>1.91 dec</code></div></div>
-                          <div class="dc-field stagger"><div class="dc-fn"><svg class="i c-win"><use href="#i-money"/></svg>To Return</div><div class="dc-fv"><b>3.82U</b><br><code>52.4% implied</code></div></div>
-                          <div class="dc-field stagger"><div class="dc-fn"><svg class="i c-muted"><use href="#i-storefront"/></svg>Book</div><div class="dc-fv">FanDuel</div></div>
-                          <div class="dc-field stagger"><div class="dc-fn"><svg class="i c-muted"><use href="#i-tag"/></svg>Type</div><div class="dc-fv">Spread</div></div>
-                          <div class="dc-field stagger"><div class="dc-fn" data-pick-status-name><svg class="i c-muted"><use href="#i-clock"/></svg>Status</div><div class="dc-fv" data-pick-status><code>Pending</code></div></div>
+                      <div class="dc-text"><span class="dc-mention">@Pick Alerts</span> new pick from <b>The Closer</b></div>
+                      <div class="dc-embed blend" data-pick>
+                        <div class="dc-ea"><img src="assets/img/demo/closer.webp" alt="">The Closer</div>
+                        <div class="dc-et">Celtics -4.5 vs Lakers</div>
+                        <div class="dc-ed">
+                          <p class="dc-sub"><img class="e" src="assets/img/emoji/basketball.webp" alt=""> NBA · <img class="e" src="assets/img/emoji/spread.webp" alt=""> Spread · <img class="e" src="assets/img/emoji/book_fanduel.webp" alt=""> FanDuel</p>
+                          <p><img class="e" src="assets/img/emoji/fire.webp" alt=""> <b>Strong Play</b> <span class="stars"><img class="e" src="assets/img/emoji/star.webp" alt=""><img class="e" src="assets/img/emoji/star.webp" alt=""><img class="e" src="assets/img/emoji/star.webp" alt=""></span></p>
+                          <div class="dc-quote"><p>Celtics are 8-2 against the spread at home and Porzingis is back.</p></div>
+                          <p><img class="e" src="assets/img/emoji/coins.webp" alt=""> <b>2U</b> ($100.00) at <b>-110</b> · returns <b>3.82U</b> · 52.4% implied</p>
+                          <h3 data-pick-result hidden></h3>
                         </div>
-                        <div class="dc-ef"><img src="assets/img/logo-128.png" alt="">BetBuddies • <span data-pick-footer>tap a result button to grade</span> • Today at 7:42 PM</div>
+                        <div class="dc-ef"><img src="assets/img/emoji/pending.webp" alt="" data-pick-icon><span><span data-pick-footer>Pending · tap a result once the game ends</span> • <span data-pick-time>Today at 7:42 PM</span></span></div>
                       </div>
                       <div class="dc-rows">
-                        <div class="dc-row">
+                        <div class="dc-row" data-grade-row>
                           <button class="dc-btn success" type="button" data-grade="win"><svg class="i"><use href="#i-check-circle"/></svg>Win</button>
                           <button class="dc-btn secondary" type="button" data-grade="push"><svg class="i"><use href="#i-minus-circle"/></svg>Push</button>
                           <button class="dc-btn danger" type="button" data-grade="loss"><svg class="i"><use href="#i-x-circle"/></svg>Loss</button>
                         </div>
-                        <div class="dc-row" data-undo-row hidden><button class="dc-btn secondary" type="button" data-undo><svg class="i"><use href="#i-arrow-counter-clockwise"/></svg>Undo Grade</button></div>
+                        <div class="dc-row" data-graded-row hidden>
+                          <button class="dc-btn success" type="button" disabled data-graded><svg class="i"><use href="#i-check-circle"/></svg><span>Graded Win</span></button>
+                          <button class="dc-btn secondary" type="button" data-undo><svg class="i"><use href="#i-arrow-counter-clockwise"/></svg>Undo Grade</button>
+                        </div>
                         <div class="dc-row">
                           <button class="dc-btn primary" type="button" data-side="tail"><svg class="i"><use href="#i-thumbs-up"/></svg><span>Tail (<span data-n>5</span>)</span></button>
                           <button class="dc-btn secondary" type="button" data-side="fade"><svg class="i"><use href="#i-thumbs-down"/></svg><span>Fade (<span data-n>1</span>)</span></button>
+                          <span class="dc-btn secondary"><svg class="i"><use href="#i-link"/></svg>Place on FanDuel<svg class="i ext"><use href="#i-arrow-square-out"/></svg></span>
                         </div>
                       </div>
                     </article>
                     <article class="dc-msg" data-pick-reply>
                       <img class="dc-av" src="assets/img/logo-128.png" alt="">
                       <div class="dc-head"><span class="dc-name bot">BetBuddies</span><span class="dc-app">APP</span><span class="dc-ts">Today at 9:58 PM</span></div>
-                      <div class="dc-embed" style="--c:#57f287">
-                        <div class="dc-ed"><p data-reply-text><svg class="i c-win"><use href="#i-check-circle"/></svg> Graded <b>WIN</b> • <code>+1.82U</code> on this pick.</p></div>
-                        <div class="dc-fields"><div class="dc-field wide"><div class="dc-fn"><svg class="i c-red"><use href="#i-chart-line-up"/></svg>Updated Totals</div><div class="dc-fv" data-reply-totals>Profit <code>+16.28U</code> • Record <code>43-29-3</code> • ROI <code>+10.9%</code></div></div></div>
+                      <div class="dc-v2" data-reply-card style="--accent:#3ddc84">
+                        <h3 data-reply-title><img class="e" src="assets/img/emoji/win.webp" alt=""> Graded <b>WIN</b> · <code>+1.82U</code></h3>
+                        <p><b>Celtics -4.5 vs Lakers</b> · 2U at -110</p>
+                        <p class="dc-sub" data-reply-totals>The Closer is now <code>+56.24U</code> · 63-32-2 · +36.4% ROI · <img class="e" src="assets/img/emoji/fire.webp" alt=""> W6</p>
                       </div>
                       <div class="dc-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Only you can see this • <span>Dismiss message</span></div>
                     </article>
@@ -220,28 +234,38 @@
                     <article class="dc-msg" data-step>
                       <img class="dc-av" src="assets/img/logo-128.png" alt="">
                       <div class="dc-head"><span class="dc-name bot">BetBuddies</span><span class="dc-app">APP</span><span class="dc-ts">Today at 9:58 PM</span></div>
-                      <div class="dc-embed" style="--c:#2ecc71">
-                        <div class="dc-ea"><img src="https://cdn.discordapp.com/embed/avatars/2.png" alt="">The Closer</div>
-                        <div class="dc-et"><svg class="i c-win"><use href="#i-check-circle"/></svg>WIN • Lakers vs Celtics</div>
-                        <div class="dc-ed"><p><svg class="i c-red"><use href="#i-basketball"/></svg> NBA • Spread</p><p><svg class="i c-gold"><use href="#i-coins"/></svg> 2U at <code>-110</code></p><h3><svg class="i c-win"><use href="#i-trend-up"/></svg> +1.82U</h3></div>
-                      </div>
-                    </article>
-                    <article class="dc-msg cont" data-step>
-                      <div class="dc-embed" style="--c:#e74c3c">
-                        <div class="dc-ea"><img src="https://cdn.discordapp.com/embed/avatars/3.png" alt="">SharpShooter</div>
-                        <div class="dc-et"><svg class="i c-loss"><use href="#i-x-circle"/></svg>LOSS • Chiefs vs Bills</div>
-                        <div class="dc-ed"><p><svg class="i c-red"><use href="#i-football"/></svg> NFL • Money Line</p><p><svg class="i c-gold"><use href="#i-coins"/></svg> 1.5U at <code>-150</code></p><h3><svg class="i c-loss"><use href="#i-trend-down"/></svg> -1.50U</h3></div>
-                      </div>
-                    </article>
-                    <article class="dc-msg cont" data-step>
-                      <div class="dc-embed" style="--c:#2ecc71">
-                        <div class="dc-et"><svg class="i c-red"><use href="#i-push-pin"/></svg>Today Recap • BetBuddies</div>
-                        <div class="dc-ed"><h3><svg class="i c-fire"><use href="#i-fire"/></svg> Green day • +4.71U</h3><p><code>3-1</code> • <code>+31.4%</code> ROI • <code>15U</code> risked</p></div>
-                        <div class="dc-fields">
-                          <div class="dc-field wide stagger"><div class="dc-fn"><svg class="i c-gold"><use href="#i-trophy"/></svg>Top Performers</div><div class="dc-fv"><svg class="i c-gold"><use href="#i-medal"/></svg> <b>The Closer</b> • <code>+14.46U</code> • <code>42-29-3</code><br><svg class="i c-silver"><use href="#i-medal"/></svg> <b>SharpShooter</b> • <code>+9.12U</code> • <code>31-22-2</code></div></div>
-                          <div class="dc-field wide stagger"><div class="dc-fn"><svg class="i c-gold"><use href="#i-sparkle"/></svg>Bet of the Day</div><div class="dc-fv"><svg class="i c-red"><use href="#i-hockey"/></svg> <b>Rangers vs Bruins</b> • 1.5U at <code>+135</code> ▸ <code>+2.03U</code></div></div>
+                      <div class="dc-v2" style="--accent:#3ddc84">
+                        <div class="dc-section">
+                          <div class="dc-td">
+                            <p class="dc-sub"><img class="e" src="assets/img/emoji/basketball.webp" alt=""> NBA · Spread · The Closer</p>
+                            <h3><img class="e" src="assets/img/emoji/win.webp" alt=""> WIN · Celtics -4.5 vs Lakers</h3>
+                            <h2><img class="e" src="assets/img/emoji/trend_up.webp" alt=""> +1.82U</h2>
+                            <p class="dc-sub">2U at -110 · <a>view the pick</a></p>
+                          </div>
+                          <img class="dc-thumb" src="assets/img/demo/closer.webp" alt="">
                         </div>
-                        <div class="dc-ef"><img src="assets/img/logo-128.png" alt="">BetBuddies • Today</div>
+                      </div>
+                    </article>
+                    <article class="dc-msg cont" data-step>
+                      <div class="dc-v2" style="--accent:#ff5a5f">
+                        <div class="dc-section">
+                          <div class="dc-td">
+                            <p class="dc-sub"><img class="e" src="assets/img/emoji/football.webp" alt=""> NFL · Money Line · SharpShooter</p>
+                            <h3><img class="e" src="assets/img/emoji/loss.webp" alt=""> LOSS · Chiefs vs Bills</h3>
+                            <h2><img class="e" src="assets/img/emoji/trend_down.webp" alt=""> -1.50U</h2>
+                            <p class="dc-sub">1.5U at -150 · <a>view the pick</a></p>
+                          </div>
+                          <img class="dc-thumb" src="assets/img/demo/sharp.webp" alt="">
+                        </div>
+                      </div>
+                    </article>
+                    <article class="dc-msg cont" data-step>
+                      <div class="dc-v2" style="--accent:#3ddc84">
+                        <div class="dc-gallery"><img src="assets/img/demo/recap.webp" alt="Monthly recap: +38.29U, 72-48-6, 60.0% win rate, +21.3% ROI" width="1200" height="842"></div>
+                        <p class="dc-sub"><img class="e" src="assets/img/emoji/sparkle.webp" alt=""> Bet of the month: <a>Alcaraz -4.5 games</a> by Fade Me Daddy · <code>+5.40U</code></p>
+                        <div class="dc-sep"></div>
+                        <div class="dc-select filled"><span class="dc-select-label"><img class="e" src="assets/img/emoji/calendar.webp" alt="">Last 30 Days</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></div>
+                        <div class="dc-row"><span class="dc-btn secondary"><svg class="i"><use href="#i-trophy"/></svg>Leaderboard</span></div>
                       </div>
                     </article>
                   </div>
@@ -249,19 +273,16 @@
                   <!-- Scene: leaderboard command -->
                   <div class="dc-scene" data-scene="stats">
                     <article class="dc-msg" data-step>
-                      <div class="dc-reply"><img src="https://cdn.discordapp.com/embed/avatars/0.png" alt=""><b>Mike</b> used <span class="cmd">/leaderboard</span></div>
+                      <div class="dc-reply"><img src="assets/img/demo/mike.webp" alt=""><b>Mike</b> used <span class="cmd">/leaderboard</span></div>
                       <img class="dc-av" src="assets/img/logo-128.png" alt="">
                       <div class="dc-head"><span class="dc-name bot">BetBuddies</span><span class="dc-app">APP</span><span class="dc-ts">Today at 10:04 PM</span></div>
                       <div class="dc-thinking" data-thinking><span class="dots"><i></i><i></i><i></i></span>BetBuddies is thinking…</div>
-                      <div class="dc-embed" style="--c:#ac3c49" data-lb hidden>
-                        <div class="dc-et"><svg class="i c-gold"><use href="#i-trophy"/></svg>Capper Leaderboard • Profit</div>
-                        <div class="dc-ed">
-                          <p class="stagger"><svg class="i c-gold"><use href="#i-medal"/></svg> <b>The Closer</b> • <code>+14.46U</code><br><span class="dc-indent"></span><span class="dc-bar">███████░░░░░</span> <code>42-29-3</code> • <code>+9.8%</code> • <svg class="i c-fire"><use href="#i-fire"/></svg> W4</p>
-                          <p class="stagger"><svg class="i c-silver"><use href="#i-medal"/></svg> <b>SharpShooter</b> • <code>+9.12U</code><br><span class="dc-indent"></span><span class="dc-bar">███████░░░░░</span> <code>31-22-2</code> • <code>+7.4%</code> • <svg class="i c-win"><use href="#i-trend-up"/></svg> W2</p>
-                          <p class="stagger"><svg class="i c-bronze"><use href="#i-medal"/></svg> <b>LineMover</b> • <code>+3.40U</code><br><span class="dc-indent"></span><span class="dc-bar">██████░░░░░░</span> <code>27-25-1</code> • <code>+3.1%</code> • <svg class="i c-loss"><use href="#i-trend-down"/></svg> L1</p>
-                        </div>
-                        <div class="dc-fields"><div class="dc-field wide"><div class="dc-fv">Page <b>1</b> of <b>1</b> • sorted by <b>Profit</b></div></div></div>
-                        <div class="dc-ef"><img src="assets/img/logo-128.png" alt="">BetBuddies • All Time • min 5 graded bets</div>
+                      <div class="dc-v2" style="--accent:#d42735" data-lb hidden>
+                        <div class="dc-gallery"><img src="assets/img/demo/leaderboard.webp" alt="Leaderboard by profit, all time: The Closer +54.42U, LineMover +15.87U, Fade Me Daddy +14.56U" width="1200" height="826"></div>
+                        <div class="dc-sep"></div>
+                        <div class="dc-select filled"><span class="dc-select-label"><img class="e" src="assets/img/emoji/money.webp" alt="">Rank by Profit (units)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></div>
+                        <div class="dc-select filled"><span class="dc-select-label"><img class="e" src="assets/img/emoji/calendar.webp" alt="">All Time</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></div>
+                        <p class="dc-sub">5 cappers with 5+ graded picks · just now</p>
                       </div>
                     </article>
                   </div>
@@ -458,21 +479,22 @@
                 <article class="dc-msg">
                   <img class="dc-av" src="assets/img/logo-128.png" alt="">
                   <div class="dc-head"><span class="dc-name bot">BetBuddies</span><span class="dc-app">APP</span><span class="dc-ts">Today at 12:30 PM</span></div>
-                  <div class="dc-embed" style="--c:#f1c40f">
-                    <div class="dc-ea"><img src="https://cdn.discordapp.com/embed/avatars/3.png" alt="">SharpShooter • NFL</div>
-                    <div class="dc-et"><svg class="i c-red"><use href="#i-football"/></svg>Sunday three-leg parlay</div>
-                    <div class="dc-ed"><div class="dc-quote"><p>Three favourites I expect to cover.</p></div><p><svg class="i c-muted"><use href="#i-gauge"/></svg> <b>Lean</b> • <span class="stars"><svg class="i c-gold"><use href="#i-star"/></svg></span></p></div>
-                    <div class="dc-fields">
-                      <div class="dc-field wide"><div class="dc-fn"><svg class="i c-red"><use href="#i-puzzle-piece"/></svg>3 Legs</div><div class="dc-fv"><code> 1</code> Chiefs moneyline ▸ <code>-150</code><br><code> 2</code> Eagles -3.5 ▸ <code>-110</code><br><code> 3</code> Bills vs Dolphins over 47.5 ▸ <code>-105</code></div></div>
-                      <div class="dc-field"><div class="dc-fn"><svg class="i c-gold"><use href="#i-coins"/></svg>Stake</div><div class="dc-fv"><b>1U</b></div></div>
-                      <div class="dc-field"><div class="dc-fn"><svg class="i c-red"><use href="#i-chart-line-up"/></svg>Odds</div><div class="dc-fv"><b>+521</b><br><code>6.21 dec</code></div></div>
-                      <div class="dc-field"><div class="dc-fn"><svg class="i c-win"><use href="#i-money"/></svg>To Return</div><div class="dc-fv"><b>6.21U</b><br><code>16.1% implied</code></div></div>
+                  <div class="dc-embed blend">
+                    <div class="dc-ea"><img src="assets/img/demo/sharp.webp" alt="" loading="lazy">SharpShooter</div>
+                    <div class="dc-et">Sunday three-leg parlay</div>
+                    <div class="dc-ed">
+                      <p class="dc-sub"><img class="e" src="assets/img/emoji/football.webp" alt=""> NFL · <img class="e" src="assets/img/emoji/parlay.webp" alt=""> Parlay · <img class="e" src="assets/img/emoji/book_draftkings.webp" alt=""> DraftKings</p>
+                      <p><img class="e" src="assets/img/emoji/lean.webp" alt=""> <b>Lean</b> <span class="stars"><img class="e" src="assets/img/emoji/star.webp" alt=""></span></p>
+                      <div class="dc-quote"><p>Three favourites I expect to cover.</p></div>
+                      <p><b><img class="e" src="assets/img/emoji/parlay.webp" alt=""> 3 legs</b></p>
+                      <p><code> 1</code> Chiefs moneyline · <code>-150</code><br><code> 2</code> Eagles -3.5 · <code>-110</code><br><code> 3</code> Bills vs Dolphins over 47.5 · <code>-105</code></p>
+                      <p><img class="e" src="assets/img/emoji/coins.webp" alt=""> <b>1U</b> ($50.00) at <b>+521</b> · returns <b>6.21U</b> · 16.1% implied</p>
                     </div>
-                    <div class="dc-ef"><img src="assets/img/logo-128.png" alt="">BetBuddies • tap a result button to grade</div>
+                    <div class="dc-ef"><img src="assets/img/emoji/pending.webp" alt=""><span>Pending · tap a result once the game ends • Today at 12:30 PM</span></div>
                   </div>
                   <div class="dc-rows">
                     <div class="dc-row"><span class="dc-btn success"><svg class="i"><use href="#i-check-circle"/></svg>Win</span><span class="dc-btn secondary"><svg class="i"><use href="#i-minus-circle"/></svg>Push</span><span class="dc-btn danger"><svg class="i"><use href="#i-x-circle"/></svg>Loss</span></div>
-                    <div class="dc-row"><span class="dc-btn primary"><svg class="i"><use href="#i-thumbs-up"/></svg>Tail (14)</span><span class="dc-btn secondary"><svg class="i"><use href="#i-thumbs-down"/></svg>Fade (3)</span></div>
+                    <div class="dc-row"><span class="dc-btn primary"><svg class="i"><use href="#i-thumbs-up"/></svg>Tail (14)</span><span class="dc-btn secondary"><svg class="i"><use href="#i-thumbs-down"/></svg>Fade (3)</span><span class="dc-btn secondary"><svg class="i"><use href="#i-link"/></svg>Place on DraftKings<svg class="i ext"><use href="#i-arrow-square-out"/></svg></span></div>
                   </div>
                 </article>
               </div>
@@ -487,7 +509,7 @@
             <h2>Records nobody can fudge</h2>
             <p>Stats are rebuilt from the graded slips every time. Nothing is typed in by hand, graded picks are locked, and every grade is logged.</p>
             <ul class="ticks">
-              <li>Profit, ROI, win rate and edge</li>
+              <li>Profit, ROI, win rate and average odds</li>
               <li>Current and longest streaks</li>
               <li>Leaderboards with minimum samples</li>
               <li>CSV export with a running profit column</li>
@@ -498,24 +520,23 @@
             <div class="card-fit">
               <div class="dc-card" data-fit>
                 <article class="dc-msg">
-                  <div class="dc-reply"><img src="https://cdn.discordapp.com/embed/avatars/0.png" alt=""><b>Mike</b> used <span class="cmd">/capperstats</span></div>
+                  <div class="dc-reply"><img src="assets/img/demo/mike.webp" alt="" loading="lazy"><b>Mike</b> used <span class="cmd">/capperstats</span></div>
                   <img class="dc-av" src="assets/img/logo-128.png" alt="">
                   <div class="dc-head"><span class="dc-name bot">BetBuddies</span><span class="dc-app">APP</span><span class="dc-ts">Today at 1:12 PM</span></div>
-                  <div class="dc-embed" style="--c:#2ecc71">
-                    <div class="dc-ea"><img src="https://cdn.discordapp.com/embed/avatars/2.png" alt="">theCloser — capper profile</div>
-                    <div class="dc-et"><svg class="i c-red"><use href="#i-chart-line-up"/></svg>The Closer</div>
-                    <div class="dc-ed"><h3><svg class="i c-win"><use href="#i-trend-up"/></svg> +14.46U • +9.8% ROI</h3><p><code>42-29-3</code> across <b>74</b> graded bets • 2 pending</p><p><span class="dc-bar">██████████████░░░░░░░░░░</span> 59.2%</p><p><code>▁▂▁▂▂▃▄▃▄▅▄▅▆▇█</code> <i>profit trend</i></p></div>
-                    <div class="dc-fields">
-                      <div class="dc-field"><div class="dc-fn"><svg class="i c-muted"><use href="#i-ticket"/></svg>Volume</div><div class="dc-fv">Risked <code>147.5U</code><br>Avg <code>1.99U</code></div></div>
-                      <div class="dc-field"><div class="dc-fn"><svg class="i c-red"><use href="#i-target"/></svg>Pricing</div><div class="dc-fv">Odds <code>-108</code><br>Edge <code>+5.1%</code></div></div>
-                      <div class="dc-field"><div class="dc-fn"><svg class="i c-fire"><use href="#i-fire"/></svg>Form</div><div class="dc-fv">Current W4<br>Best <code>W7</code></div></div>
-                    </div>
-                    <div class="dc-ef"><img src="assets/img/logo-128.png" alt="">BetBuddies • All Time • derived from graded bets</div>
+                  <div class="dc-v2" style="--accent:#3ddc84">
+                    <div class="dc-gallery"><img src="assets/img/demo/profile.webp" alt="The Closer: +54.42U profit, +35.7% ROI over 96 graded picks, 62-32-2, 66.0% win rate, on a five-win streak" width="1200" height="700" loading="lazy"></div>
+                    <p class="dc-sub">Today <code>0.00U</code> · 7 days <code>+4.80U</code> · 30 days <code>+12.39U</code> · All time <code>+54.42U</code></p>
+                    <div class="dc-sep"></div>
+                    <h3><img class="e" src="assets/img/emoji/stadium.webp" alt=""> By sport</h3>
+                    <p><img class="e" src="assets/img/emoji/soccer.webp" alt=""> <b>Soccer</b> · <code>+17.19U</code> · 11-3-1 · +71.6%<br><img class="e" src="assets/img/emoji/basketball.webp" alt=""> <b>NBA</b> · <code>+16.43U</code> · 10-3-1 · +69.9%<br><img class="e" src="assets/img/emoji/baseball.webp" alt=""> <b>MLB</b> · <code>+13.35U</code> · 10-4 · +60.7%</p>
+                    <div class="dc-sep"></div>
+                    <div class="dc-select filled"><span class="dc-select-label"><img class="e" src="assets/img/emoji/calendar.webp" alt="">All Time</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></div>
+                    <div class="dc-row"><span class="dc-btn secondary"><svg class="i"><use href="#i-clock-counter-clockwise"/></svg>Bet history</span><span class="dc-btn secondary"><svg class="i"><use href="#i-trophy"/></svg>Leaderboard</span><span class="dc-btn secondary"><svg class="i"><use href="#i-chart-bar"/></svg>Server overview</span></div>
                   </div>
                 </article>
               </div>
             </div>
-            <div class="chip chip-b green" aria-hidden="true"><span class="ico"><svg class="i"><use href="#i-chart-line-up"/></svg></span><span><small>Rebuilt from</small>74 graded slips</span></div>
+            <div class="chip chip-b green" aria-hidden="true"><span class="ico"><svg class="i"><use href="#i-chart-line-up"/></svg></span><span><small>Rebuilt from</small>96 graded picks</span></div>
           </div>
         </div>
 

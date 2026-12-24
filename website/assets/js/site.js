@@ -97,6 +97,18 @@
   // ── Command filter ────────────────────────────────────────────────────────
   const pills = $$('.cat-pill');
   const cards = $$('.cmd-card');
+  // Phones see the first eight commands, with a button for the rest.
+  const grid = $('.cmd-grid');
+  if (grid && cards.length > 8) {
+    grid.classList.add('collapsed');
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'cmd-more';
+    more.textContent = `Show all ${cards.length} commands`;
+    more.addEventListener('click', () => { grid.classList.remove('collapsed'); more.remove(); });
+    grid.after(more);
+    pills.forEach((pill) => pill.addEventListener('click', () => { grid.classList.remove('collapsed'); more.remove(); }));
+  }
   pills.forEach((pill) => pill.addEventListener('click', () => {
     pills.forEach((other) => other.classList.toggle('active', other === pill));
     let shown = 0;
@@ -155,28 +167,33 @@
   const modalSubmit = $('[data-modal-submit]', stage);
   const newTicket = $('[data-new-ticket]', stage);
 
-  // Picks: a real grade changes the card, the buttons and the capper's totals.
+  // Picks: a real grade changes the card, the buttons and the capper's totals,
+  // the way the bot redraws a posted pick.
   const pick = {
-    embed: $('[data-pick]', stage),
-    statusName: $('[data-pick-status-name]', stage),
-    status: $('[data-pick-status]', stage),
+    result: $('[data-pick-result]', stage),
+    icon: $('[data-pick-icon]', stage),
     footer: $('[data-pick-footer]', stage),
+    time: $('[data-pick-time]', stage),
     grades: $$('[data-grade]', stage),
-    undoRow: $('[data-undo-row]', stage),
+    gradeRow: $('[data-grade-row]', stage),
+    gradedRow: $('[data-graded-row]', stage),
+    graded: $('[data-graded]', stage),
     sides: $$('[data-side]', stage),
     reply: $('[data-pick-reply]', stage),
-    replyText: $('[data-reply-text]', stage),
+    replyCard: $('[data-reply-card]', stage),
+    replyTitle: $('[data-reply-title]', stage),
     replyTotals: $('[data-reply-totals]', stage),
     counts: { tail: 5, fade: 1 },
     side: null,
   };
-  // Icons come from the inline sprite (Phosphor, fill weight).
+  // Icons come from the inline sprite (Phosphor, fill weight); emoji are the bot's own.
   const icon = (name, color = '') => `<svg class="i${color ? ` ${color}` : ''}"><use href="#i-${name}"/></svg>`;
+  const emoji = (name) => `<img class="e" src="assets/img/emoji/${name}.webp" alt="">`;
 
   const GRADES = {
-    win: { color: '#2ecc71', icon: icon('check-circle', 'c-win'), label: 'WIN', net: '+1.82U', totals: `Profit <code>+16.28U</code> • Record <code>43-29-3</code> • ROI <code>+10.9%</code> • ${icon('fire', 'c-fire')} W5` },
-    push: { color: '#95a5a6', icon: icon('minus-circle', 'c-muted'), label: 'PUSH', net: '0.00U', totals: `Profit <code>+14.46U</code> • Record <code>42-29-4</code> • ROI <code>+9.7%</code> • ${icon('fire', 'c-fire')} W4` },
-    loss: { color: '#e74c3c', icon: icon('x-circle', 'c-loss'), label: 'LOSS', net: '-2.00U', totals: `Profit <code>+12.46U</code> • Record <code>42-30-3</code> • ROI <code>+8.3%</code> • ${icon('trend-down', 'c-loss')} L1` },
+    win: { accent: '#3ddc84', emoji: 'win', label: 'WIN', name: 'Win', style: 'success', icon: 'check-circle', net: '+1.82U', totals: `The Closer is now <code>+56.24U</code> · 63-32-2 · +36.4% ROI · ${emoji('fire')} W6` },
+    push: { accent: '#8b8d97', emoji: 'push', label: 'PUSH', name: 'Push', style: 'secondary', icon: 'minus-circle', net: '0.00U', totals: `The Closer is now <code>+54.42U</code> · 62-32-3 · +35.2% ROI · ${emoji('fire')} W5` },
+    loss: { accent: '#ff5a5f', emoji: 'loss', label: 'LOSS', name: 'Loss', style: 'danger', icon: 'x-circle', net: '-2.00U', totals: `The Closer is now <code>+52.42U</code> · 62-33-2 · +34.0% ROI · ${emoji('dot_red')} L1` },
   };
 
   function renderSides() {
@@ -194,28 +211,29 @@
   }
   function gradePick(outcome) {
     const grade = GRADES[outcome];
-    pick.embed.style.setProperty('--c', grade.color);
-    pick.statusName.innerHTML = `${grade.icon}Status`;
-    pick.status.innerHTML = `<b>${grade.label}</b> <code>${grade.net}</code>`;
-    pick.footer.textContent = `graded ${grade.label.toLowerCase()}`;
-    pick.grades.forEach((button) => {
-      button.disabled = true;
-      button.classList.toggle('chosen', button.dataset.grade === outcome);
-    });
+    pick.result.innerHTML = `${emoji(grade.emoji)} ${grade.label} · ${grade.net}`;
+    pick.result.hidden = false;
+    pick.icon.src = `assets/img/emoji/${grade.emoji}.webp`;
+    pick.footer.textContent = `Graded ${grade.name.toLowerCase()}`;
+    pick.time.textContent = 'Today at 9:58 PM';
+    pick.graded.className = `dc-btn ${grade.style}`;
+    pick.graded.innerHTML = `${icon(grade.icon)}<span>Graded ${grade.name}</span>`;
+    pick.gradeRow.hidden = true;
+    pick.gradedRow.hidden = false;
     pick.sides.forEach((button) => { button.disabled = true; });
-    pick.undoRow.hidden = false;
-    pick.replyText.innerHTML = `${icon('check-circle', 'c-win')} Graded <b>${grade.label}</b> • <code>${grade.net}</code> on this pick.`;
+    pick.replyCard.style.setProperty('--accent', grade.accent);
+    pick.replyTitle.innerHTML = `${emoji(grade.emoji)} Graded <b>${grade.label}</b> · <code>${grade.net}</code>`;
     pick.replyTotals.innerHTML = grade.totals;
     showMessage(pick.reply);
   }
   function resetPick() {
-    pick.embed.style.setProperty('--c', '#f1c40f');
-    pick.statusName.innerHTML = `${icon('clock', 'c-muted')}Status`;
-    pick.status.innerHTML = '<code>Pending</code>';
-    pick.footer.textContent = 'tap a result button to grade';
-    pick.grades.forEach((button) => { button.disabled = false; button.classList.remove('chosen'); });
+    pick.result.hidden = true;
+    pick.icon.src = 'assets/img/emoji/pending.webp';
+    pick.footer.textContent = 'Pending · tap a result once the game ends';
+    pick.time.textContent = 'Today at 7:42 PM';
+    pick.gradeRow.hidden = false;
+    pick.gradedRow.hidden = true;
     pick.sides.forEach((button) => { button.disabled = false; });
-    pick.undoRow.hidden = true;
     pick.counts = { tail: 5, fade: 1 };
     pick.side = null;
     renderSides();

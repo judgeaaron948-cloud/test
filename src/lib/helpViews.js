@@ -102,17 +102,20 @@ function commandMenu(client, owner, category, current = null) {
     }))));
 }
 
+// The official site and support server, unless the host sets its own.
+const SITE_URL = 'https://betbuddies.xyz';
+const SUPPORT_SERVER = 'https://discord.gg/w9yaBpPaRM';
+const siteUrl = () => (process.env.WEBSITE_URL || SITE_URL).replace(/\/+$/, '');
+const supportUrl = () => process.env.SUPPORT_URL || SUPPORT_SERVER;
+
 function linkButtons(client) {
   const buttons = [];
-  const site = process.env.WEBSITE_URL?.replace(/\/+$/, '');
-  if (site) buttons.push(new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(`${site}/docs/`).setLabel('Docs').setEmoji('📖'));
+  buttons.push(new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(`${siteUrl()}/docs/`).setLabel('Docs').setEmoji('📖'));
   if (client.user?.id) {
     buttons.push(new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(process.env.INVITE_URL || inviteUrl(client.user.id))
       .setLabel('Add to a server').setEmoji('➕'));
   }
-  if (process.env.SUPPORT_URL) {
-    buttons.push(new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(process.env.SUPPORT_URL).setLabel('Support server').setEmoji('🛟'));
-  }
+  buttons.push(new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(supportUrl()).setLabel('Support server').setEmoji('🛟'));
   return buttons;
 }
 
@@ -232,9 +235,8 @@ function commandView(client, owner, name) {
     new ButtonBuilder().setCustomId(id('cat', owner, entry.category.key)).setLabel(`Back to ${entry.category.name}`).setEmoji('◀').setStyle(ButtonStyle.Secondary),
     new ButtonBuilder().setCustomId(id('home', owner)).setLabel('Home').setEmoji('🏠').setStyle(ButtonStyle.Secondary),
   ];
-  const site = process.env.WEBSITE_URL?.replace(/\/+$/, '');
-  if (site && command) {
-    buttons.push(new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(`${site}/docs/#cmd-${entry.name.split(' ')[0]}`).setLabel('Read the docs').setEmoji('📖'));
+  if (command) {
+    buttons.push(new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(`${siteUrl()}/docs/#cmd-${entry.name.split(' ')[0]}`).setLabel('Read the docs').setEmoji('📖'));
   }
   container.addActionRowComponents(row(...buttons));
   return payload(container);

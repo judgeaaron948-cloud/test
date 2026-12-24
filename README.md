@@ -2,6 +2,8 @@
 
 A Discord bot for capper servers: post picks, grade them with a button, and track real performance.
 
+**Website and docs:** [betbuddies.xyz](https://betbuddies.xyz) · **Support:** [discord.gg/w9yaBpPaRM](https://discord.gg/w9yaBpPaRM)
+
 Every statistic is derived from the betslips table on read, so profit, ROI, and records always
 reconcile with the picks that were actually posted. Data lives in PostgreSQL (for example on Neon).
 
@@ -25,7 +27,7 @@ npm start
 | `GUILD_ID` | no | Target server for `npm run deploy:guild` |
 | `OWNER_IDS` | no | Comma-separated IDs that bypass permission checks |
 | `LOG_LEVEL` | no | `debug`, `info` (default), `warn`, `error` |
-| `INVITE_URL`, `SUPPORT_URL` | no | Buttons shown in `/help` |
+| `INVITE_URL`, `SUPPORT_URL`, `WEBSITE_URL` | no | Buttons shown in `/help` (default: the official invite, support server and betbuddies.xyz) |
 | `TZ` | no | Time zone for periods like Today, e.g. `America/New_York` (default: the host's) |
 
 **Gateway intents:** enable **Server Members Intent** in the Developer Portal. It is needed to read
@@ -80,9 +82,13 @@ text. Set `MESSAGE_CONTENT_INTENT=false` to run without it.
 
 ## Website
 
-`website/` is the bot's site: a landing page (`index.html`) and full documentation (`docs/index.html`). It is
-plain HTML, CSS and JavaScript with no build step, so any static host can serve the folder as it is: GitHub
-Pages, Netlify, Cloudflare Pages or Vercel. Open `website/index.html` in a browser to preview it.
+`website/` is the bot's site, live at [betbuddies.xyz](https://betbuddies.xyz): a landing page (`index.html`) and
+full documentation (`docs/index.html`). It is plain HTML, CSS and JavaScript with no build step, so any static
+host can serve the folder as it is. It runs as a Railway **Website** service with Root Directory `/website`.
+Open `website/index.html` in a browser to preview it.
+
+The demo on the landing page uses the bot's own emoji (`assets/img/emoji/`) and image cards rendered by the
+bot's card code (`assets/img/demo/`). `assets/img/og.jpg` is the link preview image.
 
 The command reference in the docs is generated from the real command definitions. After changing a command, run
 `npm run docs`; a test fails if the docs fall out of date. The same script writes the invite links from
