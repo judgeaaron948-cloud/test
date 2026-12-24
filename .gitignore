@@ -1,0 +1,27 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Runtime / OS
+.DS_Store
+Thumbs.db
+*.pid
+*.seed
+
+# Editors
+.vscode/
+.idea/
+
+# Server snapshots taken before layout changes (contain member and channel data)
+backups/
+# Working notes from coding agents
+.agents/

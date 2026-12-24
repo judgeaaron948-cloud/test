@@ -1,0 +1,116 @@
+<!doctype html>
+<!--
+  BetBuddies Discord artwork. One template, many variants: open with
+  #<variant> at the target size and screenshot. `npm run art` does this for
+  every variant and writes the PNGs next to this file.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=Big+Shoulders+Display:wght@900&family=Doto:wght@900&display=swap">
+<style>
+  :root { --ink: #0c0709; --maroon: #3b0d17; --crimson: #e32b4c; --amber: #ffb547; --text: #f6eff0; --accent: var(--crimson); }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: var(--ink); }
+  .art {
+    position: relative; box-sizing: border-box; width: 100vw; height: 100vh; overflow: hidden;
+    display: flex; align-items: center; gap: 6vh; padding: 0 7vw;
+    color: var(--text); font-family: 'Archivo', sans-serif;
+    background:
+      radial-gradient(120% 130% at 88% -10%, rgba(59, 13, 23, 0.98), transparent 62%),
+      radial-gradient(70% 90% at -5% 110%, rgba(59, 13, 23, 0.85), transparent 62%),
+      var(--ink);
+  }
+  .art::before {
+    content: ''; position: absolute; inset: -50%;
+    background: repeating-linear-gradient(-56deg, rgba(255, 255, 255, 0.032) 0 2px, transparent 2px 70px);
+  }
+  .art::after {
+    content: ''; position: absolute; inset: 0; opacity: 0.09; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .streak {
+    position: absolute; width: 170%; height: max(3px, 0.7vh); left: -35%; transform: rotate(-56deg);
+    background: linear-gradient(90deg, transparent 28%, var(--accent) 46%, #ffd0d8 50%, var(--accent) 54%, transparent 72%);
+    box-shadow: 0 0 3vh 0.4vh color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+  .s1 { top: 8%; left: -100%; }
+  .s2 { top: 96%; left: 30%; opacity: 0.65; }
+  .logo {
+    position: relative; z-index: 2; flex: none; height: 64vh; aspect-ratio: 1; border-radius: 10%;
+    box-shadow: 0 0 0 0.5vh rgba(255, 255, 255, 0.1), 0 4vh 8vh -2vh rgba(0, 0, 0, 0.9);
+  }
+  .copy { position: relative; z-index: 2; min-width: 0; }
+  .kicker {
+    display: flex; align-items: center; gap: 2vh;
+    font: 900 6vh/1 'Doto', monospace; letter-spacing: 0.14em; color: var(--amber);
+    text-shadow: 0 0 2.4vh rgba(255, 181, 71, 0.5);
+  }
+  .kicker::before { content: ''; width: 7vh; height: 0.8vh; background: var(--accent); box-shadow: 0 0 2vh var(--accent); }
+  .title {
+    margin: 2.2vh 0 2.6vh; font: 900 23vh/0.84 'Big Shoulders Display', sans-serif;
+    text-transform: uppercase; letter-spacing: 0.005em; white-space: nowrap;
+  }
+  .title em { font-style: normal; color: var(--accent); text-shadow: 0 0 5vh color-mix(in srgb, var(--accent) 40%, transparent); }
+  .sub { font: 650 5.6vh/1.25 'Archivo', sans-serif; font-stretch: 87.5%; color: #e4d7d9; letter-spacing: 0.01em; }
+  .perf {
+    position: absolute; z-index: 2; left: 7vw; right: 7vw; bottom: 6.5vh; height: 1.1vh; opacity: 0.55;
+    background: radial-gradient(circle, var(--accent) 44%, transparent 48%) 0 0 / 2.6vh 100% repeat-x;
+  }
+  /* A wide strip: smaller logo, one line of copy. */
+  .strip .logo { height: 70vh; }
+  .strip .title { font-size: 30vh; margin: 2vh 0 0; }
+  .strip .sub { display: none; }
+  .strip .kicker { font-size: 7.5vh; }
+  /* The banner is closer to square: stack it. */
+  .stack { flex-direction: column; justify-content: center; gap: 4vh; text-align: center; }
+  .stack .logo { height: 46vh; }
+  .stack .kicker { justify-content: center; font-size: 4.4vh; }
+  .stack .title { font-size: 15vh; margin: 1.6vh 0 1.8vh; }
+  .stack .sub { font-size: 4.2vh; }
+  .vip { --accent: var(--amber); }
+  .alert { --accent: #ff5a5f; }
+  .fresh { --accent: #3ddc84; }
+  .feature { --accent: #5b8def; }
+</style>
+</head>
+<body>
+<div class="art" id="art">
+  <div class="streak s1"></div>
+  <div class="streak s2"></div>
+  <img class="logo" src="../../website/assets/img/logo-640.jpg" alt="">
+  <div class="copy">
+    <div class="kicker" id="kicker"></div>
+    <div class="title" id="title"></div>
+    <div class="sub" id="sub"></div>
+  </div>
+  <div class="perf"></div>
+</div>
+<script>
+  const VARIANTS = {
+    banner: { kicker: 'SPORTS COMMUNITY', title: 'Bet<em>Buddies</em>', sub: 'Picks with receipts.', layout: 'stack' },
+    welcome: { kicker: 'WELCOME TO', title: 'Bet<em>Buddies</em>', sub: 'Honest picks. Real records. Good company.' },
+    rules: { kicker: 'START HERE', title: 'Community <em>rules</em>', sub: 'Read them, then press Agree & Continue.' },
+    guide: { kicker: 'START HERE', title: 'How it <em>works</em>', sub: 'Six steps from new member to regular.' },
+    faq: { kicker: 'QUESTIONS', title: 'Asked &amp; <em>answered</em>', sub: 'Pick a question below.' },
+    roles: { kicker: 'MAKE IT YOURS', title: 'Pick your <em>roles</em>', sub: 'The sports you follow. The alerts you want.' },
+    tickets: { kicker: 'SUPPORT', title: 'Support <em>center</em>', sub: 'Private help from the team.' },
+    vip: { kicker: 'MEMBERS ONLY', title: 'VIP <em>lounge</em>', sub: 'Premium picks. A private room.', theme: 'vip' },
+    'announce-general': { kicker: 'BETBUDDIES', title: '<em>Announcement</em>', layout: 'strip' },
+    'announce-coverage': { kicker: 'NOW COVERING', title: 'New <em>coverage</em>', layout: 'strip', theme: 'fresh' },
+    'announce-feature': { kicker: 'JUST SHIPPED', title: 'New <em>feature</em>', layout: 'strip', theme: 'feature' },
+    'announce-vip': { kicker: 'VIP', title: 'VIP <em>update</em>', layout: 'strip', theme: 'vip' },
+    'announce-event': { kicker: 'SAVE THE DATE', title: 'Community <em>event</em>', layout: 'strip' },
+    'announce-important': { kicker: 'PLEASE READ', title: 'Important <em>update</em>', layout: 'strip', theme: 'alert' },
+  };
+
+  const variant = VARIANTS[location.hash.slice(1)] ?? VARIANTS.welcome;
+  const art = document.getElementById('art');
+  if (variant.layout) art.classList.add(variant.layout);
+  if (variant.theme) art.classList.add(variant.theme);
+  document.getElementById('kicker').textContent = variant.kicker;
+  document.getElementById('title').innerHTML = variant.title;
+  document.getElementById('sub').textContent = variant.sub ?? '';
+  window.VARIANTS = VARIANTS;
+</script>
+</body>
+</html>

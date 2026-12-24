@@ -1,0 +1,1657 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docs · BetBuddies</title>
+  <meta name="description" content="Everything BetBuddies does: setup, permissions, posting and grading picks, how every stat is calculated, every command and option, self-hosting, and troubleshooting.">
+  <meta name="theme-color" content="#0c0709">
+  <meta property="og:title" content="BetBuddies docs">
+  <meta property="og:description" content="Setup, every command, the math behind every stat, and self-hosting.">
+  <meta property="og:image" content="../assets/img/banner.png">
+  <link rel="icon" type="image/png" href="../assets/img/favicon-64.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Outfit:wght@500..800&display=swap">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <link rel="stylesheet" href="../assets/css/docs.css">
+</head>
+<body class="docs-page">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="../" aria-label="BetBuddies home">
+        <img src="../assets/img/logo-128.png" alt="" width="42" height="42">
+        <span class="brand-name">BetBuddies</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav class="nav-links" id="nav-links" aria-label="Main">
+        <a href="../">Home</a>
+        <a href="#commands">Commands</a>
+        <a href="#self-hosting">Self-hosting</a>
+        <a href="./" aria-current="page">Docs</a>
+        <a class="btn btn-primary btn-sm" data-invite href="https://discord.com/oauth2/authorize?client_id=1384053971399737414&amp;permissions=311385246720&amp;scope=bot%20applications.commands">Add to Discord</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap docs">
+    <aside class="sidebar" aria-label="Documentation">
+      <button class="sidebar-toggle" type="button" aria-expanded="false" aria-controls="sidebar-nav">Contents</button>
+      <div class="sidebar-inner" id="sidebar-nav">
+        <label class="finder">
+          <span class="sr-only">Find a command</span>
+          <input type="search" id="finder" placeholder="Find a command" autocomplete="off" spellcheck="false">
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+
+        <nav>
+          <h4>Start here</h4>
+          <a href="#overview">Overview</a>
+          <a href="#quick-start">Quick start</a>
+          <a href="#permissions">Who can do what</a>
+
+          <h4>Using BetBuddies</h4>
+          <a href="#posting">Posting picks</a>
+          <a href="#parlays">Parlays</a>
+          <a href="#grading">Grading</a>
+          <a href="#tailing">Tail and fade</a>
+          <a href="#reminders">Reminders</a>
+          <a href="#stats">Stats and periods</a>
+          <a href="#math">The math</a>
+          <a href="#exports">Exports</a>
+
+          <h4>Server toolkit</h4>
+          <a href="#toolkit">Overview</a>
+          <a href="#toolkit-verification">Verification</a>
+          <a href="#toolkit-roles">Self-service roles</a>
+          <a href="#toolkit-tickets">Support tickets</a>
+          <a href="#toolkit-logs">Logs and moderation</a>
+          <a href="#toolkit-panels">Panels and announcements</a>
+
+          <h4>Reference</h4>
+          <a href="#commands">All commands</a>
+          <div class="cmd-nav" id="cmd-nav">
+            <!-- generated:command-nav -->
+            <a href="#cmd-betslip">/betslip</a>
+            <a href="#cmd-parlay">/parlay</a>
+            <a href="#cmd-editbet">/editbet</a>
+            <a href="#cmd-deletebet">/deletebet</a>
+            <a href="#cmd-settle">/settle</a>
+            <a href="#cmd-pending">/pending</a>
+            <a href="#cmd-mystats">/mystats</a>
+            <a href="#cmd-capperstats">/capperstats</a>
+            <a href="#cmd-leaderboard">/leaderboard</a>
+            <a href="#cmd-compare">/compare</a>
+            <a href="#cmd-streaks">/streaks</a>
+            <a href="#cmd-history">/history</a>
+            <a href="#cmd-recap">/recap</a>
+            <a href="#cmd-cappers">/cappers</a>
+            <a href="#cmd-export">/export</a>
+            <a href="#cmd-odds">/odds</a>
+            <a href="#cmd-config">/config</a>
+            <a href="#cmd-addcapper">/addcapper</a>
+            <a href="#cmd-removecapper">/removecapper</a>
+            <a href="#cmd-ping">/ping</a>
+            <a href="#cmd-help">/help</a>
+            <a href="#cmd-server">/server</a>
+            <a href="#cmd-ticket">/ticket</a>
+            <a href="#cmd-setupplayschannel">/setupplayschannel</a>
+            <!-- /generated:command-nav -->
+          </div>
+          <a href="#limits">Limits and timeouts</a>
+
+          <h4>Self-hosting</h4>
+          <a href="#self-hosting">Run your own</a>
+          <a href="#env">Environment variables</a>
+          <a href="#scripts">Scripts</a>
+          <a href="#database">Database</a>
+
+          <h4>Help</h4>
+          <a href="#troubleshooting">Troubleshooting</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="doc" id="main">
+      <!-- ── Overview ─────────────────────────────────────────────────── -->
+      <section aria-labelledby="overview">
+        <p class="eyebrow">Documentation</p>
+        <h1 id="overview">Everything on the slip</h1>
+        <p class="doc-lede">
+          BetBuddies is a Discord bot for servers where cappers share picks. A capper posts a pick as a betslip, grades it
+          when the game ends, and the bot keeps every record honest: profit, ROI, win rate, streaks and edge are all rebuilt
+          from the graded slips, so they always match what was actually posted.
+        </p>
+        <div class="doc-cards">
+          <a href="#quick-start"><b>Quick start</b><span>Set up a server in two commands.</span></a>
+          <a href="#commands"><b>All commands</b><span><span data-count="commands">24</span> commands, every option.</span></a>
+          <a href="#math"><b>The math</b><span>How every number is calculated.</span></a>
+          <a href="#self-hosting"><b>Self-hosting</b><span>Run your own copy on PostgreSQL.</span></a>
+        </div>
+      </section>
+
+      <!-- ── Quick start ──────────────────────────────────────────────── -->
+      <section aria-labelledby="quick-start">
+        <h2 id="quick-start">Quick start</h2>
+        <p>You need the <b>Manage Server</b> permission for steps 1 to 3.</p>
+        <ol class="sequence">
+          <li>
+            <b>Add the bot.</b> Use the <a data-invite href="https://discord.com/oauth2/authorize?client_id=1384053971399737414&amp;permissions=311385246720&amp;scope=bot%20applications.commands">invite link</a>
+            and pick your server. It asks only for the permissions the features use, never Administrator.
+          </li>
+          <li>
+            <b>Choose the plays channel.</b> Run <code>/config plays-channel</code> and pick the channel where picks should be
+            posted. BetBuddies checks it can post there before saving.
+          </li>
+          <li>
+            <b>Add your cappers.</b> Run <code>/addcapper user:@name</code> for each one, or give everyone a role at once with
+            <code>/config capper-role</code>.
+          </li>
+          <li>
+            <b>Post the first pick.</b> A capper runs <code>/betslip</code>, fills in the builder and presses
+            <b>Post Pick</b>.
+          </li>
+          <li>
+            <b>Grade it.</b> When the game ends, the capper presses <b>Win</b>, <b>Push</b> or <b>Loss</b> under the pick.
+            <code>/mystats</code> shows the record straight away.
+          </li>
+        </ol>
+        <div class="callout">
+          <b>Worth doing next:</b> <code>/config reminders after-hours:12</code> nudges cappers about picks they forgot to
+          grade, and <code>/config results-channel</code> gives graded results and recaps their own channel.
+        </div>
+      </section>
+
+      <!-- ── Permissions ──────────────────────────────────────────────── -->
+      <section aria-labelledby="permissions">
+        <h2 id="permissions">Who can do what</h2>
+        <p>There are four kinds of people as far as BetBuddies is concerned.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Who</th><th scope="col">How they qualify</th><th scope="col">What they can do</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><span class="role role-member">Member</span></td>
+                <td>Anyone in the server.</td>
+                <td>All stats commands, <code>/history</code>, <code>/pending</code>, <code>/odds</code>, <code>/help</code>, Tail and Fade buttons, and exporting their own history.</td>
+              </tr>
+              <tr>
+                <td><span class="role role-capper">Capper</span></td>
+                <td>Added with <code>/addcapper</code>, or holding the role set by <code>/config capper-role</code>.</td>
+                <td>Everything a member can, plus posting picks and parlays, grading their own picks, editing and deleting their own pending picks, and <code>/settle</code> for their own picks.</td>
+              </tr>
+              <tr>
+                <td><span class="role role-admin">Admin</span></td>
+                <td>The server owner, or anyone with the Administrator permission. Commands marked Manage Server need that permission.</td>
+                <td>Everything above for every capper: grade and undo any pick, delete graded picks, settle and export anyone's picks, post recaps, and all of <code>/config</code>, <code>/addcapper</code> and <code>/removecapper</code>.</td>
+              </tr>
+              <tr>
+                <td><span class="role">Bot owner</span></td>
+                <td>User IDs listed in <code>OWNER_IDS</code> when self-hosting.</td>
+                <td>Passes every permission check the bot makes, in every server.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="bot-permissions">What the bot needs</h3>
+        <p>In the plays channel and the results channel, BetBuddies needs these channel permissions:</p>
+        <ul>
+          <li><b>View Channel</b>, <b>Send Messages</b> and <b>Embed Links</b> to post picks at all.</li>
+          <li><b>Attach Files</b> to re-upload slip screenshots, which keeps them working after Discord's links expire.</li>
+          <li><b>Create Public Threads</b> for the auto-thread toggle.</li>
+          <li><b>Read Message History</b> to repaint a pick's card when it is graded or edited.</li>
+        </ul>
+        <p>The invite link requests all of these. If you added the bot with an older link, grant <b>Create Public Threads</b> by hand or re-invite it.</p>
+      </section>
+
+      <!-- ── Posting ──────────────────────────────────────────────────── -->
+      <section aria-labelledby="posting">
+        <h2 id="posting">Posting picks</h2>
+        <p>
+          <code>/betslip</code> opens a builder that only the capper can see. Pick a sportsbook, a sport, a bet type and,
+          optionally, a confidence level from the dropdowns, then press <b>Pick Details</b> to enter the line. The card
+          turns green when everything required is set, and <b>Post Pick</b> publishes it to the plays channel.
+        </p>
+
+        <h3 id="details">Pick details</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Field</th><th scope="col">Rules</th></tr></thead>
+            <tbody>
+              <tr><td>Game / Event</td><td>Up to 100 characters, e.g. <code>Lakers vs Celtics</code>.</td></tr>
+              <tr><td>Units</td><td>A positive number up to 100, rounded to two decimals. <code>2</code>, <code>1.5</code> and <code>2u</code> all work.</td></tr>
+              <tr><td>Odds</td><td>American (<code>-110</code>, <code>+150</code>) or decimal with a point (<code>1.91</code>, <code>2.50</code>). Prices between -100 and +100 don't exist and are rejected.</td></tr>
+              <tr><td>Betslip link</td><td>Optional. Must start with <code>http://</code> or <code>https://</code>. It becomes a button on the card.</td></tr>
+              <tr><td>The pick and reasoning</td><td>Up to 1,000 characters.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="confidence">Confidence</h3>
+        <p>Optional, and shown on the card as a star rating: <b>Lean</b> (1 star), <b>Standard Play</b> (2, the default), <b>Strong Play</b> (3) and <b>Lock of the Day</b> (4).</p>
+
+        <h3 id="screenshots">Screenshots and channels</h3>
+        <ul>
+          <li>Attach a slip screenshot with the <code>image</code> option: PNG, JPG, GIF or WebP, up to 8 MB. It is re-uploaded onto the posted message, so it keeps showing after Discord's attachment links expire.</li>
+          <li><code>/config toggles require-image:true</code> makes a screenshot mandatory for every pick, parlays included.</li>
+          <li><code>channel</code> posts one pick somewhere other than the plays channel.</li>
+          <li>If a ping role is set, it is mentioned on every new pick. With auto-thread on, each pick gets a discussion thread.</li>
+        </ul>
+
+        <h3 id="editing">Editing and deleting</h3>
+        <p>
+          <code>/editbet</code> fixes a pending pick in place, keeping its message link and tails. Every edit is logged on
+          the slip. Graded picks can't be edited: their numbers are already part of someone's record, so an admin has to
+          undo the grade first. <code>/deletebet</code> removes a pick after a confirmation. Cappers can delete their own
+          pending picks; deleting a graded pick is admin-only because it changes the capper's profit and ROI.
+        </p>
+        <p>Both commands autocomplete over your recent picks. Leave the option empty to act on your most recent pending pick.</p>
+      </section>
+
+      <!-- ── Parlays ──────────────────────────────────────────────────── -->
+      <section aria-labelledby="parlays">
+        <h2 id="parlays">Parlays</h2>
+        <p>
+          <code>/parlay</code> builds a multi-leg pick. Add legs one at a time, each with its own description and price, from
+          2 to 12 legs. The combined price is calculated from the legs as you go, together with the chance that every leg
+          lands, so a parlay can never advertise a price its legs don't support.
+        </p>
+        <p>Set the sport and sportsbook, then press <b>Stake &amp; Title</b> to enter the units, a title and your reasoning. A parlay grades like any other pick: Win, Push or Loss for the whole ticket.</p>
+      </section>
+
+      <!-- ── Grading ──────────────────────────────────────────────────── -->
+      <section aria-labelledby="grading">
+        <h2 id="grading">Grading</h2>
+        <p>Until a pick is graded it sits outside every statistic, so grading matters more than it looks.</p>
+        <ul>
+          <li><b>Win, Push and Loss buttons</b> sit under every posted pick. The capper who posted it or an admin can press them. Each button carries that pick's ID, so it can only ever grade its own pick.</li>
+          <li><b>Undo Grade</b> appears under a graded pick. Only admins can use it. The pick goes back to pending and the capper's totals are recomputed from their full history.</li>
+          <li><b><code>/settle</code></b> grades several pending picks at once. Select every pick that shared a result, press that result, and each card is repainted. Picks with different results need a second pass.</li>
+          <li><b><code>/pending</code></b> lists every pick still waiting on a result, oldest first, with the units in play. Each line is colour-coded by age: <span class="age green">green</span> under 6 hours, <span class="age yellow">yellow</span> from 6 to 24, <span class="age orange">orange</span> from 24 to 72 and <span class="age red">red</span> past 72.</li>
+        </ul>
+        <p>
+          A grade stores the net result on the slip and adds an entry to its grade history. The card is rebuilt from the
+          stored slip, and if a results channel is set, the result is announced there too.
+        </p>
+      </section>
+
+      <!-- ── Tailing ──────────────────────────────────────────────────── -->
+      <section aria-labelledby="tailing">
+        <h2 id="tailing">Tail and fade</h2>
+        <p>
+          Members press <b>Tail</b> to follow a pick or <b>Fade</b> to bet against it. Each member holds one position per
+          pick: switching sides moves them, and pressing their side again takes it back. Counts show on the card. Once a pick
+          is graded the buttons lock, but the counts stay visible. Turn the feature off with
+          <code>/config toggles tailing:false</code>.
+        </p>
+      </section>
+
+      <!-- ── Reminders ────────────────────────────────────────────────── -->
+      <section aria-labelledby="reminders">
+        <h2 id="reminders">Reminders</h2>
+        <p>
+          A forgotten pick quietly holds units out of the ROI and leaves a record looking better or worse than it is.
+          <code>/config reminders after-hours:12</code> makes BetBuddies nudge a capper about any pick still pending after
+          that many hours.
+        </p>
+        <ul>
+          <li>The bot checks every 30 minutes, and sends each capper one message listing all their overdue picks.</li>
+          <li>Each pick is reminded about once, not every half hour.</li>
+          <li>With <code>where:dm</code> (the default), reminders go by direct message. If a capper has DMs closed, the reminder falls back to the results channel, then the plays channel.</li>
+          <li>Reminders switch on with the first <code>/config</code> change, at 12 hours by DM. Set <code>after-hours:0</code> to turn them off.</li>
+        </ul>
+      </section>
+
+      <!-- ── Stats ────────────────────────────────────────────────────── -->
+      <section aria-labelledby="stats">
+        <h2 id="stats">Stats and periods</h2>
+        <p>
+          Every stats command recomputes its numbers from the betslips each time it runs. Nothing is stored as a running
+          total that could drift. Most commands take a <code>period</code>:
+        </p>
+        <div class="chips" aria-label="Periods">
+          <span>Today</span><span>Yesterday</span><span>Last 7 Days</span><span>Last 30 Days</span>
+          <span>This Week</span><span>This Month</span><span>Year to Date</span><span>All Time</span>
+        </div>
+        <p>
+          Periods are worked out when you run the command, in the bot's time zone, and filter by when a pick was posted.
+          Weeks start on Monday. A self-hosted bot can set its time zone with <a href="#env"><code>TZ</code></a>.
+        </p>
+
+        <h3 id="profile">What a profile shows</h3>
+        <p>
+          Profit in units, ROI, win rate and record, the current streak and the longest winning and losing runs, units risked
+          and still pending, average stake, average price and the break-even rate it implies, <b>edge</b>, the biggest win and
+          worst loss, breakdowns by sport and bet type, a profit trend, and the most recent picks. If a cash value per unit is
+          set with <code>/config unit-value</code>, profit is also shown in money.
+        </p>
+
+        <h3 id="leaderboards">Leaderboards</h3>
+        <p>
+          <code>/leaderboard</code> ranks active cappers by profit, ROI, win rate or volume. By default a capper needs 5
+          graded picks in the period to qualify, so one lucky 1-0 night can't top someone who is 60-40 over hundreds of
+          picks. Change it with <code>min-bets</code>, from 1 to 500. <code>/compare</code> scores two cappers metric by
+          metric and flags any sample under 20 graded picks.
+        </p>
+      </section>
+
+      <!-- ── Math ─────────────────────────────────────────────────────── -->
+      <section aria-labelledby="math">
+        <h2 id="math">The math</h2>
+        <p>These are the rules every number follows. They match how sportsbooks and capper trackers report records.</p>
+        <dl class="rulebook">
+          <div>
+            <dt>Profit</dt>
+            <dd>What a win pays, never including the stake. A loss costs the stake, and a push is flat. <code>1U @ +150</code> wins <code>+1.50U</code>; the total return is <code>2.50U</code>.</dd>
+          </div>
+          <div>
+            <dt>Win rate</dt>
+            <dd><code>wins ÷ (wins + losses)</code>. Pushes are left out, because they are neither.</dd>
+          </div>
+          <div>
+            <dt>ROI</dt>
+            <dd><code>profit ÷ units risked</code>, with pushes counted as risked. A capper can have a high win rate and a negative ROI by laying bad prices, and ROI is what shows it.</dd>
+          </div>
+          <div>
+            <dt>Implied probability</dt>
+            <dd>The win rate a price needs to break even. <code>-110</code> needs <code>52.38%</code>; <code>+150</code> needs <code>40%</code>.</dd>
+          </div>
+          <div>
+            <dt>Edge</dt>
+            <dd><code>win rate − average implied probability</code> of the prices taken. Positive edge means beating the number, not just winning.</dd>
+          </div>
+          <div>
+            <dt>Streaks</dt>
+            <dd>Count decided picks only. A push doesn't break a run.</dd>
+          </div>
+          <div>
+            <dt>Parlay price</dt>
+            <dd>The product of the legs' decimal odds, which equals the product of their implied probabilities. Stacking legs doesn't add margin at that step; each leg already carries the book's margin, so it compounds. Three legs at <code>-110</code> make <code>+596</code>.</dd>
+          </div>
+          <div>
+            <dt>Stored results</dt>
+            <dd>Each graded slip stores its net result, so an old pick keeps its figure. The cached totals on a capper are rebuilt from all of their slips after every post, grade, undo and delete.</dd>
+          </div>
+        </dl>
+        <p>Run <code>/odds</code> to check any of this yourself.</p>
+      </section>
+
+      <!-- ── Exports ──────────────────────────────────────────────────── -->
+      <section aria-labelledby="exports">
+        <h2 id="exports">Exports</h2>
+        <p>
+          <code>/export</code> sends bet history as a CSV file, oldest first, up to 10,000 rows. Columns include the dates
+          posted and graded, capper, sport, bet type, book, title and reasoning, confidence, parlay legs, units, American and
+          decimal odds, implied probability, status, net units, a <b>running profit</b> column that plots straight into a
+          chart, tail and fade counts, and a link to the message.
+        </p>
+        <p>
+          Odds are written as text so a spreadsheet doesn't read <code>-110</code> as a negative number, and any cell that
+          starts like a formula is escaped, so a pick named <code>=HYPERLINK(…)</code> can't run when the file is opened.
+          Anyone can export their own history. Admins can export one capper or the whole server.
+        </p>
+      </section>
+
+      <!-- ── Server toolkit ───────────────────────────────────────────── -->
+      <section aria-labelledby="toolkit">
+        <h2 id="toolkit">Server toolkit</h2>
+        <p>
+          Beyond tracking picks, BetBuddies can run the server around them: a rules gate, self-service roles, private
+          support tickets, moderation logs and branded panels. Every button and menu keeps working after the bot restarts.
+        </p>
+        <p>
+          The panels and tickets read their channels and roles from the server's configuration, so nothing is hard-coded.
+          <code>/server status</code> shows what is set, and <code>/server set-channel</code> and <code>/server set-role</code>
+          change it. Self-hosted bots can lay out a whole server with <code>npm run server -- plan</code>, then
+          <code>apply</code>; it backs up the old layout first and reuses existing channels so their history stays.
+        </p>
+
+        <h3 id="toolkit-verification">Verification</h3>
+        <p>
+          New members can only see the start-here channels and the support center. Pressing <b>Agree &amp; Continue</b>
+          under the rules gives them the Member role, which opens the community channels. BetBuddies then welcomes them
+          in general chat and records it in the server log. New members also get a welcome DM pointing at the rules.
+        </p>
+
+        <h3 id="toolkit-roles">Self-service roles</h3>
+        <ul>
+          <li>Members choose sports (NFL, NBA, NHL, MLB, Soccer, Tennis) and alerts (Pick Alerts, Announcement Alerts, Live Bet Alerts) from two menus in the role channel. Picking again changes them; choosing nothing clears a menu.</li>
+          <li>Members have to agree to the rules before they can pick roles.</li>
+          <li>VIP and staff roles are never self-assignable. Any role that carries moderation or admin permissions is refused whatever its name, and the refusal is logged.</li>
+        </ul>
+
+        <h3 id="toolkit-tickets">Support tickets</h3>
+        <ul>
+          <li>The ticket panel offers five types: General Support, VIP Support, Payment Issues, Technical Issues and Other. Each opens a short form for a subject and details.</li>
+          <li>The ticket is a private channel under the support category that only the member, the staff roles and the bot can see. Each member can have one open ticket at a time.</li>
+          <li>Staff press <b>Claim</b> to take a ticket. The member or staff press <b>Close</b>, then confirm.</li>
+          <li>Closing posts an HTML transcript to the transcripts channel, sends the member a copy by DM, logs it, and deletes the channel a few seconds later.</li>
+          <li>Inside a ticket, staff use <code>/ticket add</code> and <code>/ticket remove</code> to change who can see it, and anyone in it can use <code>/ticket close</code> with a reason.</li>
+        </ul>
+
+        <h3 id="toolkit-logs">Logs and moderation</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Channel</th><th scope="col">What it records</th></tr></thead>
+            <tbody>
+              <tr><td>Server logs</td><td>Joins (with account age), leaves (with their roles), message edits and deletions, channels and roles created or deleted, bulk deletions, and verifications.</td></tr>
+              <tr><td>Mod logs</td><td>Bans, unbans, kicks, timeouts and role changes from the audit log, every ticket opened, claimed and closed, and AutoMod alerts.</td></tr>
+              <tr><td>Bot logs</td><td>Anything that failed, and self-roles that were refused.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Anti-spam uses Discord's own AutoMod, so it works even while the bot is offline: spam, mention spam (more than five
+          mentions blocks the message and times the member out for ten minutes), server invite links, and slurs and explicit
+          content. On top of that, anyone who sends more than six messages in eight seconds is timed out for five minutes and
+          their recent messages are removed. Staff are exempt from both.
+        </p>
+        <p>Message text in transcripts and edit or delete logs needs the Message Content intent switched on in the Discord Developer Portal.</p>
+
+        <h3 id="toolkit-panels">Panels and announcements</h3>
+        <ul>
+          <li><code>/server publish</code> posts or refreshes the welcome, rules, how-to-use, FAQ, roles, tickets and VIP panels. Publishing again edits the existing message instead of posting a new one.</li>
+          <li><code>/server edit-panel</code> changes a panel's title and intro text, then republishes it.</li>
+          <li><code>/server announce</code> posts a branded announcement in one of six styles: general, new coverage, new feature, VIP update, community event or important update, with an optional image, link button and role ping.</li>
+          <li><code>/server stats</code> shows members, verified members, VIP members, new joins, tickets and picks. <code>/server tickets</code> lists the open tickets.</li>
+        </ul>
+      </section>
+
+      <!-- ── Commands (generated) ─────────────────────────────────────── -->
+      <section aria-labelledby="commands">
+        <h2 id="commands">All commands</h2>
+        <p>
+          Generated from the bot's own command definitions, so every option here is exactly what Discord shows.
+          <span class="finder-status" id="finder-status" aria-live="polite"></span>
+        </p>
+        <!-- generated:commands -->
+      <div class="cmd-group" id="group-picks">
+        <h3>Posting Picks</h3>
+        <p>Create picks and settle them once the game finishes.</p>
+        <article class="cmd" id="cmd-betslip" data-search="betslip post a new pick to the plays channel the pick builder. choose book, sport, and bet type, then enter the line, and a live preview shows the card before it posts. odds accept american (-110) or decimal (1.91) and are validated before anything is saved. image screenshot of the slip (png, jpg, gif, or webp, up to 8 mb) channel override the plays channel for this pick only">
+          <div class="cmd-head">
+            <h4><a href="#cmd-betslip">/betslip</a></h4>
+            <div class="tags"><span class="tag">Registered cappers</span><span class="tag quiet">5s cooldown</span></div>
+          </div>
+          <p class="summary">Post a new pick to the plays channel.</p>
+          <p>The pick builder. Choose book, sport, and bet type, then enter the line, and a live preview shows the card before it posts. Odds accept American (<code>-110</code>) or decimal (<code>1.91</code>) and are validated before anything is saved.</p>
+          <p class="usage"><code>/betslip [image] [channel]</code></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>image</code></td>
+                <td>Attachment</td>
+                <td>Screenshot of the slip (PNG, JPG, GIF, or WebP, up to 8 MB)</td>
+              </tr>
+              <tr>
+                <td><code>channel</code></td>
+                <td>Channel</td>
+                <td>Override the plays channel for this pick only<span class="choices">text or announcement channels</span></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="cmd" id="cmd-parlay" data-search="parlay build and post a multi-leg pick multi-leg picks. add legs one at a time and the combined price is calculated from them, so a slip can never show a price its legs do not support. image screenshot of the slip channel override the plays channel for this pick only">
+          <div class="cmd-head">
+            <h4><a href="#cmd-parlay">/parlay</a></h4>
+            <div class="tags"><span class="tag">Registered cappers</span><span class="tag quiet">5s cooldown</span></div>
+          </div>
+          <p class="summary">Build and post a multi-leg pick.</p>
+          <p>Multi-leg picks. Add legs one at a time and the combined price is calculated from them, so a slip can never show a price its legs do not support.</p>
+          <p class="usage"><code>/parlay [image] [channel]</code></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>image</code></td>
+                <td>Attachment</td>
+                <td>Screenshot of the slip</td>
+              </tr>
+              <tr>
+                <td><code>channel</code></td>
+                <td>Channel</td>
+                <td>Override the plays channel for this pick only<span class="choices">text or announcement channels</span></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="cmd" id="cmd-editbet" data-search="editbet correct a pending pick without reposting it fix a typo in a pending pick without reposting it, keeping the message link and any tails. graded picks are locked, since their numbers are already in someone's record. bet which pick (defaults to your most recent pending one)">
+          <div class="cmd-head">
+            <h4><a href="#cmd-editbet">/editbet</a></h4>
+            <div class="tags"><span class="tag">Pick owner or admin</span><span class="tag quiet">3s cooldown</span></div>
+          </div>
+          <p class="summary">Correct a pending pick without reposting it.</p>
+          <p>Fix a typo in a pending pick without reposting it, keeping the message link and any tails. Graded picks are locked, since their numbers are already in someone's record.</p>
+          <p class="usage"><code>/editbet [bet]</code></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>bet</code></td>
+                <td>Text</td>
+                <td>Which pick (defaults to your most recent pending one)<span class="choices">suggests matches as you type</span></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="cmd" id="cmd-deletebet" data-search="deletebet delete a pick that should not have been posted remove a pick posted by mistake, after a confirmation. deleting a graded pick is admin-only because it changes the capper's profit and roi. bet which pick (defaults to your most recent pending one) keep-message leave the discord message in place and only remove the record">
+          <div class="cmd-head">
+            <h4><a href="#cmd-deletebet">/deletebet</a></h4>
+            <div class="tags"><span class="tag">Pick owner or admin</span><span class="tag quiet">3s cooldown</span></div>
+          </div>
+          <p class="summary">Delete a pick that should not have been posted.</p>
+          <p>Remove a pick posted by mistake, after a confirmation. Deleting a graded pick is admin-only because it changes the capper's profit and ROI.</p>
+          <p class="usage"><code>/deletebet [bet] [keep-message]</code></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>bet</code></td>
+                <td>Text</td>
+                <td>Which pick (defaults to your most recent pending one)<span class="choices">suggests matches as you type</span></td>
+              </tr>
+              <tr>
+                <td><code>keep-message</code></td>
+                <td>True / false</td>
+                <td>Leave the Discord message in place and only remove the record</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+      <div class="cmd-group" id="group-grading">
+        <h3>Grading Results</h3>
+        <p>Until a pick is graded it sits outside every statistic, so settling matters more than it looks.</p>
+        <article class="cmd" id="cmd-win-push-loss-buttons" data-search="win / push / loss buttons button sit under every posted pick. the capper who posted it or an admin can grade. each button carries that slip's id, so a click can only settle the pick it belongs to.">
+          <div class="cmd-head">
+            <h4>Win / Push / Loss buttons</h4>
+            <div class="tags"><span class="tag">Pick owner or admin</span></div>
+          </div>
+          <p>Sit under every posted pick. The capper who posted it or an admin can grade. Each button carries that slip's ID, so a click can only settle the pick it belongs to.</p>
+        </article>
+        <article class="cmd" id="cmd-undo-grade-button" data-search="undo grade button button appears under a settled pick. reverses the result and recomputes the capper's totals from their full history, so nothing is left half-counted.">
+          <div class="cmd-head">
+            <h4>Undo Grade button</h4>
+            <div class="tags"><span class="tag admin">Admin</span></div>
+          </div>
+          <p>Appears under a settled pick. Reverses the result and recomputes the capper's totals from their full history, so nothing is left half-counted.</p>
+        </article>
+        <article class="cmd" id="cmd-settle" data-search="settle grade several pending picks in one go grade several picks at once. select everything that shared an outcome, press that result, and each posted card is repainted. faster than hunting buttons in the channel. capper settle this capper's picks (admins only)">
+          <div class="cmd-head">
+            <h4><a href="#cmd-settle">/settle</a></h4>
+            <div class="tags"><span class="tag">Pick owner or admin</span><span class="tag quiet">5s cooldown</span></div>
+          </div>
+          <p class="summary">Grade several pending picks in one go.</p>
+          <p>Grade several picks at once. Select everything that shared an outcome, press that result, and each posted card is repainted. Faster than hunting buttons in the channel.</p>
+          <p class="usage"><code>/settle [capper]</code></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>capper</code></td>
+                <td>User</td>
+                <td>Settle this capper's picks (admins only)</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="cmd" id="cmd-pending" data-search="pending show picks that are still waiting on a result every pick still waiting on a result, oldest first and colour-coded by age, with how many units are in play. one button shows only the ones over 24 hours old. capper only this capper (omit for everyone) stale-only only picks older than 24 hours private show the result only to you">
+          <div class="cmd-head">
+            <h4><a href="#cmd-pending">/pending</a></h4>
+            <div class="tags"><span class="tag">Everyone</span><span class="tag quiet">3s cooldown</span></div>
+          </div>
+          <p class="summary">Show picks that are still waiting on a result.</p>
+          <p>Every pick still waiting on a result, oldest first and colour-coded by age, with how many units are in play. One button shows only the ones over 24 hours old.</p>
+          <p class="usage"><code>/pending [capper] [stale-only] [private]</code></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>capper</code></td>
+                <td>User</td>
+                <td>Only this capper (omit for everyone)</td>
+              </tr>
+              <tr>
+                <td><code>stale-only</code></td>
+                <td>True / false</td>
+                <td>Only picks older than 24 hours</td>
+              </tr>
+              <tr>
+                <td><code>private</code></td>
+                <td>True / false</td>
+                <td>Show the result only to you</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="cmd" id="cmd-tail-fade-buttons" data-search="tail / fade buttons button members signal whether they are following a pick. counts show on the card.">
+          <div class="cmd-head">
+            <h4>Tail / Fade buttons</h4>
+            <div class="tags"><span class="tag">Everyone</span></div>
+          </div>
+          <p>Members signal whether they are following a pick. Counts show on the card.</p>
+        </article>
+      </div>
+      <div class="cmd-group" id="group-stats">
+        <h3>Stats &amp; Tracking</h3>
+        <p>Every number is recomputed from the full bet history, so results always reconcile with the picks posted.</p>
+        <article class="cmd" id="cmd-mystats" data-search="mystats your own capper profile your own profile card, private by default: profit, record, win rate, streak, average odds and your profit curve. switch the period from the menu, and see how many of your picks are still ungraded. period time window (default: all time) share post it to the channel instead of privately">
+          <div class="cmd-head">
+            <h4><a href="#cmd-mystats">/mystats</a></h4>
+            <div class="tags"><span class="tag">Everyone</span><span class="tag quiet">3s cooldown</span></div>
+          </div>
+          <p class="summary">Your own capper profile.</p>
+          <p>Your own profile card, private by default: profit, record, win rate, streak, average odds and your profit curve. Switch the period from the menu, and see how many of your picks are still ungraded.</p>
+          <p class="usage"><code>/mystats [period] [share]</code></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>period</code></td>
+                <td>Text</td>
+                <td>Time window (default: all time)<span class="choices">One of: Today, Yesterday, Last 7 Days, Last 30 Days, This Week, This Month, Year to Date, All Time</span></td>
+              </tr>
+              <tr>
+                <td><code>share</code></td>
+                <td>True / false</td>
+                <td>Post it to the channel instead of privately</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="cmd" id="cmd-capperstats" data-search="capperstats detailed performance for a capper, or for the whole server a capper's profile card: profit, roi, win rate, streak, average odds and the profit curve, with breakdowns by sport and bet type and their recent picks. change the period from the menu. omit the capper for the whole server, then open anyone's profile from the list. capper whose stats to show (omit for server-wide) period time window (default: all time) private show the result only to you">
+          <div class="cmd-head">
+            <h4><a href="#cmd-capperstats">/capperstats</a></h4>
+            <div class="tags"><span class="tag">Everyone</span><span class="tag quiet">3s cooldown</span></div>
+          </div>
+          <p class="summary">Detailed performance for a capper, or for the whole server.</p>
+          <p>A capper's profile card: profit, ROI, win rate, streak, average odds and the profit curve, with breakdowns by sport and bet type and their recent picks. Change the period from the menu. Omit the capper for the whole server, then open anyone's profile from the list.</p>
+          <p class="usage"><code>/capperstats [capper] [period] [private]</code></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>capper</code></td>
+                <td>User</td>
+                <td>Whose stats to show (omit for server-wide)</td>
+              </tr>
+              <tr>
+                <td><code>period</code></td>
+                <td>Text</td>
+                <td>Time window (default: all time)<span class="choices">One of: Today, Yesterday, Last 7 Days, Last 30 Days, This Week, This Month, Year to Date, All Time</span></td>
+              </tr>
+              <tr>
+                <td><code>private</code></td>
+                <td>True / false</td>
+                <td>Show the result only to you</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="cmd" id="cmd-leaderboard" data-search="leaderboard rank every capper in the server the ranked table as an image. change what it ranks by and the period from the menus, page through, and open any capper's profile. a minimum sample size keeps one lucky 1-0 capper below someone 60-40 over hundreds of picks. metric what to rank by (default: profit) period time window (default: all time) min-bets minimum graded bets to qualify (default: 5) private show the result only to you">
+          <div class="cmd-head">
+            <h4><a href="#cmd-leaderboard">/leaderboard</a></h4>
+            <div class="tags"><span class="tag">Everyone</span><span class="tag quiet">3s cooldown</span></div>
+          </div>
+          <p class="summary">Rank every capper in the server.</p>
+          <p>The ranked table as an image. Change what it ranks by and the period from the menus, page through, and open any capper's profile. A minimum sample size keeps one lucky 1-0 capper below someone 60-40 over hundreds of picks.</p>
+          <p class="usage"><code>/leaderboard [metric] [period] [min-bets] [private]</code></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>metric</code></td>
+                <td>Text</td>
+                <td>What to rank by (default: profit)<span class="choices">One of: Profit (units), ROI %, Win Rate %, Volume (bets placed)</span></td>
+              </tr>
+              <tr>
+                <td><code>period</code></td>
+                <td>Text</td>
+                <td>Time window (default: all time)<span class="choices">One of: Today, Yesterday, Last 7 Days, Last 30 Days, This Week, This Month, Year to Date, All Time</span></td>
+              </tr>
+              <tr>
+                <td><code>min-bets</code></td>
+                <td>Whole number</td>
+                <td>Minimum graded bets to qualify (default: 5)<span class="choices">at least 1, at most 500</span></td>
+              </tr>
+              <tr>
+                <td><code>private</code></td>
+                <td>True / false</td>
+                <td>Show the result only to you</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="cmd" id="cmd-compare" data-search="compare compare two cappers head to head two cappers head to head as an image, with the leader of each metric marked. each metric is scored separately, because someone can lead on profit while trailing on roi by staking four times as much. capper-a first capper capper-b second capper period time window (default: all time) private show the result only to you">
+          <div class="cmd-head">
+            <h4><a href="#cmd-compare">/compare</a></h4>
+            <div class="tags"><span class="tag">Everyone</span><span class="tag quiet">3s cooldown</span></div>
+          </div>
+          <p class="summary">Compare two cappers head to head.</p>
+          <p>Two cappers head to head as an image, with the leader of each metric marked. Each metric is scored separately, because someone can lead on profit while trailing on ROI by staking four times as much.</p>
+          <p class="usage"><code>/compare capper-a capper-b [period] [private]</code></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>capper-a</code> <span class="req" title="Required">*</span></td>
+                <td>User</td>
+                <td>First capper</td>
+              </tr>
+              <tr>
+                <td><code>capper-b</code> <span class="req" title="Required">*</span></td>
+                <td>User</td>
+                <td>Second capper</td>
+              </tr>
+              <tr>
+                <td><code>period</code></td>
+                <td>Text</td>
+                <td>Time window (default: all time)<span class="choices">One of: Today, Yesterday, Last 7 Days, Last 30 Days, This Week, This Month, Year to Date, All Time</span></td>
+              </tr>
+              <tr>
+                <td><code>private</code></td>
+                <td>True / false</td>
+                <td>Show the result only to you</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="cmd" id="cmd-streaks" data-search="streaks see which cappers are hot and which are cold the form guide: who is running hot, who is running cold, and each capper's last five results. period time window (default: last 30 days) private show the result only to you">
+          <div class="cmd-head">
+            <h4><a href="#cmd-streaks">/streaks</a></h4>
+            <div class="tags"><span class="tag">Everyone</span><span class="tag quiet">3s cooldown</span></div>
+          </div>
+          <p class="summary">See which cappers are hot and which are cold.</p>
+          <p>The form guide: who is running hot, who is running cold, and each capper's last five results.</p>
+          <p class="usage"><code>/streaks [period] [private]</code></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>period</code></td>
+                <td>Text</td>
+                <td>Time window (default: last 30 days)<span class="choices">One of: Today, Yesterday, Last 7 Days, Last 30 Days, This Week, This Month, Year to Date, All Time</span></td>
+              </tr>
+              <tr>
+                <td><code>private</code></td>
+                <td>True / false</td>
+                <td>Show the result only to you</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="cmd" id="cmd-history" data-search="history browse posted picks with filters every posted pick, newest first, with jump links. filter by result and period from the menus and page through. capper only this capper (omit for everyone) status only picks with this result sport only this sport period time window (default: last 30 days) private show the result only to you">
+          <div class="cmd-head">
+            <h4><a href="#cmd-history">/history</a></h4>
+            <div class="tags"><span class="tag">Everyone</span><span class="tag quiet">3s cooldown</span></div>
+          </div>
+          <p class="summary">Browse posted picks with filters.</p>
+          <p>Every posted pick, newest first, with jump links. Filter by result and period from the menus and page through.</p>
+          <p class="usage"><code>/history [capper] [status] [sport] [period] [private]</code></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>capper</code></td>
+                <td>User</td>
+                <td>Only this capper (omit for everyone)</td>
+              </tr>
+              <tr>
+                <td><code>status</code></td>
+                <td>Text</td>
+                <td>Only picks with this result<span class="choices">One of: Pending, Win, Loss, Push</span></td>
+              </tr>
+              <tr>
+                <td><code>sport</code></td>
+                <td>Text</td>
+                <td>Only this sport<span class="choices">One of: NBA, WNBA, College Basketball, NFL, College Football, MLB, College Baseball, NHL, Soccer, Tennis, Golf, MMA, Boxing, Cricket, Rugby, Esports, Motorsport, Multi-Sport, Other</span></td>
+              </tr>
+              <tr>
+                <td><code>period</code></td>
+                <td>Text</td>
+                <td>Time window (default: last 30 days)<span class="choices">One of: Today, Yesterday, Last 7 Days, Last 30 Days, This Week, This Month, Year to Date, All Time</span></td>
+              </tr>
+              <tr>
+                <td><code>private</code></td>
+                <td>True / false</td>
+                <td>Show the result only to you</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="cmd" id="cmd-recap" data-search="recap summarise the server's performance for a period a shareable image card: the period's result, the last 14 days, the top three cappers and the bet of the period. admins can post it to the results channel with one button. period time window (default: today) post post it to the results channel (admins only)">
+          <div class="cmd-head">
+            <h4><a href="#cmd-recap">/recap</a></h4>
+            <div class="tags"><span class="tag">Everyone</span><span class="tag quiet">10s cooldown</span></div>
+          </div>
+          <p class="summary">Summarise the server's performance for a period.</p>
+          <p>A shareable image card: the period's result, the last 14 days, the top three cappers and the bet of the period. Admins can post it to the results channel with one button.</p>
+          <p class="usage"><code>/recap [period] [post]</code></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>period</code></td>
+                <td>Text</td>
+                <td>Time window (default: today)<span class="choices">One of: Today, Yesterday, Last 7 Days, Last 30 Days, This Week, This Month, Year to Date, All Time</span></td>
+              </tr>
+              <tr>
+                <td><code>post</code></td>
+                <td>True / false</td>
+                <td>Post it to the results channel (admins only)</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="cmd" id="cmd-cappers" data-search="cappers list every capper registered in this server the roster, best first, with each capper's record, profit and roi. open anyone's profile from the menu. include-inactive also show deactivated cappers">
+          <div class="cmd-head">
+            <h4><a href="#cmd-cappers">/cappers</a></h4>
+            <div class="tags"><span class="tag">Everyone</span><span class="tag quiet">3s cooldown</span></div>
+          </div>
+          <p class="summary">List every capper registered in this server.</p>
+          <p>The roster, best first, with each capper's record, profit and ROI. Open anyone's profile from the menu.</p>
+          <p class="usage"><code>/cappers [include-inactive]</code></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>include-inactive</code></td>
+                <td>True / false</td>
+                <td>Also show deactivated cappers</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="cmd" id="cmd-export" data-search="export download bet history as a csv file bet history as a csv, including a running profit column so the curve plots directly. you can export your own; admins can export anyone. capper whose history (defaults to your own; admins may export everyone) period time window (default: all time) share post the file to the channel instead of privately">
+          <div class="cmd-head">
+            <h4><a href="#cmd-export">/export</a></h4>
+            <div class="tags"><span class="tag">Everyone</span><span class="tag quiet">30s cooldown</span></div>
+          </div>
+          <p class="summary">Download bet history as a CSV file.</p>
+          <p>Bet history as a CSV, including a running profit column so the curve plots directly. You can export your own; admins can export anyone.</p>
+          <p class="usage"><code>/export [capper] [period] [share]</code></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>capper</code></td>
+                <td>User</td>
+                <td>Whose history (defaults to your own; admins may export everyone)</td>
+              </tr>
+              <tr>
+                <td><code>period</code></td>
+                <td>Text</td>
+                <td>Time window (default: all time)<span class="choices">One of: Today, Yesterday, Last 7 Days, Last 30 Days, This Week, This Month, Year to Date, All Time</span></td>
+              </tr>
+              <tr>
+                <td><code>share</code></td>
+                <td>True / false</td>
+                <td>Post the file to the channel instead of privately</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+      <div class="cmd-group" id="group-tools">
+        <h3>Betting Tools</h3>
+        <p>The same maths the tracker runs on, exposed so anyone can check it.</p>
+        <article class="cmd" id="cmd-odds" data-search="odds convert odds and work out payouts convert convert a price and show what it pays convert a price between american, decimal, and fractional, see what it pays and what win rate it needs to break even, and switch the stake with one tap. parlay combine legs into a parlay price combine legs into one price, and compare the true hit rate against what the book prices in. novig strip the book's margin from a two-way market strip the book's margin from a two-way market to find the fair price. beating that fair price is where an edge actually comes from.">
+          <div class="cmd-head">
+            <h4><a href="#cmd-odds">/odds</a></h4>
+            <div class="tags"><span class="tag">Everyone</span><span class="tag quiet">2s cooldown</span><span class="tag quiet">Works in DMs</span></div>
+          </div>
+          <p class="summary">Convert odds and work out payouts.</p>
+          <div class="sub" id="cmd-odds-convert">
+            <h5>/odds convert price [units]</h5>
+            <p>Convert a price and show what it pays.</p>
+            <p>Convert a price between American, decimal, and fractional, see what it pays and what win rate it needs to break even, and switch the stake with one tap.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>price</code> <span class="req" title="Required">*</span></td>
+                <td>Text</td>
+                <td>American (-110, +150) or decimal (1.91)</td>
+              </tr>
+              <tr>
+                <td><code>units</code></td>
+                <td>Number</td>
+                <td>Stake, for the payout figure (default 1)<span class="choices">at least 0.01, at most 1,000</span></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          </div>
+          <div class="sub" id="cmd-odds-parlay">
+            <h5>/odds parlay legs [units]</h5>
+            <p>Combine legs into a parlay price.</p>
+            <p>Combine legs into one price, and compare the true hit rate against what the book prices in.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>legs</code> <span class="req" title="Required">*</span></td>
+                <td>Text</td>
+                <td>Comma-separated prices, e.g. -110, -110, +120</td>
+              </tr>
+              <tr>
+                <td><code>units</code></td>
+                <td>Number</td>
+                <td>Stake, for the payout figure (default 1)<span class="choices">at least 0.01, at most 1,000</span></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          </div>
+          <div class="sub" id="cmd-odds-novig">
+            <h5>/odds novig side-a side-b</h5>
+            <p>Strip the book's margin from a two-way market.</p>
+            <p>Strip the book's margin from a two-way market to find the fair price. Beating that fair price is where an edge actually comes from.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>side-a</code> <span class="req" title="Required">*</span></td>
+                <td>Text</td>
+                <td>Price on one side, e.g. -110</td>
+              </tr>
+              <tr>
+                <td><code>side-b</code> <span class="req" title="Required">*</span></td>
+                <td>Text</td>
+                <td>Price on the other side, e.g. -110</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          </div>
+        </article>
+      </div>
+      <div class="cmd-group" id="group-admin">
+        <h3>Server Management</h3>
+        <p>Setup and roster control. These need Manage Server.</p>
+        <article class="cmd" id="cmd-config" data-search="config view and change betbuddies settings for this server every setting on one card: pick the plays and results channels and the ping and capper roles from menus, switch tailing, screenshots and threads on or off, set reminders and the unit value. open it with /config view. view show the current configuration plays-channel where new picks are posted results-channel where graded results and recaps are announced ping-role role mentioned when a new pick drops capper-role role that grants capper permissions without /addcapper unit-value cash value of one unit, for dollar figures in stats reminders nudge cappers about picks they have not graded nudge cappers about picks they have not graded. worth turning on: a forgotten pick quietly holds units out of roi and leaves the record understated. toggles turn optional features on or off">
+          <div class="cmd-head">
+            <h4><a href="#cmd-config">/config</a></h4>
+            <div class="tags"><span class="tag admin">Manage Server</span></div>
+          </div>
+          <p class="summary">View and change BetBuddies settings for this server.</p>
+          <p>Every setting on one card: pick the plays and results channels and the ping and capper roles from menus, switch tailing, screenshots and threads on or off, set reminders and the unit value. Open it with <code>/config view</code>.</p>
+          <div class="sub" id="cmd-config-view">
+            <h5>/config view</h5>
+            <p>Show the current configuration.</p>
+          </div>
+          <div class="sub" id="cmd-config-plays-channel">
+            <h5>/config plays-channel channel</h5>
+            <p>Where new picks are posted.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>channel</code> <span class="req" title="Required">*</span></td>
+                <td>Channel</td>
+                <td>Target channel<span class="choices">text or announcement channels</span></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          </div>
+          <div class="sub" id="cmd-config-results-channel">
+            <h5>/config results-channel [channel]</h5>
+            <p>Where graded results and recaps are announced.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>channel</code></td>
+                <td>Channel</td>
+                <td>Target channel, or omit to clear<span class="choices">text or announcement channels</span></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          </div>
+          <div class="sub" id="cmd-config-ping-role">
+            <h5>/config ping-role [role]</h5>
+            <p>Role mentioned when a new pick drops.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>role</code></td>
+                <td>Role</td>
+                <td>Role to ping, or omit to clear</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          </div>
+          <div class="sub" id="cmd-config-capper-role">
+            <h5>/config capper-role [role]</h5>
+            <p>Role that grants capper permissions without /addcapper.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>role</code></td>
+                <td>Role</td>
+                <td>Role, or omit to clear</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          </div>
+          <div class="sub" id="cmd-config-unit-value">
+            <h5>/config unit-value amount [symbol]</h5>
+            <p>Cash value of one unit, for dollar figures in stats.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>amount</code> <span class="req" title="Required">*</span></td>
+                <td>Number</td>
+                <td>Amount per unit, or 0 to show units only<span class="choices">at least 0, at most 1,000,000</span></td>
+              </tr>
+              <tr>
+                <td><code>symbol</code></td>
+                <td>Text</td>
+                <td>Currency symbol (default $)<span class="choices">up to 3 characters</span></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          </div>
+          <div class="sub" id="cmd-config-reminders">
+            <h5>/config reminders after-hours [where]</h5>
+            <p>Nudge cappers about picks they have not graded.</p>
+            <p>Nudge cappers about picks they have not graded. Worth turning on: a forgotten pick quietly holds units out of ROI and leaves the record understated.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>after-hours</code> <span class="req" title="Required">*</span></td>
+                <td>Whole number</td>
+                <td>Hours a pick may sit pending before a reminder (0 turns it off)<span class="choices">at least 0, at most 168</span></td>
+              </tr>
+              <tr>
+                <td><code>where</code></td>
+                <td>Text</td>
+                <td>Where the reminder goes (default: direct message)<span class="choices">One of: Direct message to the capper, Results channel</span></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          </div>
+          <div class="sub" id="cmd-config-toggles">
+            <h5>/config toggles [tailing] [require-image] [auto-thread]</h5>
+            <p>Turn optional features on or off.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>tailing</code></td>
+                <td>True / false</td>
+                <td>Let members tail or fade picks</td>
+              </tr>
+              <tr>
+                <td><code>require-image</code></td>
+                <td>True / false</td>
+                <td>Require a slip screenshot on every pick</td>
+              </tr>
+              <tr>
+                <td><code>auto-thread</code></td>
+                <td>True / false</td>
+                <td>Open a discussion thread on each pick</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          </div>
+        </article>
+        <article class="cmd" id="cmd-addcapper" data-search="addcapper register a member as a capper register a member as a capper. re-adding someone restores their old record intact. user the member to register display-name name shown on leaderboards (defaults to their username) tier optional label, e.g. &quot;pro&quot; or &quot;rookie&quot;">
+          <div class="cmd-head">
+            <h4><a href="#cmd-addcapper">/addcapper</a></h4>
+            <div class="tags"><span class="tag admin">Manage Server</span></div>
+          </div>
+          <p class="summary">Register a member as a capper.</p>
+          <p>Register a member as a capper. Re-adding someone restores their old record intact.</p>
+          <p class="usage"><code>/addcapper user [display-name] [tier]</code></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>user</code> <span class="req" title="Required">*</span></td>
+                <td>User</td>
+                <td>The member to register</td>
+              </tr>
+              <tr>
+                <td><code>display-name</code></td>
+                <td>Text</td>
+                <td>Name shown on leaderboards (defaults to their username)<span class="choices">up to 32 characters</span></td>
+              </tr>
+              <tr>
+                <td><code>tier</code></td>
+                <td>Text</td>
+                <td>Optional label, e.g. &quot;Pro&quot; or &quot;Rookie&quot;<span class="choices">up to 24 characters</span></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="cmd" id="cmd-removecapper" data-search="removecapper deactivate a capper (their bet history is kept) deactivate a capper, keeping their history so past stats stay accurate. purge:true deletes everything, after a confirmation. user the capper to remove purge also delete all of their betslips — cannot be undone">
+          <div class="cmd-head">
+            <h4><a href="#cmd-removecapper">/removecapper</a></h4>
+            <div class="tags"><span class="tag admin">Manage Server</span></div>
+          </div>
+          <p class="summary">Deactivate a capper (their bet history is kept).</p>
+          <p>Deactivate a capper, keeping their history so past stats stay accurate. <code>purge:true</code> deletes everything, after a confirmation.</p>
+          <p class="usage"><code>/removecapper user [purge]</code></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>user</code> <span class="req" title="Required">*</span></td>
+                <td>User</td>
+                <td>The capper to remove</td>
+              </tr>
+              <tr>
+                <td><code>purge</code></td>
+                <td>True / false</td>
+                <td>Also delete all of their betslips — cannot be undone</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="cmd" id="cmd-ping" data-search="ping check latency, uptime, and database health latency, uptime, and database health, with a refresh button.">
+          <div class="cmd-head">
+            <h4><a href="#cmd-ping">/ping</a></h4>
+            <div class="tags"><span class="tag">Everyone</span><span class="tag quiet">5s cooldown</span><span class="tag quiet">Works in DMs</span></div>
+          </div>
+          <p class="summary">Check latency, uptime, and database health.</p>
+          <p>Latency, uptime, and database health, with a Refresh button.</p>
+          <p class="usage"><code>/ping</code></p>
+        </article>
+        <article class="cmd" id="cmd-help" data-search="help everything betbuddies can do this guide. pass a section or a command to jump straight to it. category jump straight to one section command look up one command">
+          <div class="cmd-head">
+            <h4><a href="#cmd-help">/help</a></h4>
+            <div class="tags"><span class="tag">Everyone</span><span class="tag quiet">3s cooldown</span><span class="tag quiet">Works in DMs</span></div>
+          </div>
+          <p class="summary">Everything BetBuddies can do.</p>
+          <p>This guide. Pass a section or a command to jump straight to it.</p>
+          <p class="usage"><code>/help [category] [command]</code></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>category</code></td>
+                <td>Text</td>
+                <td>Jump straight to one section<span class="choices">One of: Posting Picks, Grading Results, Stats &amp; Tracking, Betting Tools, Server Management</span></td>
+              </tr>
+              <tr>
+                <td><code>command</code></td>
+                <td>Text</td>
+                <td>Look up one command<span class="choices">up to 60 characters, suggests matches as you type</span></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="cmd" id="cmd-server" data-search="server run the server: panels, announcements, tickets, stats and settings the admin dashboard: status checks the whole setup, stats and tickets show the numbers, publish posts or refreshes the panels, announce posts a branded announcement, edit-panel changes panel text, and set-channel / set-role point features at channels and roles. status check every channel, role, panel and permission the server setup uses stats members, verification, vip, tickets and picks at a glance tickets list open support tickets publish post or refresh the welcome, rules, guide, faq, role, ticket and vip panels announce publish a branded announcement edit-panel change a panel's title and intro text set-channel point a part of the server setup at a channel set-role point a part of the server setup at a role">
+          <div class="cmd-head">
+            <h4><a href="#cmd-server">/server</a></h4>
+            <div class="tags"><span class="tag admin">Manage Server</span><span class="tag quiet">3s cooldown</span></div>
+          </div>
+          <p class="summary">Run the server: panels, announcements, tickets, stats and settings.</p>
+          <p>The admin dashboard: <code>status</code> checks the whole setup, <code>stats</code> and <code>tickets</code> show the numbers, <code>publish</code> posts or refreshes the panels, <code>announce</code> posts a branded announcement, <code>edit-panel</code> changes panel text, and <code>set-channel</code> / <code>set-role</code> point features at channels and roles.</p>
+          <div class="sub" id="cmd-server-status">
+            <h5>/server status</h5>
+            <p>Check every channel, role, panel and permission the server setup uses.</p>
+          </div>
+          <div class="sub" id="cmd-server-stats">
+            <h5>/server stats</h5>
+            <p>Members, verification, VIP, tickets and picks at a glance.</p>
+          </div>
+          <div class="sub" id="cmd-server-tickets">
+            <h5>/server tickets</h5>
+            <p>List open support tickets.</p>
+          </div>
+          <div class="sub" id="cmd-server-publish">
+            <h5>/server publish panel</h5>
+            <p>Post or refresh the welcome, rules, guide, FAQ, role, ticket and VIP panels.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>panel</code> <span class="req" title="Required">*</span></td>
+                <td>Text</td>
+                <td>Which panel<span class="choices">One of: All panels, welcome, rules, guide, faq, roles, tickets, vip</span></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          </div>
+          <div class="sub" id="cmd-server-announce">
+            <h5>/server announce template [channel] [ping]</h5>
+            <p>Publish a branded announcement.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>template</code> <span class="req" title="Required">*</span></td>
+                <td>Text</td>
+                <td>Announcement style<span class="choices">One of: General announcement, New sports coverage, New feature, VIP update, Community event, Important update</span></td>
+              </tr>
+              <tr>
+                <td><code>channel</code></td>
+                <td>Channel</td>
+                <td>Where to post (default: announcements)<span class="choices">text or announcement channels</span></td>
+              </tr>
+              <tr>
+                <td><code>ping</code></td>
+                <td>Role</td>
+                <td>Role to mention</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          </div>
+          <div class="sub" id="cmd-server-edit-panel">
+            <h5>/server edit-panel panel</h5>
+            <p>Change a panel's title and intro text.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>panel</code> <span class="req" title="Required">*</span></td>
+                <td>Text</td>
+                <td>Which panel<span class="choices">One of: welcome, rules, guide, faq, roles, tickets, vip</span></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          </div>
+          <div class="sub" id="cmd-server-set-channel">
+            <h5>/server set-channel key channel</h5>
+            <p>Point a part of the server setup at a channel.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>key</code> <span class="req" title="Required">*</span></td>
+                <td>Text</td>
+                <td>Which part<span class="choices">suggests matches as you type</span></td>
+              </tr>
+              <tr>
+                <td><code>channel</code> <span class="req" title="Required">*</span></td>
+                <td>Channel</td>
+                <td>The channel</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          </div>
+          <div class="sub" id="cmd-server-set-role">
+            <h5>/server set-role key role</h5>
+            <p>Point a part of the server setup at a role.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>key</code> <span class="req" title="Required">*</span></td>
+                <td>Text</td>
+                <td>Which part<span class="choices">suggests matches as you type</span></td>
+              </tr>
+              <tr>
+                <td><code>role</code> <span class="req" title="Required">*</span></td>
+                <td>Role</td>
+                <td>The role</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          </div>
+        </article>
+        <article class="cmd" id="cmd-ticket" data-search="ticket manage the support ticket you're in inside a support ticket: add or remove a member (staff), or close it with a reason. closing saves a transcript for staff and sends the member a copy. add give another member access to this ticket (staff) remove take a member out of this ticket (staff) close close this ticket and save a transcript">
+          <div class="cmd-head">
+            <h4><a href="#cmd-ticket">/ticket</a></h4>
+            <div class="tags"><span class="tag">Ticket owner or staff</span><span class="tag quiet">3s cooldown</span></div>
+          </div>
+          <p class="summary">Manage the support ticket you're in.</p>
+          <p>Inside a support ticket: <code>add</code> or <code>remove</code> a member (staff), or <code>close</code> it with a reason. Closing saves a transcript for staff and sends the member a copy.</p>
+          <div class="sub" id="cmd-ticket-add">
+            <h5>/ticket add user</h5>
+            <p>Give another member access to this ticket (staff).</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>user</code> <span class="req" title="Required">*</span></td>
+                <td>User</td>
+                <td>Member to add</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          </div>
+          <div class="sub" id="cmd-ticket-remove">
+            <h5>/ticket remove user</h5>
+            <p>Take a member out of this ticket (staff).</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>user</code> <span class="req" title="Required">*</span></td>
+                <td>User</td>
+                <td>Member to remove</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          </div>
+          <div class="sub" id="cmd-ticket-close">
+            <h5>/ticket close [reason]</h5>
+            <p>Close this ticket and save a transcript.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>reason</code></td>
+                <td>Text</td>
+                <td>Why it was closed<span class="choices">up to 200 characters</span></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+          </div>
+        </article>
+        <article class="cmd" id="cmd-setupplayschannel" data-search="setupplayschannel set the channel where picks are posted (see also: /config) legacy alias for /config plays-channel, kept so existing servers keep working. prefer /config, which covers every setting. channel target channel">
+          <div class="cmd-head">
+            <h4><a href="#cmd-setupplayschannel">/setupplayschannel</a></h4>
+            <div class="tags"><span class="tag admin">Manage Server</span></div>
+          </div>
+          <p class="summary">Set the channel where picks are posted (see also: /config).</p>
+          <p>Legacy alias for <code>/config plays-channel</code>, kept so existing servers keep working. Prefer <code>/config</code>, which covers every setting.</p>
+          <p class="usage"><code>/setupplayschannel channel</code></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Option</th><th scope="col">Type</th><th scope="col">Details</th></tr></thead>
+              <tbody>
+              <tr>
+                <td><code>channel</code> <span class="req" title="Required">*</span></td>
+                <td>Channel</td>
+                <td>Target channel<span class="choices">text or announcement channels</span></td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+        <!-- /generated:commands -->
+      </section>
+
+      <!-- ── Limits ───────────────────────────────────────────────────── -->
+      <section aria-labelledby="limits">
+        <h2 id="limits">Limits and timeouts</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">What</th><th scope="col">Limit</th></tr></thead>
+            <tbody>
+              <tr><td>Stake per pick</td><td>Up to 100 units</td></tr>
+              <tr><td>Parlay legs</td><td>2 to 12</td></tr>
+              <tr><td>Screenshot size</td><td>8 MB</td></tr>
+              <tr><td><code>/betslip</code> builder</td><td>Closes after 10 minutes</td></tr>
+              <tr><td><code>/parlay</code> builder</td><td>Closes after 15 minutes</td></tr>
+              <tr><td>Pop-up forms</td><td>5 minutes to submit</td></tr>
+              <tr><td><code>/settle</code></td><td>Up to 25 pending picks per pass, 5 minutes to choose</td></tr>
+              <tr><td>Delete and purge confirmations</td><td>30 seconds</td></tr>
+              <tr><td>Autocomplete</td><td>25 suggestions from your 60 most recent picks</td></tr>
+              <tr><td><code>/history</code></td><td>The 500 most recent matches, 10 per page</td></tr>
+              <tr><td><code>/pending</code></td><td>The 200 oldest, 8 per page</td></tr>
+              <tr><td><code>/export</code></td><td>10,000 rows</td></tr>
+              <tr><td>Page buttons</td><td>Stop working after 10 minutes idle, or when the bot restarts</td></tr>
+              <tr><td>Settings changes</td><td>Apply everywhere within 30 seconds</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── Self-hosting ─────────────────────────────────────────────── -->
+      <section aria-labelledby="self-hosting">
+        <h2 id="self-hosting">Run your own</h2>
+        <p>BetBuddies is a Node.js app that stores everything in PostgreSQL. A free <a href="https://neon.tech" rel="noopener">Neon</a> database is plenty.</p>
+        <ol class="sequence">
+          <li>
+            <b>Create the Discord application.</b> In the <a href="https://discord.com/developers/applications" rel="noopener">Developer Portal</a>,
+            create an application, add a bot, copy its token, and turn on <b>Server Members Intent</b>. It is needed to read roles
+            for the capper-role check. Message Content is not needed.
+          </li>
+          <li>
+            <b>Install.</b> You need Node.js 18 or newer.
+            <pre><code>npm install
+cp .env.example .env</code></pre>
+          </li>
+          <li><b>Fill in <code>.env</code>.</b> At least <code>DISCORD_TOKEN</code>, <code>CLIENT_ID</code> and <code>DATABASE_URL</code>. See <a href="#env">environment variables</a>.</li>
+          <li>
+            <b>Register the commands.</b> <code>deploy:guild</code> registers them in <code>GUILD_ID</code> instantly, which is
+            best for testing. <code>deploy</code> registers them everywhere, and can take up to an hour to show up.
+            <pre><code>npm run deploy:guild</code></pre>
+          </li>
+          <li>
+            <b>Start it.</b> The tables are created on the first start.
+            <pre><code>npm start</code></pre>
+          </li>
+        </ol>
+        <p>Keep the process running with whatever you like: pm2, systemd, Docker, Railway, Render or Fly. A restart loses nothing except open page buttons.</p>
+
+        <h3 id="env">Environment variables</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Variable</th><th scope="col">Required</th><th scope="col">Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>DISCORD_TOKEN</code></td><td>Yes</td><td>The bot token.</td></tr>
+              <tr><td><code>CLIENT_ID</code></td><td>Yes</td><td>The application ID, from General Information.</td></tr>
+              <tr><td><code>DATABASE_URL</code></td><td>Yes</td><td>PostgreSQL connection string, e.g. <code>postgresql://user:pass@host/db?sslmode=require</code>.</td></tr>
+              <tr><td><code>GUILD_ID</code></td><td>No</td><td>Server to register commands in with <code>npm run deploy:guild</code>.</td></tr>
+              <tr><td><code>OWNER_IDS</code></td><td>No</td><td>Comma-separated user IDs that bypass every permission check.</td></tr>
+              <tr><td><code>LOG_LEVEL</code></td><td>No</td><td><code>debug</code>, <code>info</code> (default), <code>warn</code> or <code>error</code>.</td></tr>
+              <tr><td><code>INVITE_URL</code></td><td>No</td><td>Overrides the invite button in <code>/help</code>.</td></tr>
+              <tr><td><code>SUPPORT_URL</code></td><td>No</td><td>Adds a Support Server button to <code>/help</code>.</td></tr>
+              <tr><td><code>TZ</code></td><td>No</td><td>Time zone for periods like Today and This Week, e.g. <code>America/New_York</code>. Defaults to the host's.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="scripts">Scripts</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Script</th><th scope="col">What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>npm start</code></td><td>Run the bot.</td></tr>
+              <tr><td><code>npm run dev</code></td><td>Run it, restarting on file changes.</td></tr>
+              <tr><td><code>npm run deploy</code></td><td>Register commands globally.</td></tr>
+              <tr><td><code>npm run deploy:guild</code></td><td>Register commands in <code>GUILD_ID</code> instantly.</td></tr>
+              <tr><td><code>npm run deploy:clear</code></td><td>Remove every registered command.</td></tr>
+              <tr><td><code>npm run migrate</code></td><td>Create any missing tables and print row counts. Safe to repeat.</td></tr>
+              <tr><td><code>npm run check</code></td><td>Load every command and library without connecting to anything.</td></tr>
+              <tr><td><code>npm test</code></td><td>Run the tests. With <code>TEST_DATABASE_URL</code> set, also run every command end to end against a real database, under a throwaway server ID that is cleaned up afterwards.</td></tr>
+              <tr><td><code>npm run docs</code></td><td>Regenerate the command reference on this page from the command definitions.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="database">Database</h3>
+        <p>Three tables, created automatically and left alone if they already exist:</p>
+        <ul>
+          <li><code>guild_settings</code>: one row per server, created on the first <code>/config</code> change.</li>
+          <li><code>cappers</code>: one row per capper per server, with cached totals rebuilt from their slips.</li>
+          <li><code>betslips</code>: every pick, the source of truth for every number.</li>
+        </ul>
+        <p>
+          Everything is scoped by server, so one bot can serve many servers without their records mixing. Neon's
+          <code>sslmode=require</code> strings work as they are; certificates are fully verified. The pooled
+          (<code>-pooler</code>) connection string works too.
+        </p>
+      </section>
+
+      <!-- ── Troubleshooting ──────────────────────────────────────────── -->
+      <section aria-labelledby="troubleshooting">
+        <h2 id="troubleshooting">Troubleshooting</h2>
+        <div class="qa">
+          <details>
+            <summary>The slash commands don't show up</summary>
+            <p>Commands registered globally can take up to an hour to appear. When self-hosting, <code>npm run deploy:guild</code> registers them in <code>GUILD_ID</code> instantly. The bot also has to be invited with the <code>applications.commands</code> scope, which the invite link includes.</p>
+          </details>
+          <details>
+            <summary>"I cannot post in #channel"</summary>
+            <p>Give the bot <b>View Channel</b>, <b>Send Messages</b> and <b>Embed Links</b> in that channel, plus <b>Attach Files</b> if picks include screenshots. Channel overrides can take these away even when the bot's role has them.</p>
+          </details>
+          <details>
+            <summary>"Only registered cappers can post picks"</summary>
+            <p>An admin needs to run <code>/addcapper</code> for that member, or set a role with <code>/config capper-role</code>. If the message says the profile is deactivated, run <code>/addcapper</code> on them again to restore it with the history intact.</p>
+          </details>
+          <details>
+            <summary>"No plays channel is configured"</summary>
+            <p>Run <code>/config plays-channel</code>. Until then, cappers can still post to a specific channel with the <code>channel</code> option.</p>
+          </details>
+          <details>
+            <summary>Reminders never arrive</summary>
+            <p>Check <code>/config view</code>: reminders must be on, with a number of hours above 0. If a capper has DMs closed, the reminder goes to the results channel, then the plays channel. With neither set, there is nowhere to send it.</p>
+          </details>
+          <details>
+            <summary>The leaderboard says nobody qualifies</summary>
+            <p>By default a capper needs 5 graded picks in the period. Try <code>/leaderboard min-bets:1</code>, or a longer <code>period</code>.</p>
+          </details>
+          <details>
+            <summary>"Today" starts at the wrong time</summary>
+            <p>Periods follow the bot's clock. A self-hosted bot can set <code>TZ</code> in <code>.env</code>, for example <code>TZ=America/New_York</code>, and restart.</p>
+          </details>
+          <details>
+            <summary>Auto-thread is on but no threads appear</summary>
+            <p>The bot needs <b>Create Public Threads</b> in the plays channel. Bots added with an older invite link don't have it. Grant it by hand or re-invite with the current link. Threads only open in text channels, not announcement channels.</p>
+          </details>
+          <details>
+            <summary>A grade button says the reference is invalid</summary>
+            <p>That pick was posted by an older version of the bot and isn't in its current database. Picks posted since then grade normally, and <code>/settle</code> lists everything that is still pending.</p>
+          </details>
+          <details>
+            <summary>Page buttons say the view has expired</summary>
+            <p>Page buttons last 10 minutes after their last use and stop working when the bot restarts. Run the command again.</p>
+          </details>
+          <details>
+            <summary>"The application did not respond"</summary>
+            <p>The bot is offline or couldn't reach its database in time. <code>/ping</code> shows the bot's latency and whether the database is reachable. When self-hosting, check the console log, where every failed command is recorded.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- ── FAQ ──────────────────────────────────────────────────────── -->
+      <section aria-labelledby="faq">
+        <h2 id="faq">FAQ</h2>
+        <div class="qa">
+          <details>
+            <summary>Does BetBuddies place bets or handle money?</summary>
+            <p>No. It records picks and does the maths. The optional cash value per unit only changes how profit is displayed.</p>
+          </details>
+          <details>
+            <summary>Can a capper change a pick after it's graded?</summary>
+            <p>No. An admin can undo the grade, which returns the pick to pending, and then it can be edited and graded again. Every grade and edit is kept in the slip's history.</p>
+          </details>
+          <details>
+            <summary>What happens when I remove a capper?</summary>
+            <p><code>/removecapper</code> deactivates them and keeps every pick, so past leaderboards and recaps stay accurate. Adding them again restores their record. <code>purge:true</code> deletes their profile and every pick after a confirmation, and can't be undone.</p>
+          </details>
+          <details>
+            <summary>If someone deletes a pick's message, is the pick deleted?</summary>
+            <p>No. The pick stays in the record. Use <code>/deletebet</code> to remove a pick properly; it deletes the message too unless you pass <code>keep-message:true</code>.</p>
+          </details>
+          <details>
+            <summary>Do records carry between servers?</summary>
+            <p>No. Every server has its own cappers, picks and settings.</p>
+          </details>
+          <details>
+            <summary>Why doesn't a 1-0 capper top the leaderboard?</summary>
+            <p>Because of the minimum sample. One win proves very little, so by default a capper needs 5 graded picks in the period to be ranked.</p>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap">
+      <a class="brand" href="../">
+        <img src="../assets/img/logo-128.png" alt="" width="34" height="34">
+        <span class="brand-name">BetBuddies</span>
+      </a>
+      <nav aria-label="Footer">
+        <a href="../">Home</a>
+        <a href="#commands">Commands</a>
+        <a href="#self-hosting">Self-hosting</a>
+        <a data-invite href="https://discord.com/oauth2/authorize?client_id=1384053971399737414&amp;permissions=311385246720&amp;scope=bot%20applications.commands">Invite</a>
+      </nav>
+      <p class="fineprint">BetBuddies tracks picks. It never places bets, takes deposits or handles money. Bet responsibly.</p>
+    </div>
+  </footer>
+
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/docs.js" defer></script>
+</body>
+</html>

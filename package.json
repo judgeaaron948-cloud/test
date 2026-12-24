@@ -1,0 +1,42 @@
+{
+  "name": "bet-buddies",
+  "version": "2.0.0",
+  "description": "Discord bot for tracking capper picks: betslip posting, grading, and performance analytics.",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "deploy": "node src/deploy-commands.js",
+    "deploy:guild": "node src/deploy-commands.js --guild",
+    "deploy:clear": "node src/deploy-commands.js --clear",
+    "migrate": "node src/scripts/migrate.js",
+    "check": "node src/scripts/check.js",
+    "docs": "node src/scripts/build-docs.js",
+    "server": "node src/scripts/server.js",
+    "art": "node src/scripts/render-art.js",
+    "emoji": "node src/scripts/emoji.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "keywords": [
+    "discord",
+    "discord-bot",
+    "sports-betting",
+    "capper",
+    "analytics"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "discord.js": "^14.19.3",
+    "dotenv": "^16.5.0",
+    "moment": "^2.30.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@phosphor-icons/core": "2.1.1"
+  }
+}
