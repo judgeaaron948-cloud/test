@@ -18,6 +18,7 @@
     "server": "node src/scripts/server.js",
     "art": "node src/scripts/render-art.js",
     "emoji": "node src/scripts/emoji.js",
+    "import-history": "node src/scripts/import-history.js",
     "test": "node --test \"test/*.test.js\""
   },
   "keywords": [
