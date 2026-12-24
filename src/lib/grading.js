@@ -10,13 +10,13 @@
  * the capper's cached totals in step.
  */
 
-const { ButtonStyle } = require('discord.js');
+const { ButtonStyle, MessageFlags } = require('discord.js');
 
 const { Betslip, Capper } = require('../models');
 const { STATUS, LIMITS } = require('../config/constants');
 const embeds = require('./embeds');
 const components = require('./components');
-const { pickCard, resultCard } = require('./pickCard');
+const { pickEmbed, pickCard, resultCard } = require('./pickCard');
 const odds = require('./odds');
 const stats = require('./stats');
 const { playsChannelId } = require('./settings');
@@ -56,17 +56,25 @@ async function renderSlipMessage(message, bet, { settings, client }) {
     // Capper may have left or deleted their account; the stored name suffices.
   }
 
-  // The V2 card. Picks posted before it are converted on their next edit:
-  // Discord keeps the screenshot, because `attachments` is left untouched.
-  try {
+  // A pick posted as a V2 card stays one: Discord cannot take the flag off a
+  // message, so it is redrawn in V2.
+  if (message.flags?.has?.(MessageFlags.IsComponentsV2)) {
     // No `files` key at all: discord.js turns even `files: []` into an empty
     // attachment list, which would delete the screenshot.
     const { files, ...card } = pickCard(bet, { capperUser, settings }).toMessage();
     void files;
     await message.edit({ ...card, content: null, embeds: [] });
     return;
+  }
+
+  // Every other pick gets the pick embed, older embed picks included. The
+  // message text (the ping line) and the attachments are left as they are,
+  // so the screenshot stays.
+  try {
+    await message.edit(pickEmbed(bet, { capperUser, settings }));
+    return;
   } catch (error) {
-    logger.warn(`Could not show ${bet.id} as a V2 card, keeping the embed: ${error.message}`);
+    logger.warn(`Could not show ${bet.id} as the pick embed, using the old one: ${error.message}`);
   }
 
   const rows = [];

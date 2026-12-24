@@ -23,6 +23,9 @@ const COLORS = {
   warning: 0xf5b942,
   error: 0xff5a5f,
   neutral: 0x2b2d31,     // matches Discord dark embed background
+  // Discord's own embed background (dark theme): an embed in this colour has
+  // no visible colour bar, so it blends into the chat. Used by the pick card.
+  blend: 0x2b2d31,
 };
 
 // ── Status vocabulary ───────────────────────────────────────────────────────

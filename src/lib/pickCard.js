@@ -1,24 +1,33 @@
 'use strict';
 
 /**
- * The posted pick, as a Components V2 card, and the result announcement.
+ * The posted pick and the result announcement.
  *
- *   ┌ 🏀 NBA · Spread · FanDuel                       [capper avatar]
- *   │ ## Lakers vs Celtics
- *   │ 🔥 Strong Play ★★★
- *   │ > the capper's reasoning
- *   │ 2U at -110 · returns 3.82U · 52.4% implied
- *   │ [slip screenshot]
- *   │ -# Pending · posted 2 hours ago by @capper
- *   │ [Win] [Push] [Loss]
- *   └ [Tail (5)] [Fade (1)] [Place on FanDuel ↗]
+ * A pick is posted as a regular embed, because only an embed can show the
+ * capper's avatar and name on top. Its colour is Discord's own embed
+ * background, so the colour bar disappears into the chat:
  *
- * The card is rebuilt from the stored betslip every time, so an edit or a
+ *   [avatar] capper
+ *   Lakers vs Celtics
+ *   -# 🏀 NBA · Spread · FanDuel
+ *   🔥 Strong Play ★★★
+ *   > the capper's reasoning
+ *   🪙 2U at -110 · returns 3.82U · 52.4% implied
+ *   [slip screenshot]
+ *   🕗 Pending · tap a result once the game ends • Today at 9:41 PM
+ *   [Win] [Push] [Loss]
+ *   [Tail (5)] [Fade (1)] [Place on FanDuel ↗]
+ *
+ * Picks posted while the card was a Components V2 message stay V2 (Discord
+ * cannot take that flag off a message), so `pickCard` still draws them, in
+ * the same spirit: no avatar on the side and no colour strip.
+ *
+ * Both are rebuilt from the stored betslip every time, so an edit or a
  * regrade gives the same card a fresh post would.
  */
 
-const { ButtonStyle } = require('discord.js');
-const { ButtonBuilder } = require('./ui');
+const { ActionRowBuilder, ButtonStyle } = require('discord.js');
+const { ButtonBuilder, EmbedBuilder } = require('./ui');
 const v2 = require('./v2');
 const emoji = require('./emoji');
 const customId = require('./customId');
@@ -80,6 +89,76 @@ function slipImage(bet) {
 }
 
 /**
+ * The image of one of the bot's emoji, for places that take an image URL
+ * rather than text (an embed footer icon). Undefined until the set is uploaded.
+ */
+function emojiImage(unicode) {
+  const match = /^<a?:\w+:(\d+)>$/.exec(emoji.text(unicode) ?? '');
+  return match ? `https://cdn.discordapp.com/emojis/${match[1]}.png?size=64` : undefined;
+}
+
+const rowsOf = (...groups) => groups.filter((buttons) => buttons.length).map((buttons) => new ActionRowBuilder().addComponents(...buttons));
+
+/**
+ * The posted pick as an embed: the capper's avatar and name on top, the
+ * colour bar in Discord's embed colour, the grade and tail buttons under it.
+ *
+ * @param {object} bet       stored betslip
+ * @param {object} options   capperUser, settings, feed ({ place, url } for the HQ copy)
+ * @returns {{ embeds: EmbedBuilder[], components: ActionRowBuilder[] }}
+ */
+function pickEmbed(bet, { capperUser = null, settings = null, feed = null } = {}) {
+  const meta = statusMeta(bet.status);
+  const pending = bet.status === STATUS.PENDING;
+  const confidence = CONFIDENCE_MAP[bet.confidence] ?? CONFIDENCE_MAP.standard;
+  const decimal = bet.decimalOdds || odds.americanToDecimal(bet.americanOdds) || 0;
+  const implied = odds.impliedProbability(bet.americanOdds);
+  const unitValue = settings?.unitValue || 0;
+  const cash = unitValue > 0 ? ` (${fmt.currency(bet.units * unitValue, settings.currencySymbol || '$')})` : '';
+
+  const lines = [
+    `-# ${sportEmoji(bet.sport)} ${safe(bet.sport, 30)} · ${betTypeEmoji(bet.betType)} ${safe(bet.betType, 30)} · ${platformEmoji(bet.platform)} ${safe(bet.platform, 30)}`,
+    `${confidence.emoji} **${confidence.label}** ${stars(confidence.stars)}`,
+  ];
+  if (bet.description) lines.push(fmt.quote(safe(bet.description, 1000)));
+  if (bet.legs?.length) {
+    lines.push(`**🧩 ${bet.legs.length} legs**`, ...bet.legs.slice(0, 15).map((leg, i) => `\`${String(i + 1).padStart(2)}\` ${safe(leg.description, 70)} · \`${odds.formatAmerican(leg.americanOdds)}\``));
+  }
+  lines.push(`🪙 **${bet.units}U**${cash} at **${odds.formatAmerican(bet.americanOdds)}** · returns **${odds.totalReturn(bet.units, decimal)}U**`
+    + `${implied ? ` · ${fmt.percent(implied * 100, 1)} implied` : ''}`);
+  if (!pending) {
+    lines.push(`### ${meta.emoji} ${meta.label.toUpperCase()} · ${fmt.units(netOf(bet))}`);
+    // In the HQ feed the grader is not a member, so a mention would not resolve.
+    if (bet.gradedBy && bet.gradedBy !== bet.capperId && !feed) lines.push(`-# Graded by <@${bet.gradedBy}>`);
+  }
+  if (feed) lines.push(`-# 📍 ${feed.place}`);
+
+  // Author and footer are plain text on Discord, so the name is not escaped.
+  const embed = new EmbedBuilder()
+    .setColor(COLORS.blend)
+    .setAuthor({
+      name: fmt.truncate(bet.capperName ?? capperUser?.username ?? 'Capper', 80),
+      iconURL: capperUser?.displayAvatarURL?.({ extension: 'png', size: 128 }) || undefined,
+    })
+    .setTitle(fmt.truncate(bet.title, 256))
+    .setDescription(lines.join('\n'))
+    .setFooter({
+      text: pending ? (feed ? 'Pending' : 'Pending · tap a result once the game ends') : `Graded ${meta.label.toLowerCase()}`,
+      iconURL: emojiImage(meta.emoji),
+    })
+    .setTimestamp(new Date((pending ? bet.createdAt : bet.gradedAt ?? bet.createdAt) ?? Date.now()));
+  const image = slipImage(bet);
+  if (image) embed.setImage(image);
+
+  // The HQ copy links back to the pick instead of buttons that only work in its server.
+  if (feed) {
+    const link = feed.url ? [new ButtonBuilder().setURL(feed.url).setLabel('Jump to the pick').setEmoji('b_link').setStyle(ButtonStyle.Link)] : [];
+    return { embeds: [embed], components: rowsOf(link) };
+  }
+  return { embeds: [embed], components: rowsOf(gradeButtons(bet), sideButtons(bet, settings)) };
+}
+
+/**
  * @param {object} bet       stored betslip
  * @param {object} options   capperUser, settings, ping (mention the ping role)
  * @returns {import('./v2').Card}
@@ -92,16 +171,16 @@ function pickCard(bet, { capperUser = null, settings = null, ping = false, feed 
   const unitValue = settings?.unitValue || 0;
   const cash = unitValue > 0 ? ` (${fmt.currency(bet.units * unitValue, settings.currencySymbol || '$')})` : '';
 
+  // Same look as the embed where V2 allows it: no colour strip, no avatar on the side.
   const card = v2.card(meta.color);
+  card.container.clearAccentColor();
   if (ping && settings?.pingRoleId) card.text(`<@&${settings.pingRoleId}> new pick from **${safe(bet.capperName ?? capperUser?.username ?? 'a capper', 40)}**`);
 
-  const header = [
+  card.text(
     `-# ${sportEmoji(bet.sport)} ${safe(bet.sport, 30)} · ${betTypeEmoji(bet.betType)} ${safe(bet.betType, 30)} · ${platformEmoji(bet.platform)} ${safe(bet.platform, 30)}`,
     `## ${safe(bet.title, 120)}`,
     `${confidence.emoji} **${confidence.label}** ${stars(confidence.stars)}`,
-  ].join('\n');
-  const avatar = capperUser?.displayAvatarURL?.({ extension: 'png', size: 128 });
-  card.section(header, { thumbnail: avatar, thumbnailAlt: bet.capperName ?? undefined });
+  );
 
   if (bet.description) card.text(fmt.quote(safe(bet.description, 1000)));
 
@@ -140,19 +219,26 @@ function pickCard(bet, { capperUser = null, settings = null, ping = false, feed 
 }
 
 /**
- * The payload that first posts a pick: the card, the slip screenshot uploaded
- * onto the message (CDN links from the command expire, the message's own
- * attachment does not), and a ping for the configured role.
+ * The payload that first posts a pick: the embed, the slip screenshot
+ * uploaded onto the message (CDN links from the command expire, the message's
+ * own attachment does not), and a ping for the configured role. A mention
+ * inside an embed never pings, so the ping is the message text above it.
  */
 function postPayload(bet, { capperUser, settings, imageUrl = null }) {
-  const payload = pickCard(bet, { capperUser, settings, ping: true }).toMessage();
+  const payload = pickEmbed(bet, { capperUser, settings });
+  if (settings?.pingRoleId) {
+    payload.content = `<@&${settings.pingRoleId}> new pick from **${safe(bet.capperName ?? capperUser?.username ?? 'a capper', 40)}**`;
+  }
   if (imageUrl && bet.imageName) payload.files = [{ attachment: imageUrl, name: bet.imageName }];
-  else delete payload.files;
   payload.allowedMentions = settings?.pingRoleId ? { parse: [], roles: [settings.pingRoleId] } : { parse: [] };
   return payload;
 }
 
-/** The screenshot's lasting URL on a posted V2 card, or null. */
+/**
+ * The screenshot's lasting URL on a posted pick, or null: the V2 card's
+ * gallery, the embed's image (Discord lists an image shown in an embed there,
+ * not under attachments), or the first attachment.
+ */
 function postedImageUrl(message) {
   const found = [];
   const walk = (node) => {
@@ -162,7 +248,8 @@ function postedImageUrl(message) {
     (json.components ?? []).forEach(walk);
   };
   (message?.components ?? []).forEach(walk);
-  return found.find((url) => /^https?:\/\//.test(url)) ?? message?.attachments?.first?.()?.url ?? null;
+  const embedImage = (message?.embeds ?? []).map((embed) => embed?.image?.url).find((url) => /^https?:\/\//.test(url ?? ''));
+  return found.find((url) => /^https?:\/\//.test(url)) ?? embedImage ?? message?.attachments?.first?.()?.url ?? null;
 }
 
 /** The short card posted to the results channel after a grade. */
@@ -180,4 +267,4 @@ function resultCard(bet, { capperUser = null, jumpUrl = null } = {}) {
   return card;
 }
 
-module.exports = { pickCard, postPayload, postedImageUrl, resultCard, gradeButtons, sideButtons, COLORS };
+module.exports = { pickEmbed, pickCard, postPayload, postedImageUrl, resultCard, gradeButtons, sideButtons, emojiImage, COLORS };

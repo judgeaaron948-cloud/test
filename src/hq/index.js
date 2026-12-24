@@ -152,7 +152,7 @@ const who = (user) => (user ? `${fmt.clean(user.username ?? user.tag ?? 'someone
 /** A copy of every posted pick, with the screenshot re-uploaded so it lasts. */
 async function pick(client, bet, { url = null } = {}) {
   try {
-    const { pickCard } = require('../lib/pickCard');
+    const { pickEmbed } = require('../lib/pickCard');
     let files = [];
     let copy = { ...bet };
     if (bet.imageUrl && /^https?:\/\//.test(bet.imageUrl)) {
@@ -166,8 +166,8 @@ async function pick(client, bet, { url = null } = {}) {
       }
     }
     const capperUser = await client.users.fetch(bet.capperId).catch(() => null);
-    const card = pickCard(copy, { capperUser, feed: { place: where(client, bet.guildId, bet.channelId), url } });
-    return await send(client, 'hq_pick_feed', { ...card.toMessage(), ...(files.length ? { files } : { files: undefined }) });
+    const card = pickEmbed(copy, { capperUser, feed: { place: where(client, bet.guildId, bet.channelId), url } });
+    return await send(client, 'hq_pick_feed', { ...card, ...(files.length ? { files } : {}) });
   } catch (error) {
     logger.warn('HQ pick feed failed:', error.message);
     return null;

@@ -12,8 +12,10 @@ const path = require('node:path');
 
 const { build, FILES } = require('../src/scripts/build-docs');
 
-const home = fs.readFileSync(FILES.home, 'utf8');
-const docs = fs.readFileSync(FILES.docs, 'utf8');
+// Compared as LF: git on Windows may check the files out with CRLF.
+const read = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+const home = read(FILES.home);
+const docs = read(FILES.docs);
 const ids = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]));
 
 test('the command reference is regenerated from the current commands', () => {

@@ -228,8 +228,83 @@ test('posting a pick pings the role and uploads the screenshot', () => {
   const settings = { pingRoleId: '222222222222222222' };
   const payload = pickCard.postPayload(fakeBet({ id: '8', imageName: 'slip.png' }), { capperUser: fakeUser(), settings, imageUrl: 'https://cdn.example.com/s.png' });
   assert.deepEqual(payload.allowedMentions, { parse: [], roles: ['222222222222222222'] });
+  assert.match(payload.content, /^<@&222222222222222222> new pick from \*\*TestCapper\*\*$/, 'the ping is message text, where it notifies');
+  assert.equal(payload.flags, undefined, 'a regular message, not V2');
   assert.equal(payload.files[0].name, 'slip.png');
-  assert.ok(!('files' in pickCard.postPayload(fakeBet({ id: '9' }), { capperUser: fakeUser(), settings: {} })), 'no files key without a screenshot');
+  assert.equal(payload.embeds[0].toJSON().image.url, 'attachment://slip.png');
+  const quiet = pickCard.postPayload(fakeBet({ id: '9' }), { capperUser: fakeUser(), settings: {} });
+  assert.ok(!('files' in quiet), 'no files key without a screenshot');
+  assert.ok(!('content' in quiet), 'no ping line without a ping role');
+  const posted = { components: [], embeds: [{ image: { url: 'https://cdn.discordapp.com/attachments/1/2/slip.png' } }], attachments: { first: () => undefined } };
+  assert.equal(pickCard.postedImageUrl(posted), 'https://cdn.discordapp.com/attachments/1/2/slip.png', 'the lasting link comes from the embed');
+});
+
+test('the pick embed has the capper on top and blends into Discord', () => {
+  const capperUser = fakeUser();
+  const settings = { unitValue: 25, currencySymbol: '$', allowTailing: true };
+  for (const status of ['pending', 'win', 'loss', 'push']) {
+    for (const extra of [{}, { imageName: 'slip.png' }, { legs: Array.from({ length: 12 }, (_, i) => ({ description: `Leg ${i} ${'z'.repeat(90)}`, americanOdds: '-110' })) }]) {
+      const bet = fakeBet({ id: '42', status, gradedBy: '999999999999999999', betslipLink: 'https://example.com', title: 'T'.repeat(300), description: LONG, ...extra });
+      const { embeds: [embed], components } = pickCard.pickEmbed(bet, { capperUser, settings });
+      const json = assertValidEmbed(embed, `${status} embed`);
+      assert.equal(json.color, COLORS.blend, `${status}: colour bar in Discord's embed colour`);
+      assert.equal(json.author.name, 'TestCapper', `${status}: name on top`);
+      assert.equal(json.author.icon_url, 'https://cdn.discordapp.com/embed/avatars/0.png', `${status}: avatar on top`);
+      assert.equal(json.thumbnail, undefined, `${status}: no avatar on the side`);
+      assert.ok(json.title.length <= 256 && json.footer.text.length > 0 && json.timestamp, `${status}: title, footer and time`);
+      const totalLength = [json.title, json.description, json.footer.text, json.author.name].join('').length;
+      assert.ok(totalLength <= 6000, `${status}: ${totalLength} characters in total`);
+      assert.ok(components.length >= 1 && components.length <= 5, `${status}: ${components.length} rows`);
+      for (const row of components.map((item) => item.toJSON())) {
+        assert.ok(row.components.length <= 5, `${status}: five buttons a row at most`);
+        for (const button of row.components.filter((item) => item.custom_id)) {
+          assert.ok(['grade', 'tail'].includes(customId.parse(button.custom_id).namespace), `${status}: routed buttons only`);
+        }
+      }
+      if (status === 'pending') assert.match(json.footer.text, /tap a result/);
+      else assert.match(json.description, new RegExp(`### .+ ${status.toUpperCase()} · `), `${status}: the result stands out`);
+    }
+  }
+});
+
+test('the HQ copy of a pick has no grade buttons, only a link back', () => {
+  const { embeds: [embed], components } = pickCard.pickEmbed(fakeBet({ id: '5' }), {
+    capperUser: fakeUser(), feed: { place: 'BetBuddies · #free-picks', url: 'https://discord.com/channels/1/2/3' },
+  });
+  const json = embed.toJSON();
+  assert.match(json.description, /BetBuddies · #free-picks/);
+  assert.equal(json.footer.text, 'Pending');
+  const buttons = components.flatMap((row) => row.toJSON().components);
+  assert.deepEqual(buttons.map((button) => [button.label, button.url]), [['Jump to the pick', 'https://discord.com/channels/1/2/3']]);
+});
+
+test('a pick already posted as V2 is redrawn without the side avatar or the colour strip', () => {
+  const payload = pickCard.pickCard(fakeBet({ id: '6', status: 'win' }), { capperUser: fakeUser() }).toMessage();
+  const container = payload.components[0].toJSON();
+  assert.equal(container.accent_color, undefined, 'no colour strip');
+  assert.ok(!JSON.stringify(container).includes('"type":11'), 'no thumbnail');
+});
+
+test('re-rendering keeps each posted pick in its own format', async () => {
+  const grading = require('../src/lib/grading');
+  const { MessageFlags } = require('discord.js');
+  const client = { users: { fetch: async () => fakeUser() } };
+  const edits = [];
+  const message = (v2Flag) => ({
+    flags: { has: (flag) => v2Flag && flag === MessageFlags.IsComponentsV2 },
+    components: [],
+    edit: async (payload) => { edits.push(payload); },
+  });
+
+  await grading.renderSlipMessage(message(true), fakeBet({ id: '3', status: 'win' }), { settings: {}, client });
+  assert.equal(edits[0].flags & MessageFlags.IsComponentsV2, MessageFlags.IsComponentsV2, 'a V2 pick stays V2');
+  assert.deepEqual(edits[0].embeds, []);
+  assert.ok(!('files' in edits[0]), 'the screenshot is not touched');
+
+  await grading.renderSlipMessage(message(false), fakeBet({ id: '4', status: 'win', imageName: 'slip.png' }), { settings: {}, client });
+  assert.equal(edits[1].embeds[0].toJSON().author.name, 'TestCapper', 'an embed pick gets the new embed');
+  assert.equal(edits[1].embeds[0].toJSON().image.url, 'attachment://slip.png');
+  assert.ok(!('files' in edits[1]) && !('attachments' in edits[1]) && !('content' in edits[1]), 'screenshot and ping line left alone');
 });
 
 test('result card builds for each outcome', () => {

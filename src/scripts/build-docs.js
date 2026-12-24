@@ -281,7 +281,8 @@ function build({ home, docs }, { clientId = null } = {}) {
     : home;
   // The icon sprite is inlined so <use href="#i-…"> works even from a file:// preview.
   if (nextHome.includes('<!-- generated:icons -->')) {
-    const sprite = fs.readFileSync(path.join(WEBSITE, 'assets', 'img', 'icons.svg'), 'utf8').trim();
+    // LF whatever the checkout used (git on Windows may write CRLF), so the output never depends on it.
+    const sprite = fs.readFileSync(path.join(WEBSITE, 'assets', 'img', 'icons.svg'), 'utf8').replace(/\r\n/g, '\n').trim();
     nextHome = replaceBlock(nextHome, 'icons', `\n  ${sprite}\n  `);
   }
 
@@ -296,7 +297,8 @@ function main() {
   require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env') });
   const check = process.argv.includes('--check');
 
-  const current = { home: fs.readFileSync(FILES.home, 'utf8'), docs: fs.readFileSync(FILES.docs, 'utf8') };
+  const read = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  const current = { home: read(FILES.home), docs: read(FILES.docs) };
   const next = build(current, { clientId: process.env.CLIENT_ID || null });
 
   const stale = Object.keys(FILES).filter((key) => current[key] !== next[key]);
