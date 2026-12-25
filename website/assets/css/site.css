@@ -655,7 +655,7 @@ button { font: inherit; color: inherit; }
 /* Footer */
 .footer { padding: 3.6rem 0 2.6rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
 .footer > .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.4rem; }
-.footer > .wrap.footer-grid { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 2.5rem; align-items: start; }
+.footer > .wrap.footer-grid { display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); gap: 2.5rem; align-items: start; }
 .footer .brand img { width: 36px; height: 36px; border-radius: 10px; }
 .footer .brand-name { color: var(--text); font-size: 1.15rem; }
 .footer-blurb { max-width: 22em; margin: 1rem 0 0; color: #8a8a96; }

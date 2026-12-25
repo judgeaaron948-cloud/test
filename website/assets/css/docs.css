@@ -144,6 +144,30 @@
 .age.orange::before { background: #ff8a3d; }
 .age.red::before { background: var(--red-hot); }
 
+/* ── Legal pages: the docs reading column, centred, without a sidebar ───── */
+.legal { width: min(780px, calc(100% - 3rem)); margin-inline: auto; padding-top: 74px; }
+.legal .doc { max-width: none; padding: 4rem 0 6rem; }
+.legal .doc h1 { margin-bottom: .9rem; font-size: clamp(2.5rem, 5.4vw, 3.7rem); }
+.legal .doc h2 { margin: 3.4rem 0 .8rem; padding-top: 1.9rem; font-size: clamp(1.45rem, 3vw, 1.85rem); }
+.legal .doc h3 { margin: 1.7rem 0 .45rem; font-size: 1.02rem; }
+.legal-meta { margin: 0 0 1.6rem; color: #8a838a; font-size: .84rem; }
+.legal-meta a { color: inherit; }
+.legal .callout p { margin: .25rem 0; }
+.legal .callout ul { margin: .4rem 0 .1rem; }
+.legal-toc { margin: 2rem 0 0; padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(145deg, #121318, #0e0f13); }
+.legal-toc b { display: block; margin-bottom: .45rem; color: #706a71; font-size: .62rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.legal-toc ol { margin: 0; padding-left: 1.2rem; columns: 2; column-gap: 2rem; }
+.legal-toc li { margin: 0; padding: .14rem 0; break-inside: avoid; font-size: .86rem; }
+.legal-toc a { color: #c3bcc1; text-decoration: none; }
+.legal-toc a:hover { color: #ff9aad; }
+/*
+ * Below this width the heading glow would hang past the screen edge, which
+ * makes phones and tablets zoom the page out (and hides the menu button), so
+ * it stays inside the column.
+ */
+@media (max-width: 1180px) {
+  .doc section:first-child::before { right: 0; width: min(520px, 100%); }
+}
 @media (max-width: 900px) {
   .docs { grid-template-columns: 1fr; gap: 0; }
   .sidebar { position: sticky; z-index: 50; top: 74px; height: auto; margin: 0 -1.5rem; padding: .65rem 1.5rem; overflow: visible; border-bottom: 1px solid var(--line); background: rgba(8, 9, 11, .95); backdrop-filter: blur(16px); }
@@ -153,7 +177,13 @@
   .sidebar.open .sidebar-inner { display: block; }
   .doc { padding-top: 3rem; }
 }
+/* The page gutter narrows to 1rem here (site.css), so the full-width sidebar bar follows it. */
+@media (max-width: 560px) {
+  .sidebar { margin: 0 -1rem; padding-inline: 1rem; }
+}
 @media (max-width: 580px) {
+  .legal-toc ol { columns: 1; }
+  .legal .doc { padding-top: 2.6rem; }
   .doc-cards { grid-template-columns: 1fr; }
   .rulebook > div { grid-template-columns: 1fr; gap: .25rem; }
   .doc h1 { font-size: 3rem; }

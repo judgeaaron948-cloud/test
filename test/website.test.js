@@ -18,6 +18,10 @@ const home = read(FILES.home);
 const docs = read(FILES.docs);
 const ids = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]));
 
+// The Terms of Service and Privacy Policy, linked from the Discord app's settings.
+const LEGAL = ['terms', 'privacy'].map((name) => path.join(path.dirname(FILES.home), name, 'index.html'));
+const legal = LEGAL.map((file) => [file, read(file)]);
+
 test('the command reference is regenerated from the current commands', () => {
   const next = build({ home, docs });
   assert.equal(next.docs, docs, 'website/docs/index.html is stale: run npm run docs');
@@ -46,8 +50,26 @@ test('every link into the docs lands on a real section', () => {
   }
 });
 
+test('the legal pages exist, are linked from every page, and their own links land', () => {
+  assert.match(home, /href="terms\/"/, 'landing page links to the terms');
+  assert.match(home, /href="privacy\/"/, 'landing page links to the privacy policy');
+  assert.match(docs, /href="\.\.\/terms\/"/, 'docs link to the terms');
+  assert.match(docs, /href="\.\.\/privacy\/"/, 'docs link to the privacy policy');
+  for (const [file, html] of legal) {
+    const name = path.basename(path.dirname(file));
+    assert.match(html, new RegExp(`<link rel="canonical" href="https://betbuddies\\.xyz/${name}/">`), `${name}: canonical URL`);
+    assert.match(html, /Effective [A-Z][a-z]+ \d{1,2}, \d{4}/, `${name}: says when it took effect`);
+    const pageIds = ids(html);
+    for (const [, target] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(pageIds.has(target), `${name}: link to missing section #${target}`);
+  }
+  const privacyIds = ids(legal[1][1]);
+  for (const [, target] of legal[0][1].matchAll(/href="\.\.\/privacy\/#([^"]+)"/g)) {
+    assert.ok(privacyIds.has(target), `terms link to missing privacy section #${target}`);
+  }
+});
+
 test('every local asset the pages load exists', () => {
-  for (const [file, html] of [[FILES.home, home], [FILES.docs, docs]]) {
+  for (const [file, html] of [[FILES.home, home], [FILES.docs, docs], ...legal]) {
     for (const [, ref] of html.matchAll(/(?:src|href)="((?!https?:|#|mailto:)[^"]+)"/g)) {
       const resolved = path.resolve(path.dirname(file), ref.split('#')[0]);
       const target = fs.existsSync(resolved) && fs.statSync(resolved).isDirectory()
@@ -64,6 +86,7 @@ test('the website draws icons, not emoji', () => {
   const files = [
     FILES.home,
     FILES.docs,
+    ...LEGAL,
     ...['js/site.js', 'js/docs.js', 'css/site.css', 'css/docs.css'].map((file) => path.join(path.dirname(FILES.home), 'assets', file)),
   ];
   for (const file of files) {
@@ -89,7 +112,7 @@ test('every icon the site asks for is in the sprite', () => {
 
 test('invite links ask for the permissions the bot needs and nothing more', () => {
   const { INVITE_PERMISSIONS } = require('../src/lib/permissions');
-  for (const html of [home, docs]) {
+  for (const html of [home, docs, ...legal.map(([, page]) => page)]) {
     const links = [...html.matchAll(/data-invite href="([^"]+)"/g)].map((match) => match[1].replace(/&amp;/g, '&'));
     assert.ok(links.length > 0);
     for (const link of links) {

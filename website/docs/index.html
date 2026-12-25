@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Docs · BetBuddies</title>
-  <meta name="description" content="Everything BetBuddies does: setup, permissions, posting and grading picks, how every stat is calculated, every command and option, self-hosting, and troubleshooting.">
+  <meta name="description" content="Everything BetBuddies does: setup, permissions, posting and grading picks, how every stat is calculated, every command and option, and troubleshooting.">
   <meta name="theme-color" content="#0c0709">
   <link rel="canonical" href="https://betbuddies.xyz/docs/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BetBuddies">
   <meta property="og:url" content="https://betbuddies.xyz/docs/">
   <meta property="og:title" content="BetBuddies docs">
-  <meta property="og:description" content="Setup, every command, the math behind every stat, and self-hosting.">
+  <meta property="og:description" content="Setup, every command, and the math behind every stat.">
   <meta property="og:image" content="https://betbuddies.xyz/assets/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -38,7 +38,7 @@
       <nav class="nav-links" id="nav-links" aria-label="Main">
         <a href="../">Home</a>
         <a href="#commands">Commands</a>
-        <a href="#self-hosting">Self-hosting</a>
+        <a href="#faq">FAQ</a>
         <a href="./" aria-current="page">Docs</a>
         <a class="btn btn-primary btn-sm" data-invite href="https://discord.com/oauth2/authorize?client_id=1384053971399737414&amp;permissions=311385246720&amp;scope=bot%20applications.commands">Add to Discord</a>
       </nav>
@@ -111,12 +111,6 @@
           </div>
           <a href="#limits">Limits and timeouts</a>
 
-          <h4>Self-hosting</h4>
-          <a href="#self-hosting">Run your own</a>
-          <a href="#env">Environment variables</a>
-          <a href="#scripts">Scripts</a>
-          <a href="#database">Database</a>
-
           <h4>Help</h4>
           <a href="#troubleshooting">Troubleshooting</a>
           <a href="#faq">FAQ</a>
@@ -138,7 +132,7 @@
           <a href="#quick-start"><b>Quick start</b><span>Set up a server in two commands.</span></a>
           <a href="#commands"><b>All commands</b><span><span data-count="commands">24</span> commands, every option.</span></a>
           <a href="#math"><b>The math</b><span>How every number is calculated.</span></a>
-          <a href="#self-hosting"><b>Self-hosting</b><span>Run your own copy on PostgreSQL.</span></a>
+          <a href="#toolkit"><b>Server toolkit</b><span>Tickets, roles, verification and staff logs.</span></a>
         </div>
       </section>
 
@@ -196,11 +190,6 @@
                 <td><span class="role role-admin">Admin</span></td>
                 <td>The server owner, or anyone with the Administrator permission. Commands marked Manage Server need that permission.</td>
                 <td>Everything above for every capper: grade and undo any pick, delete graded picks, settle and export anyone's picks, post recaps, and all of <code>/config</code>, <code>/addcapper</code> and <code>/removecapper</code>.</td>
-              </tr>
-              <tr>
-                <td><span class="role">Bot owner</span></td>
-                <td>User IDs listed in <code>OWNER_IDS</code> when self-hosting.</td>
-                <td>Passes every permission check the bot makes, in every server.</td>
               </tr>
             </tbody>
           </table>
@@ -328,7 +317,7 @@
         </div>
         <p>
           Periods are worked out when you run the command, in the bot's time zone, and filter by when a pick was posted.
-          Weeks start on Monday. A self-hosted bot can set its time zone with <a href="#env"><code>TZ</code></a>.
+          Weeks start on Monday.
         </p>
 
         <h3 id="profile">What a profile shows</h3>
@@ -415,8 +404,7 @@
         <p>
           The panels and tickets read their channels and roles from the server's configuration, so nothing is hard-coded.
           <code>/server status</code> shows what is set, and <code>/server set-channel</code> and <code>/server set-role</code>
-          change it. Self-hosted bots can lay out a whole server with <code>npm run server -- plan</code>, then
-          <code>apply</code>; it backs up the old layout first and reuses existing channels so their history stays.
+          change it.
         </p>
 
         <h3 id="toolkit-verification">Verification</h3>
@@ -1480,91 +1468,13 @@
         </div>
       </section>
 
-      <!-- ── Self-hosting ─────────────────────────────────────────────── -->
-      <section aria-labelledby="self-hosting">
-        <h2 id="self-hosting">Run your own</h2>
-        <p>BetBuddies is a Node.js app that stores everything in PostgreSQL. A free <a href="https://neon.tech" rel="noopener">Neon</a> database is plenty.</p>
-        <ol class="sequence">
-          <li>
-            <b>Create the Discord application.</b> In the <a href="https://discord.com/developers/applications" rel="noopener">Developer Portal</a>,
-            create an application, add a bot, copy its token, and turn on <b>Server Members Intent</b>. It is needed to read roles
-            for the capper-role check. Message Content is not needed.
-          </li>
-          <li>
-            <b>Install.</b> You need Node.js 18 or newer.
-            <pre><code>npm install
-cp .env.example .env</code></pre>
-          </li>
-          <li><b>Fill in <code>.env</code>.</b> At least <code>DISCORD_TOKEN</code>, <code>CLIENT_ID</code> and <code>DATABASE_URL</code>. See <a href="#env">environment variables</a>.</li>
-          <li>
-            <b>Register the commands.</b> <code>deploy:guild</code> registers them in <code>GUILD_ID</code> instantly, which is
-            best for testing. <code>deploy</code> registers them everywhere, and can take up to an hour to show up.
-            <pre><code>npm run deploy:guild</code></pre>
-          </li>
-          <li>
-            <b>Start it.</b> The tables are created on the first start.
-            <pre><code>npm start</code></pre>
-          </li>
-        </ol>
-        <p>Keep the process running with whatever you like: pm2, systemd, Docker, Railway, Render or Fly. A restart loses nothing except open page buttons.</p>
-
-        <h3 id="env">Environment variables</h3>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th scope="col">Variable</th><th scope="col">Required</th><th scope="col">Purpose</th></tr></thead>
-            <tbody>
-              <tr><td><code>DISCORD_TOKEN</code></td><td>Yes</td><td>The bot token.</td></tr>
-              <tr><td><code>CLIENT_ID</code></td><td>Yes</td><td>The application ID, from General Information.</td></tr>
-              <tr><td><code>DATABASE_URL</code></td><td>Yes</td><td>PostgreSQL connection string, e.g. <code>postgresql://user:pass@host/db?sslmode=require</code>.</td></tr>
-              <tr><td><code>GUILD_ID</code></td><td>No</td><td>Server to register commands in with <code>npm run deploy:guild</code>.</td></tr>
-              <tr><td><code>OWNER_IDS</code></td><td>No</td><td>Comma-separated user IDs that bypass every permission check.</td></tr>
-              <tr><td><code>LOG_LEVEL</code></td><td>No</td><td><code>debug</code>, <code>info</code> (default), <code>warn</code> or <code>error</code>.</td></tr>
-              <tr><td><code>INVITE_URL</code></td><td>No</td><td>Overrides the invite button in <code>/help</code>.</td></tr>
-              <tr><td><code>SUPPORT_URL</code></td><td>No</td><td>Adds a Support Server button to <code>/help</code>.</td></tr>
-              <tr><td><code>TZ</code></td><td>No</td><td>Time zone for periods like Today and This Week, e.g. <code>America/New_York</code>. Defaults to the host's.</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3 id="scripts">Scripts</h3>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th scope="col">Script</th><th scope="col">What it does</th></tr></thead>
-            <tbody>
-              <tr><td><code>npm start</code></td><td>Run the bot.</td></tr>
-              <tr><td><code>npm run dev</code></td><td>Run it, restarting on file changes.</td></tr>
-              <tr><td><code>npm run deploy</code></td><td>Register commands globally.</td></tr>
-              <tr><td><code>npm run deploy:guild</code></td><td>Register commands in <code>GUILD_ID</code> instantly.</td></tr>
-              <tr><td><code>npm run deploy:clear</code></td><td>Remove every registered command.</td></tr>
-              <tr><td><code>npm run migrate</code></td><td>Create any missing tables and print row counts. Safe to repeat.</td></tr>
-              <tr><td><code>npm run check</code></td><td>Load every command and library without connecting to anything.</td></tr>
-              <tr><td><code>npm test</code></td><td>Run the tests. With <code>TEST_DATABASE_URL</code> set, also run every command end to end against a real database, under a throwaway server ID that is cleaned up afterwards.</td></tr>
-              <tr><td><code>npm run docs</code></td><td>Regenerate the command reference on this page from the command definitions.</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3 id="database">Database</h3>
-        <p>Three tables, created automatically and left alone if they already exist:</p>
-        <ul>
-          <li><code>guild_settings</code>: one row per server, created on the first <code>/config</code> change.</li>
-          <li><code>cappers</code>: one row per capper per server, with cached totals rebuilt from their slips.</li>
-          <li><code>betslips</code>: every pick, the source of truth for every number.</li>
-        </ul>
-        <p>
-          Everything is scoped by server, so one bot can serve many servers without their records mixing. Neon's
-          <code>sslmode=require</code> strings work as they are; certificates are fully verified. The pooled
-          (<code>-pooler</code>) connection string works too.
-        </p>
-      </section>
-
       <!-- ── Troubleshooting ──────────────────────────────────────────── -->
       <section aria-labelledby="troubleshooting">
         <h2 id="troubleshooting">Troubleshooting</h2>
         <div class="qa">
           <details>
             <summary>The slash commands don't show up</summary>
-            <p>Commands registered globally can take up to an hour to appear. When self-hosting, <code>npm run deploy:guild</code> registers them in <code>GUILD_ID</code> instantly. The bot also has to be invited with the <code>applications.commands</code> scope, which the invite link includes.</p>
+            <p>Commands registered globally can take up to an hour to appear. The bot also has to be invited with the <code>applications.commands</code> scope, which the invite link includes.</p>
           </details>
           <details>
             <summary>"I cannot post in #channel"</summary>
@@ -1587,10 +1497,6 @@ cp .env.example .env</code></pre>
             <p>By default a capper needs 5 graded picks in the period. Try <code>/leaderboard min-bets:1</code>, or a longer <code>period</code>.</p>
           </details>
           <details>
-            <summary>"Today" starts at the wrong time</summary>
-            <p>Periods follow the bot's clock. A self-hosted bot can set <code>TZ</code> in <code>.env</code>, for example <code>TZ=America/New_York</code>, and restart.</p>
-          </details>
-          <details>
             <summary>Auto-thread is on but no threads appear</summary>
             <p>The bot needs <b>Create Public Threads</b> in the plays channel. Bots added with an older invite link don't have it. Grant it by hand or re-invite with the current link. Threads only open in text channels, not announcement channels.</p>
           </details>
@@ -1604,7 +1510,7 @@ cp .env.example .env</code></pre>
           </details>
           <details>
             <summary>"The application did not respond"</summary>
-            <p>The bot is offline or couldn't reach its database in time. <code>/ping</code> shows the bot's latency and whether the database is reachable. When self-hosting, check the console log, where every failed command is recorded.</p>
+            <p>The bot is offline or couldn't reach its database in time. <code>/ping</code> shows the bot's latency and whether the database is reachable. If it keeps happening, tell us in the <a href="https://discord.gg/w9yaBpPaRM" rel="noopener">support server</a>.</p>
           </details>
         </div>
       </section>
@@ -1651,7 +1557,8 @@ cp .env.example .env</code></pre>
       <nav aria-label="Footer">
         <a href="../">Home</a>
         <a href="#commands">Commands</a>
-        <a href="#self-hosting">Self-hosting</a>
+        <a href="../terms/">Terms</a>
+        <a href="../privacy/">Privacy</a>
         <a data-invite href="https://discord.com/oauth2/authorize?client_id=1384053971399737414&amp;permissions=311385246720&amp;scope=bot%20applications.commands">Invite</a>
       </nav>
       <p class="fineprint">BetBuddies tracks picks. It never places bets, takes deposits or handles money. Bet responsibly.</p>

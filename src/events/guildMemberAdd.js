@@ -30,6 +30,10 @@ module.exports = {
     if (user.bot) return;
 
     const config = await serverConfig.getConfig(guild.id);
+    // The welcome DM points at the toolkit's rules and its Agree & Continue
+    // button, so only servers that set up that rules channel send it. Anywhere
+    // else it would be an unasked-for DM about a button that does not exist.
+    if (!config.channels.rules) return;
     const link = (key) => (config.channels[key] ? `https://discord.com/channels/${guild.id}/${config.channels[key]}` : null);
     const buttons = [
       link('rules') && new ButtonBuilder().setURL(link('rules')).setLabel('Read the rules').setEmoji('📜').setStyle(ButtonStyle.Link),
