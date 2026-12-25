@@ -77,8 +77,8 @@ async function render(ctx, state) {
   if (png) {
     card.image(png, 'compare.png', `${nameA} against ${nameB}, ${periodLabel}: profit ${fmt.units(sa.profit)} to ${fmt.units(sb.profit)}`);
   } else {
-    card.text(`## ${safe(nameA, 24)} vs ${safe(nameB, 24)}`, `-# ${periodLabel}`,
-      rows.map((row) => `**${row.label}** · \`${row.aText}\`${row.lead === 'a' ? ' 🏆' : ''} vs \`${row.bText}\`${row.lead === 'b' ? ' 🏆' : ''}`));
+    card.head(`${safe(nameA, 24)} vs ${safe(nameB, 24)}`, { icon: '🎯', meta: periodLabel });
+    card.text(rows.map((row) => `**${row.label}** · ${row.aText}${row.lead === 'a' ? ' 🏆' : ''} vs ${row.bText}${row.lead === 'b' ? ' 🏆' : ''}`));
   }
 
   const lines = [`**${safe(nameA, 24)}** leads ${leadsA} of ${scored} · **${safe(nameB, 24)}** leads ${leadsB} of ${scored}`];
@@ -94,7 +94,7 @@ async function render(ctx, state) {
     new ButtonBuilder().setCustomId(profile.id(owner, { target: state.a, period })).setLabel(fmt.truncate(nameA, 30)).setEmoji('b_user').setStyle(ButtonStyle.Secondary),
     new ButtonBuilder().setCustomId(profile.id(owner, { target: state.b, period })).setLabel(fmt.truncate(nameB, 30)).setEmoji('b_user').setStyle(ButtonStyle.Secondary),
   );
-  card.text(`-# ${count(sa.settled + sb.settled, 'graded pick')} compared · ${updated()}`);
+  card.foot(`${count(sa.settled + sb.settled, 'graded pick')} compared`, updated());
   return card.toMessage();
 }
 

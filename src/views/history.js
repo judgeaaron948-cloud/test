@@ -14,7 +14,7 @@ const views = require('../lib/views');
 const v2 = require('../lib/v2');
 const fmt = require('../lib/format');
 const stats = require('../lib/stats');
-const { safe, accentFor, pickLine, periodMenu, pager, count, updated } = require('./shared');
+const { safe, pickLine, periodMenu, pager, count, updated } = require('./shared');
 
 const PER_PAGE = 10;
 const STATUSES = [
@@ -46,15 +46,15 @@ async function render(ctx, state) {
   const filters = [status ? statusMeta(status).label : null, state.sport].filter(Boolean);
   const s = stats.computeStats(bets);
 
-  const card = v2.card(accentFor(s.profit));
-  card.text('## 📅 Bet history', `-# ${safe(who, 40)} · ${periodLabel}${filters.length ? ` · ${filters.join(' · ')}` : ''}`);
+  const card = v2.card();
+  card.head('Bet history', { icon: '📅', meta: [safe(who, 40), periodLabel, ...filters] });
 
   if (!bets.length) {
     card.text(`No picks match in **${periodLabel}**. Widen the period or change the result filter.`);
   } else {
     const pageCount = Math.ceil(bets.length / PER_PAGE);
     const page = Math.min(Math.max(1, Number(state.page) || 1), pageCount);
-    card.text(`${fmt.trendArrow(s.profit)} **${fmt.units(s.profit)}** · ${fmt.record(s)} · ${fmt.signedPercent(s.roi)} ROI · ${count(bets.length, 'pick')}${bets.length >= 500 ? ' (newest 500)' : ''}`);
+    card.text(`**${fmt.units(s.profit)}** · ${fmt.record(s)} · ${fmt.signedPercent(s.roi)} ROI · ${count(bets.length, 'pick')}${bets.length >= 500 ? ' (newest 500)' : ''}`);
     card.divider();
     card.text(bets.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((bet) => `${pickLine(bet, { showCapper: !state.capper })} · <t:${Math.floor(new Date(bet.createdAt).getTime() / 1000)}:R>`));
     card.divider();
@@ -64,7 +64,7 @@ async function render(ctx, state) {
       .addOptions(STATUSES.map((item) => ({ ...item, default: item.value === (status ?? 'any') }))));
     card.row(periodMenu(view.id, owner, { ...state, page: 1 }));
     if (pageCount > 1) card.row(pager(view.id, owner, { ...state, page }, pageCount));
-    card.text(`-# ${updated()}`);
+    card.foot(updated());
     return card.toMessage();
   }
 

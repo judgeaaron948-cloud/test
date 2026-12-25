@@ -214,10 +214,8 @@ module.exports = {
     const card = v2.card(warning ? COLORS.warning : COLORS.success).text(
       '### ✅ Pick updated',
       `**${fmt.clean(fmt.truncate(title, 80))}** · ${units}U at ${formattedOdds} · returns ${odds.totalReturn(units, bet.decimalOdds)}U`,
-      '### What changed',
-      changes.map((change) => `• ${fmt.clean(change)}`),
-      warning ? `-# ⚠️ ${warning}` : null,
-    );
+    ).block('What changed', changes.map((change) => `• ${fmt.clean(change)}`))
+      .text(warning ? `-# ⚠️ ${warning}` : null);
     if (message?.url) {
       card.row(new ButtonBuilder().setURL(message.url).setLabel('Jump to the pick').setEmoji('b_link').setStyle(ButtonStyle.Link));
     }

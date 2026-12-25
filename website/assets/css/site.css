@@ -365,6 +365,12 @@ button { font: inherit; color: inherit; }
 .dc-embed.blend .dc-ed p + p, .dc-embed.blend .dc-ed .dc-quote + p { margin-top: 2px; }
 .dc-embed.blend .dc-quote { margin: 4px 0 2px; }
 .dc-ed h3 img.e { width: 22px; height: 22px; vertical-align: -5px; }
+/* A result post: the pick's header, its title linking back, the result as the headline. */
+.dc-et a { color: #00a8fc; cursor: pointer; }
+.dc-ed h2 { margin: 0; color: #f2f3f5; font-size: 20px; line-height: 26px; }
+.dc-ed h2 img.e { width: 26px; height: 26px; vertical-align: -6px; }
+.dc-embed.result .dc-ed { margin-top: 4px; }
+.dc-embed.result .dc-ed .dc-sub { margin-top: 2px; }
 
 /* Components V2: a container with an optional accent strip. */
 .dc-v2 {

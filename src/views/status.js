@@ -38,18 +38,20 @@ async function render(ctx) {
       : ['⚠️', 'Running slow', COLORS.warning];
   const heap = process.memoryUsage().heapUsed / 1024 / 1024;
 
+  // The colour bar is the health check's answer, so this card keeps one.
   const card = v2.card(headline[2]);
-  card.section([`## ${headline[0]} ${headline[1]}`, `-# ${client.user?.username ?? 'BetBuddies'} status · ${updated()}`].join('\n'),
-    { thumbnail: avatarOf(client.user) });
+  card.head(headline[1], { icon: headline[0], meta: [`${client.user?.username ?? 'BetBuddies'} status`, updated()], thumbnail: avatarOf(client.user) });
   card.text(
-    `${light(gateway).dot} **Gateway** \`${gateway}ms\` · ${light(gateway).word}`,
-    `${light(response).dot} **Response** \`${response}ms\` · ${light(response).word}`,
-    `${light(database).dot} **Database** \`${database === null ? '—' : `${database.toFixed(0)}ms`}\` · ${state.healthy ? light(database).word : state.label.toLowerCase()}`,
+    `${light(gateway).dot} **Gateway** · ${gateway}ms · ${light(gateway).word}`,
+    `${light(response).dot} **Response** · ${response}ms · ${light(response).word}`,
+    `${light(database).dot} **Database** · ${database === null ? '—' : `${database.toFixed(0)}ms`} · ${state.healthy ? light(database).word : state.label.toLowerCase()}`,
   );
   if (!state.healthy) card.text('⚠️ Commands that read or write picks will fail until the database reconnects.');
   card.divider();
+  const servers = client.guilds.cache.size;
+  const commands = client.commands?.size ?? 0;
   card.text(
-    `⏱️ Up **${fmt.duration(client.uptime)}** · 🌐 **${client.guilds.cache.size}** servers · **${client.commands?.size ?? 0}** commands`,
+    `Up **${fmt.duration(client.uptime)}** · **${servers}** ${fmt.plural(servers, 'server')} · **${commands}** ${fmt.plural(commands, 'command')}`,
     `-# Node ${process.version} · discord.js v${djsVersion} · PostgreSQL ${state.version ?? '?'} · ${heap.toFixed(0)} MB heap · ${os.cpus().length} cores`,
   );
   card.row(new ButtonBuilder().setCustomId(view.id(owner, {})).setLabel('Refresh').setEmoji('b_refresh').setStyle(ButtonStyle.Secondary));

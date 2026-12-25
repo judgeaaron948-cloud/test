@@ -47,7 +47,7 @@ module.exports = {
         return interaction.editReply(capperCard(interaction, target, existing, {
           kind: 'warning',
           title: `${fmt.clean(existing.displayName || target.username)} is already a capper`,
-          lines: [`Current form · \`${fmt.units(existing.profit)}\` · ${fmt.record(existing)} · ${fmt.signedPercent(existing.roi)} ROI`],
+          lines: [`Current form · **${fmt.units(existing.profit)}** · ${fmt.record(existing)} · ${fmt.signedPercent(existing.roi)} ROI`],
         }));
       }
 
@@ -64,7 +64,7 @@ module.exports = {
         title: `${fmt.clean(existing.displayName || target.username)} is back`,
         lines: [
           'Active again, with their full history intact.',
-          `Restored record · \`${fmt.units(refreshed.profit)}\` · ${fmt.record(refreshed)} · ${fmt.signedPercent(refreshed.roi)} ROI`,
+          `Restored record · **${fmt.units(refreshed.profit)}** · ${fmt.record(refreshed)} · ${fmt.signedPercent(refreshed.roi)} ROI`,
         ],
       }));
     }

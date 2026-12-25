@@ -96,17 +96,18 @@ async function leaderboardMessage(client) {
   const card = v2.card();
   if (png) card.image(png, 'global-leaderboard.png', `Top ${profitable.length} profitable cappers across every server`);
   else {
-    card.text('## 🏆 Global leaderboard', profitable.length
-      ? profitable.map((row, i) => `\`#${i + 1}\` **${fmt.clean(row.capper_name ?? 'Capper')}** · \`${fmt.units(row.profit)}\` · ${fmt.record(row)} · ${row.picks} picks · ${guildName(client, row.guild_id)}`)
-      : 'Nobody is in profit yet.');
+    card.head('Global leaderboard', { icon: '🏆' });
+    if (profitable.length) {
+      card.text(profitable.map((row, i) => `\`#${i + 1}\` **${fmt.clean(row.capper_name ?? 'Capper')}** · ${fmt.units(row.profit)} · ${fmt.record(row)} · ${row.picks} picks · ${guildName(client, row.guild_id)}`));
+    }
   }
   if (!profitable.length) card.text('No capper is in profit yet. The board fills in as picks are graded.');
 
   card.divider();
-  card.text('### 🔥 Most picks this week', busiest.length
+  card.block('Most picks this week', busiest.length
     ? busiest.map((row, i) => `\`${i + 1}\` **${fmt.clean(row.capper_name ?? 'Capper')}** · **${row.week}** this week · ${row.picks} all time · ${guildName(client, row.guild_id)}`)
-    : '-# No picks in the last 7 days.');
-  card.text(`-# ${all.length} cappers across ${new Set(all.map((row) => row.guild_id)).size} servers · refreshes every 10 minutes · ${updated()}`);
+    : 'No picks in the last 7 days.');
+  card.foot(`${all.length} cappers across ${new Set(all.map((row) => row.guild_id)).size} servers`, 'refreshes every 10 minutes', `updated ${updated()}`);
   return card;
 }
 
@@ -115,21 +116,23 @@ async function dashboardMessage(client) {
   const members = [...client.guilds.cache.values()].reduce((sum, guild) => sum + (guild.memberCount || 0), 0);
   const database = await db.latency();
   const servers = [...client.guilds.cache.values()].sort((a, b) => (b.memberCount || 0) - (a.memberCount || 0)).slice(0, 10);
-  const signed = (value) => `\`${fmt.units(value)}\``;
+  const signed = (value) => `**${fmt.units(value)}**`;
 
-  return v2.card().section([
-    '## 📊 BetBuddies dashboard',
-    `-# Every server the bot is in · refreshes every 10 minutes · ${updated()}`,
-  ].join('\n'), { thumbnail: client.user?.displayAvatarURL?.({ extension: 'png', size: 128 }) })
+  return v2.card()
+    .head('BetBuddies dashboard', {
+      icon: '📊',
+      meta: ['Every server the bot is in', 'refreshes every 10 minutes', `updated ${updated()}`],
+      thumbnail: client.user?.displayAvatarURL?.({ extension: 'png', size: 128 }),
+    })
     .divider()
-    .text('### 🌐 Reach', `**${client.guilds.cache.size}** servers · **${members.toLocaleString('en-US')}** members · **${client.commands?.size ?? 0}** commands`)
-    .text('### 🎟️ Picks', `Today **${t.picks_today}** · 7 days **${t.picks_week}** · all time **${t.picks.toLocaleString('en-US')}**`,
+    .block('Reach', `**${client.guilds.cache.size}** servers · **${members.toLocaleString('en-US')}** members · **${client.commands?.size ?? 0}** commands`)
+    .block('Picks', `Today **${t.picks_today}** · 7 days **${t.picks_week}** · all time **${t.picks.toLocaleString('en-US')}**`,
       `Graded today **${t.graded_today}** · waiting on a result **${t.pending}**`)
-    .text('### 💰 Results, all servers', `Today ${signed(t.profit_today)} · 7 days ${signed(t.profit_week)} · all time ${signed(t.profit_all)}`)
-    .text('### 👥 Cappers', `**${t.cappers.active}** active of ${t.cappers.total} · **${t.cappers_today}** posted today`)
-    .text('### 🤖 Bot', `Up **${fmt.duration(client.uptime)}** · gateway \`${Math.round(client.ws.ping)}ms\` · database \`${database === null ? '—' : `${database.toFixed(0)}ms`}\``)
+    .block('Results, all servers', `Today ${signed(t.profit_today)} · 7 days ${signed(t.profit_week)} · all time ${signed(t.profit_all)}`)
+    .block('Cappers', `**${t.cappers.active}** active of ${t.cappers.total} · **${t.cappers_today}** posted today`)
+    .block('Bot', `Up **${fmt.duration(client.uptime)}** · gateway ${Math.round(client.ws.ping)}ms · database ${database === null ? '—' : `${database.toFixed(0)}ms`}`)
     .divider()
-    .text('### 🏟️ Servers', servers.map((guild, i) => `\`${i + 1}\` **${fmt.clean(guild.name)}** · ${(guild.memberCount || 0).toLocaleString('en-US')} members · ${t.perGuild.get(guild.id) ?? 0} picks`));
+    .block('Servers', servers.map((guild, i) => `\`${i + 1}\` **${fmt.clean(guild.name)}** · ${(guild.memberCount || 0).toLocaleString('en-US')} members · ${t.perGuild.get(guild.id) ?? 0} picks`));
 }
 
 /** Edit the stored message, or post a new one and remember it. */

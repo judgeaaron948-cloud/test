@@ -22,7 +22,6 @@ const {
   TextInputStyle,
 } = require('discord.js');
 const { ButtonBuilder, StringSelectMenuBuilder } = require('../lib/ui');
-const { COLORS } = require('../config/constants');
 const views = require('../lib/views');
 const v2 = require('../lib/v2');
 const fmt = require('../lib/format');
@@ -52,9 +51,9 @@ async function render(ctx, state, { note = null } = {}) {
   const remindersOn = s?.reminderHours > 0 && s?.reminderMode !== 'off';
   const id = (op) => view.id(owner, state, op);
 
-  const card = v2.card(plays ? COLORS.success : COLORS.warning);
+  const card = v2.card();
   card.section([
-    '## ⚙️ BetBuddies settings',
+    '## ⚙️ Settings',
     `-# ${fmt.clean(guild?.name ?? 'This server')} · changes save as soon as you make them`,
     plays
       ? `✅ Ready. Cappers can post with ${mention(client, 'betslip')}.`
@@ -63,7 +62,7 @@ async function render(ctx, state, { note = null } = {}) {
   if (note) card.text(note);
 
   card.divider();
-  card.text('### 📌 Channels', `**Plays** · ${plays ? `<#${plays}>` : '*not set*'} · where new picks are posted`,
+  card.block('Channels', `**Plays** · ${plays ? `<#${plays}>` : '*not set*'} · where new picks are posted`,
     `**Results** · ${s?.resultsChannelId ? `<#${s.resultsChannelId}>` : '*not set*'} · graded results and recaps`);
   const playsMenu = new ChannelSelectMenuBuilder().setCustomId(id('!plays')).setPlaceholder('Choose the plays channel')
     .setChannelTypes(...POST_TYPES).setMinValues(1).setMaxValues(1);
@@ -74,7 +73,8 @@ async function render(ctx, state, { note = null } = {}) {
   card.row(playsMenu);
   card.row(resultsMenu);
 
-  card.text('### 👥 Roles', `**Ping on new pick** · ${s?.pingRoleId ? `<@&${s.pingRoleId}>` : '*nobody*'}`,
+  card.divider();
+  card.block('Roles', `**Ping on new pick** · ${s?.pingRoleId ? `<@&${s.pingRoleId}>` : '*nobody*'}`,
     `**Capper role** · ${s?.capperRoleId ? `<@&${s.capperRoleId}>` : '*not set*'} · members with it can post without ${mention(client, 'addcapper')}`);
   const pingMenu = new RoleSelectMenuBuilder().setCustomId(id('!ping')).setPlaceholder('Role to ping on new picks (clear for none)').setMinValues(0).setMaxValues(1);
   if (s?.pingRoleId) pingMenu.setDefaultRoles(s.pingRoleId);
@@ -84,7 +84,8 @@ async function render(ctx, state, { note = null } = {}) {
   card.row(capperMenu);
 
   const tailing = s?.allowTailing !== false;
-  card.text('### ⚙️ Options',
+  card.divider();
+  card.block('Options',
     `**Reminders** · ${remindersOn ? `after ${s.reminderHours}h, ${s.reminderMode === 'dm' ? 'by direct message' : 'in the results channel'}` : '*off*, ungraded picks stay out of every stat'}`,
     `**Unit value** · ${s?.unitValue > 0 ? `1 unit = ${fmt.currency(s.unitValue, s.currencySymbol || '$')}` : '*units only*'}`);
   const toggle = (op, label, on) => new ButtonBuilder().setCustomId(id(op)).setLabel(`${label}: ${onOff(on)}`)

@@ -19,6 +19,7 @@ const embeds = require('../lib/embeds');
 const components = require('../lib/components');
 const customId = require('../lib/customId');
 const fmt = require('../lib/format');
+const { mention } = require('../lib/mentions');
 const logger = require('../lib/logger').child('removecapper');
 const hq = require('../hq');
 
@@ -59,10 +60,12 @@ module.exports = {
       return interaction.reply({
         embeds: [
           embeds.success(
-            `**${capper.displayName || capper.username}** has been deactivated.\n\n`
-            + `Their **${betCount}** ${fmt.plural(betCount, 'betslip')} and historical record `
-            + `(\`${fmt.record(capper)}\`, \`${fmt.units(capper.profit)}\`) are kept, so past stats stay accurate. `
-            + 'Run `/addcapper` on them to reactivate.',
+            `Their **${betCount}** ${fmt.plural(betCount, 'pick')} and their record (**${fmt.record(capper)}**, **${fmt.units(capper.profit)}**) `
+            + 'are kept, so past stats stay accurate.',
+            {
+              title: `${fmt.clean(capper.displayName || capper.username)} deactivated`,
+              note: `Run ${mention(interaction.client, 'addcapper')} on them to bring them back.`,
+            },
           ),
         ],
       });
@@ -74,9 +77,9 @@ module.exports = {
     await interaction.reply({
       embeds: [
         embeds.warning(
-          `This will permanently delete **${betCount}** ${fmt.plural(betCount, 'betslip')} belonging to `
-          + `**${capper.displayName || capper.username}**, along with their profile.\n\n`
-          + 'Server and leaderboard totals will change. This cannot be undone.',
+          `This permanently deletes **${betCount}** ${fmt.plural(betCount, 'pick')} by `
+          + `**${fmt.clean(capper.displayName || capper.username)}**, along with their profile. Server and leaderboard totals will change.`,
+          { title: 'Delete this capper for good?', note: 'This cannot be undone.' },
         ),
       ],
       components: [components.confirmRow(token, { confirmLabel: 'Delete everything' })],
@@ -113,8 +116,8 @@ module.exports = {
     return interaction.editReply({
       embeds: [
         embeds.success(
-          `Deleted **${capper.displayName || capper.username}** and **${deletedBets}** `
-          + `${fmt.plural(deletedBets, 'betslip')}. Posted messages in the plays channel were left in place.`,
+          `Their profile and **${deletedBets}** ${fmt.plural(deletedBets, 'pick')} are gone. Posted messages in the plays channel were left in place.`,
+          { title: `${fmt.clean(capper.displayName || capper.username)} deleted` },
         ),
       ],
       components: [],

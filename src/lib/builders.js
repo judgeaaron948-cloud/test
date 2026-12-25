@@ -19,6 +19,8 @@ const { COLORS, CONFIDENCE_MAP, sportEmoji, platformEmoji, betTypeEmoji } = requ
 
 const safe = (value, max) => fmt.clean(fmt.truncate(String(value ?? ''), max));
 const step = (done, label, value) => `${done ? '✅' : '▫️'} **${label}** · ${done ? value : '*not set*'}`;
+/** "`1` Chiefs ML · **-150**": a numbered leg with its price. */
+const legLine = (leg, i) => `\`${String(i + 1).padStart(2)}\` ${safe(leg.description, 70)} · **${odds.formatAmerican(leg.americanOdds)}**`;
 const avatarOf = (user) => user?.displayAvatarURL?.({ extension: 'png', size: 128 }) ?? null;
 
 function screenshotLine(state) {
@@ -35,9 +37,8 @@ function betslip(state, { user }) {
       : !state.betType ? 'choose the bet type'
         : !state.details ? 'press **Pick Details** to enter the line' : null;
 
-  const card = v2.card(ready ? COLORS.success : COLORS.brand);
-  card.section(['## 🎟️ New pick', ready ? '-# ✅ Ready. Check the preview, then press **Post Pick**.' : `-# Next: ${next}`].join('\n'),
-    { thumbnail: avatarOf(user) });
+  const card = v2.card();
+  card.head('New pick', { icon: '🎟️', meta: ready ? 'Ready. Check the preview, then press **Post Pick**.' : `Next: ${next}`, thumbnail: avatarOf(user) });
   card.text(
     step(state.platform, 'Sportsbook', `${platformEmoji(state.platform)} ${state.platform}`),
     step(state.sport, 'Sport', `${sportEmoji(state.sport)} ${state.sport}`),
@@ -50,12 +51,12 @@ function betslip(state, { user }) {
     const { title, description, unitsValue, americanOdds, decimalOdds, betslipLink } = state.details;
     const confidence = CONFIDENCE_MAP[state.confidence] ?? CONFIDENCE_MAP.standard;
     card.divider();
-    card.text(
-      '### Preview',
+    card.block(
+      'Preview',
       `**${safe(title, 100)}**`,
       description ? fmt.quote(safe(description, 240)) : null,
       `🪙 **${unitsValue}U** at **${americanOdds}** · returns **${odds.totalReturn(unitsValue, decimalOdds)}U** · ${confidence.emoji} ${confidence.label}`,
-      betslipLink ? `-# 🔗 Adds a **Place on ${safe(state.platform || 'the book', 30)}** button` : null,
+      betslipLink ? `-# Adds a **Place on ${safe(state.platform || 'the book', 30)}** button` : null,
     );
   }
 
@@ -74,9 +75,8 @@ function parlay(state, { user, minLegs, maxLegs }) {
       : !state.platform ? 'choose the sportsbook'
         : !state.stake ? 'press **Stake & Title**' : null;
 
-  const card = v2.card(ready ? COLORS.success : COLORS.brand);
-  card.section(['## 🧩 New parlay', ready ? '-# ✅ Ready. Check the legs, then press **Post Parlay**.' : `-# Next: ${next}`].join('\n'),
-    { thumbnail: avatarOf(user) });
+  const card = v2.card();
+  card.head('New parlay', { icon: '🧩', meta: ready ? 'Ready. Check the legs, then press **Post Parlay**.' : `Next: ${next}`, thumbnail: avatarOf(user) });
   card.text(
     step(state.legs.length >= minLegs, 'Legs', `${state.legs.length} of up to ${maxLegs}`).replace('*not set*', `${state.legs.length} added, at least ${minLegs} needed`),
     step(state.sport, 'Sport', `${sportEmoji(state.sport)} ${state.sport}`),
@@ -87,7 +87,7 @@ function parlay(state, { user, minLegs, maxLegs }) {
 
   if (state.legs.length) {
     card.divider();
-    card.text('### Legs', state.legs.map((leg, i) => `\`${String(i + 1).padStart(2)}\` ${safe(leg.description, 70)} · \`${odds.formatAmerican(leg.americanOdds)}\``));
+    card.block(`${state.legs.length} ${fmt.plural(state.legs.length, 'leg')}`, state.legs.map(legLine));
   }
   if (combined !== null) {
     const stake = state.stake ?? 1;

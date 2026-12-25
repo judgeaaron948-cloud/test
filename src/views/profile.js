@@ -18,7 +18,7 @@ const stats = require('../lib/stats');
 const { mention } = require('../lib/mentions');
 const { getSettings } = require('../lib/settings');
 const { renderProfile } = require('../lib/cards/profile');
-const { safe, accentFor, pickLine, periodMenu, chartRange, count, updated, avatarOf } = require('./shared');
+const { safe, pickLine, periodMenu, chartRange, count, updated, avatarOf } = require('./shared');
 
 const RECENT = 5;
 const GROUPS = 4;
@@ -36,12 +36,13 @@ function leaderboardButton(owner, period) {
     .setStyle(ButtonStyle.Secondary);
 }
 
+/** "Soccer · +17.19U · 11-3-1 · +71.6% ROI", one per sport or bet type. */
 function groupLines(bets, field) {
   return stats.groupStats(bets, field)
     .filter((group) => group.stats.settled > 0)
     .slice(0, GROUPS)
-    .map(({ key, stats: group }) => `${field === 'sport' ? sportEmoji(key) : betTypeEmoji(key)} **${safe(key, 24)}** · \`${fmt.units(group.profit)}\``
-      + ` · ${fmt.record(group)} · ${fmt.signedPercent(group.roi)}`);
+    .map(({ key, stats: group }) => `${field === 'sport' ? sportEmoji(key) : betTypeEmoji(key)} **${safe(key, 24)}** · ${fmt.units(group.profit)}`
+      + ` · ${fmt.record(group)} · ${fmt.signedPercent(group.roi)} ROI`);
 }
 
 function cashLine(settings, profit) {
@@ -56,8 +57,8 @@ function textHeadline(name, subtitle, s, series) {
   return [
     `## ${safe(name, 40)}`,
     `-# ${subtitle}`,
-    `### ${fmt.trendArrow(s.profit)} ${fmt.units(s.profit)} · ${fmt.signedPercent(s.roi)} ROI`,
-    `\`${fmt.record(s)}\` · ${fmt.percent(s.winRate)} win rate · ${fmt.streakBadge(s.streaks.current)}`,
+    `### ${fmt.units(s.profit)} · ${fmt.signedPercent(s.roi)} ROI`,
+    `${fmt.record(s)} · ${fmt.percent(s.winRate)} win rate · ${fmt.streakBadge(s.streaks.current)}`,
     spark ? `\`${spark}\`` : null,
   ].filter(Boolean).join('\n');
 }
@@ -87,12 +88,17 @@ async function renderCapper(ctx, state) {
   const series = stats.profitSeries(bets);
   const subtitle = `${capper.tier ? `${capper.tier} capper` : 'Capper'}  ·  ${periodLabel}`;
 
-  const card = v2.card(accentFor(s.profit));
+  const card = v2.card();
   const png = await renderProfile({ name, subtitle, avatarUrl: avatarOf(user), stats: s, series, range: chartRange(bets, period) });
   if (png) {
     card.image(png, 'profile.png', `${name}: ${fmt.units(s.profit)} profit, ${fmt.signedPercent(s.roi)} ROI, record ${fmt.record(s)}, ${periodLabel}`);
   } else {
     card.section(textHeadline(name, subtitle, s, series), { thumbnail: avatarOf(user) ?? undefined });
+  }
+
+  // A caption under the card: the same capper across the standard windows.
+  if (allBets.length) {
+    card.text(`-# ${WINDOWS.map(([key, label]) => `${label} ${fmt.units(stats.computeStats(stats.filterByPeriod(allBets, key)).profit)}`).join(' · ')}`);
   }
 
   if (!allBets.length) {
@@ -101,27 +107,22 @@ async function renderCapper(ctx, state) {
     card.text(`No picks in **${periodLabel}**. Pick another period below.`);
   }
 
-  // Context for any one window: the same capper across the standard ones.
-  if (allBets.length) {
-    card.text(`-# ${WINDOWS.map(([key, label]) => `${label} \`${fmt.units(stats.computeStats(stats.filterByPeriod(allBets, key)).profit)}\``).join(' · ')}`);
-  }
-
   const sports = groupLines(bets, 'sport');
-  const types = groupLines(bets, 'betType');
+  const types = betTypeLines(bets);
   if (sports.length || types.length) {
     card.divider();
-    if (sports.length) card.text('### 🏟️ By sport', sports);
-    if (types.length > 1) card.text('### 🧩 By bet type', types);
+    card.block('By sport', sports);
+    card.block('By bet type', types);
   }
 
   if (bets.length) {
     card.divider();
-    card.text('### 📅 Recent picks', bets.slice(0, RECENT).map((bet) => pickLine(bet)));
+    card.block('Recent picks', bets.slice(0, RECENT).map((bet) => pickLine(bet)));
   }
 
   const notes = [];
   if (s.pending && state.target === owner) {
-    notes.push(`⏳ ${count(s.pending, 'pick')} waiting on a result (\`${s.unitsPending}U\` in play). Grade them with ${mention(client, 'settle')} so they count.`);
+    notes.push(`⏳ ${count(s.pending, 'pick')} waiting on a result (${s.unitsPending}U in play). Grade them with ${mention(client, 'settle')} so they count.`);
   }
   const cash = s.settled ? cashLine(settings, s.profit) : null;
   if (cash) notes.push(cash);
@@ -135,8 +136,14 @@ async function renderCapper(ctx, state) {
     leaderboardButton(owner, period),
     new ButtonBuilder().setCustomId(view.id(owner, { target: null, period })).setLabel('Server overview').setEmoji('b_chart').setStyle(ButtonStyle.Secondary),
   );
-  card.text(`-# Rebuilt from ${count(s.settled, 'graded pick')} · ${updated()}`);
+  card.foot(count(s.settled, 'graded pick'), updated());
   return card.toMessage();
+}
+
+/** Bet types are only worth a block when there is more than one. */
+function betTypeLines(bets) {
+  const lines = groupLines(bets, 'betType');
+  return lines.length > 1 ? lines : [];
 }
 
 async function renderServer(ctx, state) {
@@ -159,7 +166,7 @@ async function renderServer(ctx, state) {
   const subtitle = `Server  ·  ${periodLabel}`;
   const active = new Set(bets.map((bet) => bet.capperId)).size;
 
-  const card = v2.card(accentFor(s.profit));
+  const card = v2.card();
   const png = await renderProfile({
     name,
     subtitle,
@@ -182,12 +189,10 @@ async function renderServer(ctx, state) {
   const top = ranked.filter((row) => row.stats.settled > 0).slice(0, 3);
   const sports = groupLines(bets, 'sport');
   if (top.length || sports.length) card.divider();
-  if (top.length) {
-    const medals = ['🥇', '🥈', '🥉'];
-    card.text('### 🏆 Top cappers', top.map((row, i) => `${medals[i]} **${safe(row.capper.displayName || row.capper.username, 24)}** · \`${fmt.units(row.stats.profit)}\``
-      + ` · ${fmt.record(row.stats)} · ${fmt.signedPercent(row.stats.roi)}`));
-  }
-  if (sports.length) card.text('### 🏟️ Strongest sports', sports);
+  const medals = ['🥇', '🥈', '🥉'];
+  card.block('Top cappers', top.map((row, i) => `${medals[i]} **${safe(row.capper.displayName || row.capper.username, 24)}** · ${fmt.units(row.stats.profit)}`
+    + ` · ${fmt.record(row.stats)} · ${fmt.signedPercent(row.stats.roi)} ROI`));
+  card.block('Strongest sports', sports);
 
   card.divider();
   card.row(periodMenu(view.id, owner, state));
@@ -204,7 +209,7 @@ async function renderServer(ctx, state) {
         emoji: '👤',
       }))));
   }
-  card.text(`-# ${count(s.settled, 'graded pick')} from ${count(active, 'capper')} · ${updated()}`);
+  card.foot(`${count(s.settled, 'graded pick')} from ${count(active, 'capper')}`, updated());
   return card.toMessage();
 }
 

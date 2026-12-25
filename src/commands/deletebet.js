@@ -89,10 +89,10 @@ module.exports = {
     // The prompt is a V2 card, so its later edits are V2 as well.
     await interaction.reply(v2.card(COLORS.warning).text(
       '### 🗑️ Delete this pick?',
-      `**${fmt.clean(fmt.truncate(bet.title, 80))}** · ${meta.emoji} ${meta.label} · \`${bet.units}U @ ${bet.americanOdds}\``,
+      `**${fmt.clean(fmt.truncate(bet.title, 80))}** · ${meta.emoji} ${meta.label} · ${bet.units}U at ${bet.americanOdds}`,
       `-# ${bet.sport} · ${bet.betType} · ${bet.platform} · posted ${fmt.relative(bet.createdAt)}`,
       graded
-        ? `⚠️ It is graded **${meta.label.toUpperCase()}** for \`${fmt.units(bet.netUnits)}\`. Deleting it removes that result from the capper's profit, ROI and record.`
+        ? `⚠️ It is graded **${meta.label.toUpperCase()}** for **${fmt.units(bet.netUnits)}**. Deleting it removes that result from the capper's profit, ROI and record.`
         : null,
     ).row(components.confirmRow(token, { confirmLabel: 'Delete it' })).toMessage({ ephemeral: true }));
 
@@ -134,7 +134,7 @@ module.exports = {
     return interaction.editReply(v2.card(COLORS.success).text(
       `### ✅ Deleted ${fmt.clean(fmt.truncate(bet.title, 80))}`,
       messageNote,
-      `-# ${fmt.clean(bet.capperName ?? 'The capper')} is now \`${fmt.units(refreshed.profit)}\` · ${fmt.record(refreshed)} · ${fmt.signedPercent(refreshed.roi)} ROI`,
+      `-# ${fmt.clean(bet.capperName ?? 'The capper')} is now ${fmt.units(refreshed.profit)} · ${fmt.record(refreshed)} · ${fmt.signedPercent(refreshed.roi)} ROI`,
     ).toEdit());
   },
 };

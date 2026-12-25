@@ -99,6 +99,16 @@ function emojiImage(unicode) {
 
 const rowsOf = (...groups) => groups.filter((buttons) => buttons.length).map((buttons) => new ActionRowBuilder().addComponents(...buttons));
 
+/** A parlay's legs under a small label, as the V2 views label their blocks: "`1` Chiefs ML · **-150**". */
+function legLines(bet) {
+  const legs = bet.legs.slice(0, 15);
+  return [
+    `-# ${bet.legs.length} ${fmt.plural(bet.legs.length, 'LEG', 'LEGS')}`,
+    ...legs.map((leg, i) => `\`${String(i + 1).padStart(2)}\` ${safe(leg.description, 70)} · **${odds.formatAmerican(leg.americanOdds)}**`),
+    bet.legs.length > legs.length ? `-# and ${bet.legs.length - legs.length} more` : null,
+  ].filter(Boolean);
+}
+
 /**
  * The posted pick as an embed: the capper's avatar and name on top, the
  * colour bar in Discord's embed colour, the grade and tail buttons under it.
@@ -121,9 +131,7 @@ function pickEmbed(bet, { capperUser = null, settings = null, feed = null } = {}
     `${confidence.emoji} **${confidence.label}** ${stars(confidence.stars)}`,
   ];
   if (bet.description) lines.push(fmt.quote(safe(bet.description, 1000)));
-  if (bet.legs?.length) {
-    lines.push(`**🧩 ${bet.legs.length} legs**`, ...bet.legs.slice(0, 15).map((leg, i) => `\`${String(i + 1).padStart(2)}\` ${safe(leg.description, 70)} · \`${odds.formatAmerican(leg.americanOdds)}\``));
-  }
+  if (bet.legs?.length) lines.push(...legLines(bet));
   lines.push(`🪙 **${bet.units}U**${cash} at **${odds.formatAmerican(bet.americanOdds)}** · returns **${odds.totalReturn(bet.units, decimal)}U**`
     + `${implied ? ` · ${fmt.percent(implied * 100, 1)} implied` : ''}`);
   if (!pending) {
@@ -184,9 +192,7 @@ function pickCard(bet, { capperUser = null, settings = null, ping = false, feed 
 
   if (bet.description) card.text(fmt.quote(safe(bet.description, 1000)));
 
-  if (bet.legs?.length) {
-    card.text(`### 🧩 ${bet.legs.length} legs`, bet.legs.slice(0, 15).map((leg, i) => `\`${String(i + 1).padStart(2)}\` ${safe(leg.description, 70)} · \`${odds.formatAmerican(leg.americanOdds)}\``));
-  }
+  if (bet.legs?.length) card.text(legLines(bet));
 
   card.text(`🪙 **${bet.units}U**${cash} at **${odds.formatAmerican(bet.americanOdds)}** · returns **${odds.totalReturn(bet.units, decimal)}U**`
     + `${implied ? ` · ${fmt.percent(implied * 100, 1)} implied` : ''}`);
@@ -252,19 +258,35 @@ function postedImageUrl(message) {
   return found.find((url) => /^https?:\/\//.test(url)) ?? embedImage ?? message?.attachments?.first?.()?.url ?? null;
 }
 
-/** The short card posted to the results channel after a grade. */
+/**
+ * The result posted to the results channel after a grade: the pick's own
+ * header (the capper's avatar and name on top), its title linking back to the
+ * pick, and the result. Here the colour bar is the result, so a channel of
+ * these reads green and red at a glance.
+ *
+ *   [avatar] capper
+ *   Celtics -4.5 vs Lakers            (links to the pick)
+ *   ## ✅ WIN · +1.82U
+ *   -# 🏀 NBA · Spread · 2U at -110 · FanDuel
+ *
+ * @returns {{ embeds: EmbedBuilder[], allowedMentions: object }} a message payload
+ */
 function resultCard(bet, { capperUser = null, jumpUrl = null } = {}) {
   const meta = statusMeta(bet.status);
-  const net = netOf(bet);
-  const card = v2.card(meta.color);
-  const avatar = capperUser?.displayAvatarURL?.({ extension: 'png', size: 128 });
-  card.section([
-    `-# ${sportEmoji(bet.sport)} ${safe(bet.sport, 30)} · ${safe(bet.betType, 30)} · ${safe(bet.capperName ?? capperUser?.username ?? 'Capper', 40)}`,
-    `### ${meta.emoji} ${meta.label.toUpperCase()} · ${safe(bet.title, 100)}`,
-    `## ${fmt.trendArrow(net)} ${fmt.units(net)}`,
-    `-# ${bet.units}U at ${odds.formatAmerican(bet.americanOdds)}${jumpUrl ? ` · [view the pick](${jumpUrl})` : ''}`,
-  ].join('\n'), { thumbnail: avatar });
-  return card;
+  const embed = new EmbedBuilder()
+    .setColor(meta.color)
+    .setAuthor({
+      name: fmt.truncate(bet.capperName ?? capperUser?.username ?? 'Capper', 80),
+      iconURL: capperUser?.displayAvatarURL?.({ extension: 'png', size: 128 }) || undefined,
+    })
+    .setTitle(fmt.truncate(bet.title, 256))
+    .setDescription([
+      `## ${meta.emoji} ${meta.label.toUpperCase()} · ${fmt.units(netOf(bet))}`,
+      `-# ${[`${sportEmoji(bet.sport)} ${safe(bet.sport, 30)}`, safe(bet.betType, 30), `${bet.units}U at ${odds.formatAmerican(bet.americanOdds)}`, safe(bet.platform, 30)]
+        .filter((part) => part.trim()).join(' · ')}`,
+    ].join('\n'));
+  if (jumpUrl) embed.setURL(jumpUrl);
+  return { embeds: [embed], allowedMentions: { parse: [] } };
 }
 
 module.exports = { pickEmbed, pickCard, postPayload, postedImageUrl, resultCard, gradeButtons, sideButtons, emojiImage, COLORS };

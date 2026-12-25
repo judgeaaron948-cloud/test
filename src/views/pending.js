@@ -12,14 +12,14 @@
 const { ButtonStyle } = require('discord.js');
 const { ButtonBuilder } = require('../lib/ui');
 const { Betslip } = require('../models');
-const { STATUS, sportEmoji } = require('../config/constants');
+const { STATUS } = require('../config/constants');
 const views = require('../lib/views');
 const v2 = require('../lib/v2');
 const fmt = require('../lib/format');
 const odds = require('../lib/odds');
 const { mention } = require('../lib/mentions');
 const { getSettings } = require('../lib/settings');
-const { safe, jumpUrl, pager, count, updated } = require('./shared');
+const { safe, jumpUrl, stakeLine, pager, count, updated } = require('./shared');
 
 const PER_PAGE = 10;
 const STALE_HOURS = 24;
@@ -51,7 +51,7 @@ async function render(ctx, state) {
   const refresh = new ButtonBuilder().setCustomId(view.id(owner, { ...state, page: Number(state.page) || 1 })).setLabel('Refresh').setEmoji('b_refresh').setStyle(ButtonStyle.Secondary);
 
   const card = v2.card();
-  card.text('## ⏳ Pending picks', `-# ${state.capper ? `<@${state.capper}> · ` : ''}oldest first`);
+  card.head('Pending picks', { icon: '🕗', meta: [state.capper ? `<@${state.capper}>` : null, staleOnly ? `over ${STALE_HOURS}h only` : null, 'oldest first'] });
 
   if (!bets.length) {
     card.text(staleOnly
@@ -69,7 +69,7 @@ async function render(ctx, state) {
 
   card.text(
     `**${count(bets.length, 'pick')}** open${stale ? ` · ⚠️ **${stale}** over ${STALE_HOURS}h` : ''}`,
-    `\`${atRisk.toFixed(2)}U\` in play${cash} · \`${back.toFixed(2)}U\` back if every one lands`,
+    `${atRisk.toFixed(2)}U in play${cash} · ${back.toFixed(2)}U back if every one lands`,
   );
   card.divider();
 
@@ -78,12 +78,13 @@ async function render(ctx, state) {
   card.text(bets.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((bet) => {
     const url = jumpUrl(bet);
     const title = safe(bet.title, 40);
-    return `${ageDot(bet.createdAt)} ${sportEmoji(bet.sport)} ${url ? `[${title}](${url})` : `**${title}**`} · <@${bet.capperId}> · \`${bet.units}U @ ${bet.americanOdds}\` · <t:${Math.floor(new Date(bet.createdAt).getTime() / 1000)}:R>`;
+    return `${ageDot(bet.createdAt)} ${url ? `[${title}](${url})` : `**${title}**`} · <@${bet.capperId}> · ${stakeLine(bet)} · <t:${Math.floor(new Date(bet.createdAt).getTime() / 1000)}:R>`;
   }));
   card.divider();
   card.row(toggle, refresh);
   if (pageCount > 1) card.row(pager(view.id, owner, { ...state, page }, pageCount));
-  card.text(`-# Grade with the buttons on each pick, or several at once with ${mention(client, 'settle')} · ${updated()}`);
+  card.text('-# Dot colour is age: green under 6h, yellow under 24h, orange under 3 days, red after.',
+    `-# Grade with the buttons on each pick, or several at once with ${mention(client, 'settle')} · ${updated()}`);
   return card.toMessage();
 }
 

@@ -20,7 +20,7 @@ const { ButtonBuilder } = require('../lib/ui');
 const v2 = require('../lib/v2');
 const fmt = require('../lib/format');
 const serverConfig = require('../server/config');
-const { COLORS, statusMeta, sportEmoji } = require('../config/constants');
+const { COLORS, statusMeta } = require('../config/constants');
 const logger = require('../lib/logger').child('hq');
 
 const HQ = () => process.env.HQ_GUILD_ID || null;
@@ -180,7 +180,7 @@ async function result(client, bet, { graderId = null } = {}) {
   const url = bet.channelId && bet.messageId && !String(bet.messageId).startsWith('pending-')
     ? `https://discord.com/channels/${bet.guildId}/${bet.channelId}/${bet.messageId}` : null;
   const card = v2.card(meta.color).text(
-    `### ${meta.emoji} ${meta.label.toUpperCase()} · \`${fmt.units(bet.netUnits ?? 0)}\` · ${sportEmoji(bet.sport)} ${fmt.clean(fmt.truncate(bet.title, 80))}`,
+    `### ${meta.emoji} ${meta.label.toUpperCase()} · ${fmt.units(bet.netUnits ?? 0)} · ${fmt.clean(fmt.truncate(bet.title, 80))}`,
     `-# ${fmt.clean(bet.capperName ?? 'Capper')} · ${bet.units}U at ${bet.americanOdds} · ${where(client, bet.guildId, bet.channelId)}${graderId && graderId !== bet.capperId ? ` · graded by \`${graderId}\`` : ''} · ${at()}`,
   );
   if (url) card.row(new ButtonBuilder().setURL(url).setLabel('View the pick').setEmoji('b_link').setStyle(ButtonStyle.Link));
@@ -324,7 +324,7 @@ async function serverList(client) {
     return `**${fmt.clean(server.name)}** · ${number(server.memberCount)} members · owner ${owner ? fmt.clean(owner.username) : `\`${server.ownerId}\``}`
       + ` · added ${stamp(server.joinedTimestamp)} · ${number(picks)} picks\n-# \`${server.id}\``;
   }));
-  const card = v2.card(COLORS.brand).text(
+  const card = v2.card().text(
     `### 📋 Already in ${servers.length} ${fmt.plural(servers.length, 'server')}`,
     '-# From now on, every server the bot joins or leaves gets its own card here.',
   ).divider().text(lines).divider().text(reach(client));
@@ -342,7 +342,7 @@ function capper(client, interaction, target, action) {
 
 /** Bot started, stopping, or unhealthy. */
 function status(client, { title, lines = [], kind = 'success' }) {
-  const color = { success: COLORS.success, warning: COLORS.warning, error: COLORS.error }[kind] ?? COLORS.brand;
+  const color = { success: COLORS.success, warning: COLORS.warning, error: COLORS.error }[kind] ?? null;
   return send(client, 'hq_bot_status', v2.card(color).text(`### ${title}`, ...lines, `-# ${at()}`).toMessage());
 }
 

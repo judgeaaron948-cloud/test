@@ -1,9 +1,19 @@
 'use strict';
 
 /**
- * Building blocks for Components V2 messages, so every view shares one look:
- * a container in the logo red (or a result colour), `###` section heads,
- * `-#` subtext for meta, separators between blocks, and the bot's emoji.
+ * Building blocks for Components V2 messages, so every card shares one look:
+ *
+ *   ## <icon> Title                 head(): one icon, the command's own
+ *   -# meta · meta
+ *   ─────────
+ *   -# SECTION                      block(): a small uppercase label
+ *   <tile> **Name** · numbers       one tile per row at most
+ *   ─────────
+ *   [menus] [buttons]
+ *   -# source · updated 2m ago      foot()
+ *
+ * A container has no colour bar unless the colour is the message: a graded
+ * result, or a notice that something worked, needs care, or failed.
  *
  * Discord allows 40 components and 4000 characters of text per message;
  * `check()` reports a payload that would break either.
@@ -13,6 +23,7 @@ const {
   ActionRowBuilder,
   AttachmentBuilder,
   ContainerBuilder,
+  FileBuilder,
   MediaGalleryBuilder,
   MediaGalleryItemBuilder,
   MessageFlags,
@@ -31,9 +42,13 @@ const MAX_TEXT = 4000;
 
 const textDisplay = (content) => new TextDisplayBuilder().setContent(emoji.text(String(content)).slice(0, MAX_TEXT));
 
+const present = (line) => line !== null && line !== undefined && line !== false && line !== '';
+
 class Card {
-  constructor(accent = COLORS.brand) {
-    this.container = new ContainerBuilder().setAccentColor(accent);
+  /** @param {number|null} [accent] colour bar; none by default */
+  constructor(accent = null) {
+    this.container = new ContainerBuilder();
+    if (accent !== null && accent !== undefined) this.container.setAccentColor(accent);
     this.files = [];
   }
 
@@ -42,6 +57,29 @@ class Card {
     const content = lines.flat().filter((line) => line !== null && line !== undefined && line !== false).join('\n');
     if (content.trim()) this.container.addTextDisplayComponents(textDisplay(content));
     return this;
+  }
+
+  /**
+   * The card's title: `## icon Title` over a `-#` meta line, with an
+   * optional thumbnail on the right. `meta` may be a list, joined with dots.
+   */
+  head(title, { icon = null, meta = null, thumbnail = null, thumbnailAlt = null } = {}) {
+    const metaLine = [meta].flat().filter(present).join(' · ');
+    const content = [`## ${icon ? `${icon} ` : ''}${title}`, metaLine ? `-# ${metaLine}` : null].filter(Boolean).join('\n');
+    return this.section(content, { thumbnail, thumbnailAlt });
+  }
+
+  /** A labelled block: a small uppercase label over its lines. No lines, no block. */
+  block(label, ...lines) {
+    const body = lines.flat().filter(present);
+    if (!body.length) return this;
+    return this.text(`-# ${String(label).toUpperCase()}`, body);
+  }
+
+  /** The closing line: where the numbers come from and when they were read. */
+  foot(...parts) {
+    const line = parts.flat().filter(present).join(' · ');
+    return line ? this.text(`-# ${line}`) : this;
   }
 
   /** Text with a thumbnail or a button on the right. */
@@ -84,6 +122,14 @@ class Card {
     return this;
   }
 
+  /** An attached file, shown inside the card as a download. */
+  file(buffer, name) {
+    if (!buffer) return this;
+    this.files.push(new AttachmentBuilder(buffer, { name }));
+    this.container.addFileComponents(new FileBuilder().setURL(`attachment://${name}`));
+    return this;
+  }
+
   /** A row of buttons, or one select menu. Empty rows are skipped. A built row is added as it is. */
   row(...parts) {
     const items = parts.flat().filter(Boolean);
@@ -119,17 +165,31 @@ class Card {
 
 const card = (accent) => new Card(accent);
 
+// Info has no colour bar: only a result or an outcome gets a colour.
 const NOTICE = {
-  info: { accent: COLORS.brand, icon: 'ℹ️' },
+  info: { accent: null, icon: 'ℹ️' },
   success: { accent: COLORS.success, icon: '✅' },
   warning: { accent: COLORS.warning, icon: '⚠️' },
   error: { accent: COLORS.error, icon: '❌' },
 };
 
+/** Text that already opens with an emoji keeps it instead of getting a second one. */
+const LEADING_EMOJI = /^(?:<a?:\w+:\d+>|\p{Extended_Pictographic})/u;
+
+/**
+ * How a short notice reads, in V2 and in an embed alike: `### icon Title`
+ * over the message, or `icon message` when there is no title.
+ */
+function noticeText(message, { icon, title = null }) {
+  const body = String(message ?? '');
+  if (title) return `### ${icon} ${title}${body ? `\n${body}` : ''}`;
+  return LEADING_EMOJI.test(body) ? body : `${icon} ${body}`;
+}
+
 /** A short message in the V2 style, for views that must stay V2. */
 function notice(message, { kind = 'info', title = null } = {}) {
   const { accent, icon } = NOTICE[kind] ?? NOTICE.info;
-  return card(accent).text(title ? `### ${icon} ${title}\n${message}` : `${icon} ${message}`);
+  return card(accent).text(noticeText(message, { icon, title }));
 }
 
 /** Problems Discord would reject this payload for: component count and text length. */
@@ -155,4 +215,4 @@ function check(payload) {
   return { count, text, ids, problems };
 }
 
-module.exports = { Card, card, notice, check, MAX_COMPONENTS, MAX_TEXT };
+module.exports = { Card, card, notice, noticeText, NOTICE, check, MAX_COMPONENTS, MAX_TEXT };

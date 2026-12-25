@@ -23,7 +23,7 @@ const components = require('../src/lib/components');
 const customId = require('../src/lib/customId');
 const stats = require('../src/lib/stats');
 const odds = require('../src/lib/odds');
-const { COLORS, LIMITS, SPORTS, PLATFORMS, BET_TYPES } = require('../src/config/constants');
+const { COLORS, LIMITS, SPORTS, PLATFORMS, BET_TYPES, statusMeta } = require('../src/config/constants');
 
 // ── Fixtures ────────────────────────────────────────────────────────────────
 
@@ -133,8 +133,9 @@ test('builder card says what to do next and previews the pick', () => {
   };
   const ready = builders.betslip(filled, { user }).toMessage();
   assert.deepEqual(v2.check(ready).problems, []);
-  assert.equal(ready.components[0].toJSON().accent_color, COLORS.success, 'turns green once postable');
-  assert.match(JSON.stringify(ready.components), /Preview/);
+  assert.equal(ready.components[0].toJSON().accent_color, undefined, 'no colour strip: the Post button says it is ready');
+  assert.match(JSON.stringify(ready.components), /Ready\. Check the preview/);
+  assert.match(JSON.stringify(ready.components), /PREVIEW/);
 
   const parlay = builders.parlay({
     legs: [{ description: 'A', americanOdds: '-110' }, { description: 'B', americanOdds: '+120' }],
@@ -307,11 +308,18 @@ test('re-rendering keeps each posted pick in its own format', async () => {
   assert.ok(!('files' in edits[1]) && !('attachments' in edits[1]) && !('content' in edits[1]), 'screenshot and ping line left alone');
 });
 
-test('result card builds for each outcome', () => {
+test('result card carries the pick header and the result colour', () => {
   for (const status of ['win', 'loss', 'push']) {
-    const payload = pickCard.resultCard(fakeBet({ status }), { capperUser: fakeUser(), jumpUrl: 'https://discord.com/channels/1/2/3' }).toMessage();
-    assert.deepEqual(v2.check(payload).problems, [], status);
+    const payload = pickCard.resultCard(fakeBet({ status }), { capperUser: fakeUser(), jumpUrl: 'https://discord.com/channels/1/2/3' });
+    const json = payload.embeds[0].toJSON();
+    assert.equal(json.author.name, 'TestCapper', `${status}: capper on top, as on the pick`);
+    assert.equal(json.url, 'https://discord.com/channels/1/2/3', `${status}: the title links to the pick`);
+    assert.equal(json.color, statusMeta(status).color, `${status}: the colour bar is the result`);
+    assert.match(json.description, new RegExp(`^## .+ ${status.toUpperCase()} · `), `${status}: the result is the headline`);
+    assert.deepEqual(payload.allowedMentions, { parse: [] });
   }
+  const bare = pickCard.resultCard(fakeBet({ status: 'win', platform: '' }), {}).embeds[0].toJSON();
+  assert.ok(!bare.url && !/· $/.test(bare.description), 'no link without a message, and no empty detail');
 });
 
 test('image cards render to PNG, with and without data', { skip: draw.available() ? false : 'canvas unavailable' }, async () => {

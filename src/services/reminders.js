@@ -10,7 +10,7 @@
  */
 
 const { Betslip, Settings } = require('../models');
-const { STATUS, EMOJI, LIMITS, sportEmoji } = require('../config/constants');
+const { STATUS, LIMITS, sportEmoji } = require('../config/constants');
 const embeds = require('../lib/embeds');
 const fmt = require('../lib/format');
 const logger = require('../lib/logger').child('reminders');
@@ -24,32 +24,31 @@ function jumpLink(bet) {
   return `https://discord.com/channels/${bet.guildId}/${bet.channelId}/${bet.messageId}`;
 }
 
-/** The reminder embed for one capper's overdue slips. */
+/**
+ * The reminder for one capper's overdue slips, in the notice style: a title,
+ * why it matters, then one line per pick (its title linking to it).
+ */
 function reminderEmbed(bets, { guildName, hours }) {
   const lines = bets.slice(0, MAX_LISTED).map((bet) => {
     const link = jumpLink(bet);
-    const title = link ? `[${fmt.truncate(bet.title, 40)}](${link})` : fmt.truncate(bet.title, 40);
-    return `${sportEmoji(bet.sport)} **${title}**\n`
-      + `⠀⠀\`${bet.units}U @ ${bet.americanOdds}\` ${EMOJI.dot} posted ${fmt.relative(bet.createdAt)}`;
+    const title = fmt.clean(fmt.truncate(bet.title, 40));
+    return `${sportEmoji(bet.sport)} ${link ? `[${title}](${link})` : `**${title}**`} · ${bet.units}U at ${bet.americanOdds} · posted ${fmt.relative(bet.createdAt)}`;
   });
 
   const overflow = bets.length - MAX_LISTED;
-  const body = lines.join('\n')
-    + (overflow > 0 ? `\n\n…and ${overflow} more. Run \`/pending\` to see them all.` : '');
+  const text = [
+    `You have **${bets.length}** ${fmt.plural(bets.length, 'pick')} in **${fmt.clean(guildName)}** still waiting to be graded after ${hours} ${fmt.plural(hours, 'hour')}. `
+      + 'Until they are settled they are left out of your profit, ROI and record.',
+    '',
+    ...lines,
+    overflow > 0 ? `-# …and ${overflow} more. Run /pending to see them all.` : null,
+  ].filter((line) => line !== null).join('\n');
 
-  return embeds
-    .warning(
-      `You have **${bets.length}** ${fmt.plural(bets.length, 'pick')} in **${guildName}** `
-      + `still waiting to be graded after ${hours} ${fmt.plural(hours, 'hour')}.\n\n`
-      + 'Until they are settled they are left out of your profit, ROI, and record.',
-    )
-    .setTitle(`${EMOJI.clock} Picks Awaiting a Result`)
-    .addFields({
-      name: `${EMOJI.ticket} Pending`,
-      // Guard the hard limit: long pick titles can still overrun five lines.
-      value: fmt.truncate(body, LIMITS.embedFieldValue),
-    })
-    .setFooter({ text: 'BetBuddies • grade with the buttons under each pick, or /settle' });
+  // Guard the hard limit: long titles and links could still overrun it.
+  return embeds.warning(fmt.truncate(text, LIMITS.embedDescription - 200), {
+    title: 'Picks waiting on a result',
+    note: 'Grade them with the buttons under each pick, or with /settle.',
+  });
 }
 
 /** Deliver one capper's reminder by DM or in the results channel. */

@@ -20,7 +20,7 @@ const { getSettings } = require('../lib/settings');
 const { isAdmin } = require('../lib/permissions');
 
 /** The capper's totals after a change, as one line. */
-const totals = (bet, s) => `-# ${fmt.clean(bet.capperName ?? 'The capper')} is now \`${fmt.units(s.profit)}\` · ${fmt.record(s)}`
+const totals = (bet, s) => `-# ${fmt.clean(bet.capperName ?? 'The capper')} is now ${fmt.units(s.profit)} · ${fmt.record(s)}`
   + ` · ${fmt.signedPercent(s.roi)} ROI · ${fmt.streakBadge(s.streaks.current)}`;
 
 /** A small card in the result's colour, as the private reply to a grade or an undo. */
@@ -102,7 +102,7 @@ async function execute(interaction, action, betslipId) {
     return interaction.editReply({
       embeds: [
         embeds.warning(
-          `This pick is already graded **${meta.label.toUpperCase()}** (\`${fmt.units(bet.netUnits)}\`). `
+          `This pick is already graded **${meta.label.toUpperCase()}** (${fmt.units(bet.netUnits)}). `
           + 'An admin can reverse it with the Undo Grade button below the slip.',
         ),
       ],
@@ -115,7 +115,7 @@ async function execute(interaction, action, betslipId) {
 
   const meta = statusMeta(action);
   return replyCard(interaction, meta.color, [
-    `### ${meta.emoji} Graded **${meta.label.toUpperCase()}** · \`${fmt.units(result.net)}\``,
+    `### ${meta.emoji} Graded **${meta.label.toUpperCase()}** · ${fmt.units(result.net)}`,
     `**${fmt.clean(fmt.truncate(bet.title, 80))}** · ${bet.units}U at ${bet.americanOdds}`,
     totals(bet, result.stats),
   ]);

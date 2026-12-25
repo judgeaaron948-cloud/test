@@ -4,9 +4,14 @@
  * The small status embeds (success, error, warning, info) and the original
  * pick card, which lib/grading.js keeps as a fallback for old messages. Every
  * other view is a Components V2 card (lib/v2.js, src/views).
+ *
+ * The status embeds read exactly like the V2 notices: the same icon and
+ * text, a colour bar only when the colour says something, and no footer or
+ * timestamp, since Discord already shows when the message was sent.
  */
 
 const { EmbedBuilder } = require('./ui');
+const { noticeText } = require('./v2');
 const {
   COLORS,
   EMOJI,
@@ -36,17 +41,17 @@ function base({ color = COLORS.brand, note, iconURL } = {}) {
 
 // ── Lightweight status embeds ───────────────────────────────────────────────
 
-const success = (message, { title, note } = {}) =>
-  base({ color: COLORS.success, note }).setDescription(`${EMOJI.check} ${message}`).setTitle(title ?? null);
+/** A notice as an embed: the V2 notice's text, an optional `-#` note under it. */
+function status(color, icon, message, { title = null, note = null } = {}) {
+  const text = noticeText(message, { icon, title });
+  return new EmbedBuilder().setColor(color).setDescription(note ? `${text}\n-# ${note}` : text);
+}
 
-const error = (message, { title, note } = {}) =>
-  base({ color: COLORS.error, note }).setDescription(`${EMOJI.cross} ${message}`).setTitle(title ?? null);
-
-const warning = (message, { title, note } = {}) =>
-  base({ color: COLORS.warning, note }).setDescription(`${EMOJI.warn} ${message}`).setTitle(title ?? null);
-
-const info = (message, { title, note } = {}) =>
-  base({ color: COLORS.info, note }).setDescription(`${EMOJI.info} ${message}`).setTitle(title ?? null);
+const success = (message, options) => status(COLORS.success, EMOJI.check, message, options);
+const error = (message, options) => status(COLORS.error, EMOJI.cross, message, options);
+const warning = (message, options) => status(COLORS.warning, EMOJI.warn, message, options);
+// No colour bar: blends into Discord's embed background, like the pick card.
+const info = (message, options) => status(COLORS.blend, EMOJI.info, message, options);
 
 // ── Betslip ─────────────────────────────────────────────────────────────────
 

@@ -7,11 +7,12 @@
  * elsewhere. The file is generated in memory; nothing is written to disk.
  */
 
-const { SlashCommandBuilder, AttachmentBuilder, MessageFlags } = require('discord.js');
+const { SlashCommandBuilder, MessageFlags } = require('discord.js');
 
 const { Betslip } = require('../models');
-const { PERIODS, EMOJI } = require('../config/constants');
+const { PERIODS } = require('../config/constants');
 const embeds = require('../lib/embeds');
+const v2 = require('../lib/v2');
 const fmt = require('../lib/format');
 const stats = require('../lib/stats');
 const { COLUMNS, betsToCsv } = require('../lib/csv');
@@ -82,49 +83,18 @@ module.exports = {
       .replace(/^-|-$/g, '') || 'betbuddies';
 
     const filename = `${slug}-${period}-${new Date().toISOString().slice(0, 10)}.csv`;
-    const file = new AttachmentBuilder(Buffer.from(csv, 'utf8'), { name: filename });
 
-    const embed = embeds
-      .success(
-        `Exported **${bets.length}** ${fmt.plural(bets.length, 'pick')} for `
-        + `${scopeUser ? `**${scopeUser.username}**` : 'the whole server'}, **${periodLabel}**.`,
+    // One card: what is in the file, the file itself, and how to read it.
+    const card = v2.card()
+      .head('Bet history export', { icon: '📤', meta: [scopeUser ? fmt.clean(scopeUser.username) : 'Whole server', periodLabel] })
+      .text(
+        `**${bets.length}** ${fmt.plural(bets.length, 'pick')} · ${summary.settled} graded · ${summary.pending} pending · ${COLUMNS.length} columns`,
+        `Profit **${fmt.units(summary.profit)}** · Record **${fmt.record(summary)}** · ROI **${fmt.signedPercent(summary.roi)}**`,
       )
-      .setTitle(`${EMOJI.chart} Bet History Export`)
-      .addFields(
-        {
-          name: `${EMOJI.ticket} Contents`,
-          value: [
-            `\`${bets.length}\` rows`,
-            `\`${summary.settled}\` graded, \`${summary.pending}\` pending`,
-            `\`${COLUMNS.length}\` columns`,
-          ].join('\n'),
-          inline: true,
-        },
-        {
-          name: `${EMOJI.money} Summary`,
-          value: [
-            `Profit \`${fmt.units(summary.profit)}\``,
-            `Record \`${fmt.record(summary)}\``,
-            `ROI \`${fmt.signedPercent(summary.roi)}\``,
-          ].join('\n'),
-          inline: true,
-        },
-        {
-          name: `${EMOJI.info} Notes`,
-          value: 'Includes a `running_profit` column so the curve plots directly. '
-            + 'Odds are quoted as text so a spreadsheet does not read `-110` as a negative number.',
-          inline: false,
-        },
-      );
+      .file(Buffer.from(csv, 'utf8'), filename)
+      .text(bets.length >= MAX_ROWS ? `⚠️ Capped at ${MAX_ROWS.toLocaleString()} rows. Narrow the period to get the rest.` : null)
+      .foot('A running_profit column plots the curve directly. Odds are stored as text, so a spreadsheet keeps -110 as a price');
 
-    if (bets.length >= MAX_ROWS) {
-      embed.addFields({
-        name: `${EMOJI.warn} Truncated`,
-        value: `Capped at ${MAX_ROWS.toLocaleString()} rows. Narrow the period to get the rest.`,
-        inline: false,
-      });
-    }
-
-    return interaction.editReply({ embeds: [embed], files: [file] });
+    return interaction.editReply(card.toEdit());
   },
 };

@@ -13,7 +13,7 @@ const { SlashCommandBuilder, ButtonStyle, MessageFlags } = require('discord.js')
 const { StringSelectMenuBuilder, StringSelectMenuOptionBuilder, ButtonBuilder } = require('../lib/ui');
 
 const { Betslip } = require('../models');
-const { STATUS, COLORS, LIMITS, sportEmoji, statusMeta } = require('../config/constants');
+const { STATUS, LIMITS, sportEmoji, statusMeta } = require('../config/constants');
 const embeds = require('../lib/embeds');
 const v2 = require('../lib/v2');
 const customId = require('../lib/customId');
@@ -63,20 +63,18 @@ function outcomeButtons(disabled) {
 /** The picker, showing what is selected and what each result would do. */
 function pickerCard(bets, selectedIds, { scopeLabel }) {
   const selected = bets.filter((bet) => selectedIds.includes(bet.id));
-  const card = v2.card(COLORS.brand).text(
-    '## ⚖️ Grade several picks',
-    `-# ${scopeLabel} · ${bets.length} pending`,
-    'Select every pick that shares a result, then press that result. Picks with different results need a second pass.',
-  );
+  const card = v2.card()
+    .head('Grade several picks', { icon: '⚖️', meta: [scopeLabel, `${bets.length} pending`] })
+    .text('Select every pick that shares a result, then press that result. Picks with different results need a second pass.');
 
   if (selected.length) {
     const risked = selected.reduce((sum, bet) => sum + bet.units, 0);
     const ifAllWin = selected.reduce((sum, bet) => sum + odds.profitOnWin(bet.units, bet.decimalOdds || odds.americanToDecimal(bet.americanOdds)), 0);
     card.divider();
-    card.text(`### Selected (${selected.length})`,
-      selected.slice(0, 15).map((bet) => `${sportEmoji(bet.sport)} **${safe(bet.title, 50)}** · \`${bet.units}U @ ${bet.americanOdds}\``),
+    card.block(`Selected · ${selected.length}`,
+      selected.slice(0, 15).map((bet) => `${sportEmoji(bet.sport)} **${safe(bet.title, 50)}** · ${bet.units}U at ${odds.formatAmerican(bet.americanOdds)}`),
       selected.length > 15 ? `-# and ${selected.length - 15} more` : null,
-      `-# All win \`${fmt.units(ifAllWin)}\` · all lose \`${fmt.units(-risked)}\` · all push \`${fmt.units(0)}\``);
+      `-# All win ${fmt.units(ifAllWin)} · all lose ${fmt.units(-risked)} · all push ${fmt.units(0)}`);
   }
 
   card.divider();
@@ -88,12 +86,12 @@ function pickerCard(bets, selectedIds, { scopeLabel }) {
 /** What happened, once the grades are written. */
 function summaryCard(action, results, netTotal) {
   const meta = statusMeta(action);
-  return v2.card(meta.color).text(
-    `### ${meta.emoji} Bulk Settle Complete`,
-    `Graded **${results.graded.length}** ${fmt.plural(results.graded.length, 'pick')} as **${meta.label.toUpperCase()}** for \`${fmt.units(netTotal)}\`.`,
-    results.graded.length ? ['### Graded', ...results.graded.slice(0, 20).map((row) => `✅ ${safe(row.title, 50)} · \`${fmt.units(row.net)}\``)] : null,
-    results.skipped.length ? ['### Skipped', ...results.skipped.slice(0, 20).map((row) => `⚠️ ${safe(row.title, 50)} · ${row.why}`)] : null,
-  );
+  const graded = results.graded.length;
+  return v2.card(meta.color)
+    .text(`### ${meta.emoji} ${graded} ${fmt.plural(graded, 'pick')} graded ${meta.label.toUpperCase()}`,
+      `**${fmt.units(netTotal)}** in total.`)
+    .block('Graded', results.graded.slice(0, 20).map((row) => `${meta.emoji} ${safe(row.title, 50)} · **${fmt.units(row.net)}**`))
+    .block('Skipped', results.skipped.slice(0, 20).map((row) => `⚠️ ${safe(row.title, 50)} · ${row.why}`));
 }
 
 module.exports = {

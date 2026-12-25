@@ -29,7 +29,6 @@ const emoji = require('./emoji');
 const customId = require('./customId');
 const { mention, ensureCommandIds } = require('./mentions');
 const { inviteUrl } = require('./permissions');
-const { COLORS } = require('../config/constants');
 const { CATEGORIES } = require('../config/help');
 
 const NAMESPACE = 'help';
@@ -122,7 +121,7 @@ function linkButtons(client) {
 // ── Views ───────────────────────────────────────────────────────────────────
 
 function home(client, owner) {
-  const container = new ContainerBuilder().setAccentColor(COLORS.brand);
+  const container = new ContainerBuilder();
 
   container.addSectionComponents(new SectionBuilder()
     .addTextDisplayComponents(text([
@@ -135,7 +134,7 @@ function home(client, owner) {
 
   container.addSeparatorComponents(divider());
   container.addTextDisplayComponents(text([
-    '### 🚀 Get started',
+    '-# GET STARTED',
     `\`1\` ${mention(client, 'config plays-channel')} choose where picks are posted`,
     `\`2\` ${mention(client, 'addcapper')} let a member post picks`,
     `\`3\` ${mention(client, 'betslip')} post the first pick`,
@@ -161,14 +160,15 @@ function home(client, owner) {
   return payload(container);
 }
 
+/** One command in a section. Only a restriction is worth a line: everything else is for everyone. */
 function entryBlock(client, entry) {
   const title = isCommand(client, entry) ? mention(client, entry.name) : `**${entry.name}**`;
-  return `${entry.emoji} ${title}\n${entry.description}\n-# ${entry.permission ?? 'Everyone'}`;
+  return [`${entry.emoji} ${title}`, entry.description, entry.permission ? `-# ${entry.permission}` : null].filter(Boolean).join('\n');
 }
 
 function categoryView(client, owner, key) {
   const category = findCategory(key) ?? CATEGORIES[0];
-  const container = new ContainerBuilder().setAccentColor(COLORS.brand);
+  const container = new ContainerBuilder();
 
   container.addTextDisplayComponents(text(`## ${category.emoji} ${category.name}\n${category.description}`));
   container.addSeparatorComponents(divider());
@@ -198,11 +198,12 @@ function commandView(client, owner, name) {
   const entry = findEntry(name);
   if (!entry) return home(client, owner);
 
-  const container = new ContainerBuilder().setAccentColor(COLORS.brand);
+  const container = new ContainerBuilder();
   container.addTextDisplayComponents(text(`## ${entry.emoji} ${isCommand(client, entry) ? `/${entry.name}` : entry.name}\n${entry.description}`));
   container.addSeparatorComponents(divider());
 
-  const body = [];
+  // Each labelled block is its own text display, so the blocks get a gap between them.
+  const blocks = [];
   const command = commandFor(client, entry);
   if (command) {
     const json = command.data.toJSON();
@@ -211,21 +212,21 @@ function commandView(client, owner, name) {
     const subcommands = subJson ? [] : (json.options ?? []).filter((option) => option.type === SUBCOMMAND);
 
     if (subcommands.length) {
-      body.push('### Subcommands', ...subcommands.map((item) => `${usage(client, `${json.name} ${item.name}`, item.options)}\n-# ${sentence(item.description)}`));
+      blocks.push(['-# SUBCOMMANDS', ...subcommands.map((item) => `${usage(client, `${json.name} ${item.name}`, item.options)}\n-# ${sentence(item.description)}`)]);
     } else {
       const options = (subJson ?? json).options ?? [];
-      body.push('### Run it', usage(client, entry.name, options));
-      if (options.length) body.push('### Options', ...options.map(optionLine));
+      blocks.push(['-# RUN IT', usage(client, entry.name, options)]);
+      if (options.length) blocks.push(['-# OPTIONS', ...options.map(optionLine)]);
     }
 
     const meta = [entry.permission ?? 'Everyone'];
     if (command.cooldown) meta.push(`${command.cooldown}s cooldown`);
     if (command.guildOnly === false) meta.push('works in DMs');
-    body.push(`-# ${meta.join(' · ')}`);
+    blocks.push([`-# ${meta.join(' · ')}`]);
   } else {
-    body.push(`-# ${entry.permission ?? 'Everyone'} · a button on the bot's messages, not a slash command`);
+    blocks.push([`-# ${entry.permission ?? 'Everyone'} · a button on the bot's messages, not a slash command`]);
   }
-  container.addTextDisplayComponents(text(body.join('\n')));
+  for (const block of blocks) container.addTextDisplayComponents(text(block.join('\n')));
   container.addSeparatorComponents(divider());
 
   const commands = commandMenu(client, owner, entry.category, entry.name);

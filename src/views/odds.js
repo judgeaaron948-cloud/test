@@ -42,6 +42,12 @@ function stakeRow(owner, state) {
   return buttons;
 }
 
+/** The stake buttons under a divider, when they fit. */
+function withStakes(card, ctx, state) {
+  const stakes = stakeRow(ctx.owner, state);
+  return stakes.length ? card.divider().row(stakes) : card;
+}
+
 function convert(ctx, state) {
   const american = odds.parseAmericanOdds(state.a);
   if (american === null) return null;
@@ -50,16 +56,16 @@ function convert(ctx, state) {
   const implied = odds.impliedProbability(american);
   const price = odds.formatAmerican(american);
 
-  return v2.card()
-    .text('-# 🎯 Odds calculator', `## 📈 ${price}`,
-      `**${units}U** returns **${odds.totalReturn(units, decimal)}U** · profit **${fmt.units(odds.profitOnWin(units, decimal))}**`)
+  const card = v2.card()
+    .head(price, { icon: '📈', meta: ['Odds calculator', `${units}U stake`] })
+    .text(`**${units}U** returns **${odds.totalReturn(units, decimal)}U** · profit **${fmt.units(odds.profitOnWin(units, decimal))}**`)
     .divider()
-    .text('### Formats', `American \`${price}\` · Decimal \`${decimal.toFixed(4)}\` · Fractional \`${(decimal - 1).toFixed(2)}/1\``)
-    .text('### Break-even', `Win **${fmt.percent(implied * 100, 2)}** of these to stay flat.`,
+    .block('Formats', `American **${price}** · Decimal **${decimal.toFixed(4)}** · Fractional **${(decimal - 1).toFixed(2)}/1**`)
+    .block('Break-even', `Win **${fmt.percent(implied * 100, 2)}** of these to stay flat.`,
       `-# ${implied > 0.5
         ? `At ${price} you lay more than you win, so anything under ${fmt.percent(implied * 100, 1)} loses money.`
-        : `At ${price} you win more than you risk, so ${fmt.percent(implied * 100, 1)} of these landing is enough.`}`)
-    .row(stakeRow(ctx.owner, state));
+        : `At ${price} you win more than you risk, so ${fmt.percent(implied * 100, 1)} of these landing is enough.`}`);
+  return withStakes(card, ctx, state);
 }
 
 function parlay(ctx, state) {
@@ -72,15 +78,15 @@ function parlay(ctx, state) {
   const chances = prices.map((price) => odds.impliedProbability(price));
   const chance = chances.reduce((product, p) => product * p, 1);
 
-  return v2.card()
-    .text('-# 🎯 Parlay calculator', `## 🧩 ${odds.formatAmerican(combined)} · ${legs.length} legs`,
-      `**${units}U** returns **${odds.totalReturn(units, decimal)}U** · profit **${fmt.units(odds.profitOnWin(units, decimal))}** if every leg lands`)
+  const card = v2.card()
+    .head(`${odds.formatAmerican(combined)} · ${legs.length} legs`, { icon: '🧩', meta: ['Parlay calculator', `${units}U stake`] })
+    .text(`**${units}U** returns **${odds.totalReturn(units, decimal)}U** · profit **${fmt.units(odds.profitOnWin(units, decimal))}** if every leg lands`)
     .divider()
-    .text('### Legs', prices.map((price, i) => `\`${String(i + 1).padStart(2)}\` \`${odds.formatAmerican(price).padStart(5)}\` · ${fmt.percent(chances[i] * 100, 1)} to land`))
-    .text('### The catch',
+    .block('Legs', prices.map((price, i) => `\`${String(i + 1).padStart(2)}\` **${odds.formatAmerican(price)}** · ${fmt.percent(chances[i] * 100, 1)} to land`))
+    .block('The catch',
       `Every leg lands only **${fmt.percent(chance * 100, 2)}** of the time at these prices, which is exactly what this price pays.`,
-      `-# Each leg already carries the book's margin, so stacking ${legs.length} legs multiplies that margin instead of adding it.`)
-    .row(stakeRow(ctx.owner, state));
+      `-# Each leg already carries the book's margin, so stacking ${legs.length} legs multiplies that margin instead of adding it.`);
+  return withStakes(card, ctx, state);
 }
 
 function novig(ctx, state) {
@@ -91,17 +97,17 @@ function novig(ctx, state) {
   const impliedA = odds.impliedProbability(a);
   const impliedB = odds.impliedProbability(b);
   const margin = (impliedA + impliedB - 1) * 100;
-  const side = (label, price, implied, share) => [
-    `### ${label} · ${odds.formatAmerican(price)}`,
-    `Priced ${fmt.percent(implied * 100, 2)} · fair **${fmt.percent(share * 100, 2)}** · fair price **${odds.formatAmerican(odds.decimalToAmerican(1 / share))}**`,
-  ];
+  const side = (price, implied, share) => `Priced ${fmt.percent(implied * 100, 2)} · fair **${fmt.percent(share * 100, 2)}**`
+    + ` · fair price **${odds.formatAmerican(odds.decimalToAmerican(1 / share))}**`;
 
   return v2.card()
-    .text('-# 🎯 No-vig calculator', '## 📐 Fair price', `The book is holding **${fmt.percent(margin, 2)}** of margin on this market.`)
+    .head('Fair price', { icon: '📐', meta: 'No-vig calculator' })
+    .text(`The book is holding **${fmt.percent(margin, 2)}** of margin on this market.`)
     .divider()
-    .text(side('Side A', a, impliedA, fair.a))
-    .text(side('Side B', b, impliedB, fair.b))
-    .text(`-# Taking a side at a better price than its fair price is where an edge comes from. ${mention(ctx.client, 'capperstats')} reports the same idea as edge.`);
+    .block(`Side A · ${odds.formatAmerican(a)}`, side(a, impliedA, fair.a))
+    .block(`Side B · ${odds.formatAmerican(b)}`, side(b, impliedB, fair.b))
+    .divider()
+    .foot(`Taking a side at a better price than its fair price is where an edge comes from. ${mention(ctx.client, 'capperstats')} reports the same idea as edge.`);
 }
 
 const MODES = { convert, parlay, novig };

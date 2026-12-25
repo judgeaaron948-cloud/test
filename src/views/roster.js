@@ -36,7 +36,7 @@ async function render(ctx, state) {
     .setStyle(ButtonStyle.Secondary);
 
   const card = v2.card();
-  card.text('## 👥 Capper roster', `-# ${count(cappers.length, 'capper')} · ranked by all-time profit`);
+  card.head('Capper roster', { icon: '👥', meta: [count(cappers.length, inactive ? 'capper' : 'active capper'), 'ranked by all-time profit'] });
   if (!cappers.length) {
     card.text(inactive
       ? 'Nobody has ever been registered here.'
@@ -68,7 +68,7 @@ async function render(ctx, state) {
     }))));
   card.row(toggle);
   if (pageCount > 1) card.row(pager(view.id, owner, { inactive: state.inactive, page }, pageCount));
-  card.text(`-# ${updated()}`);
+  card.foot(updated());
   return card.toMessage();
 }
 

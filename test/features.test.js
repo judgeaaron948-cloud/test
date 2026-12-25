@@ -314,10 +314,9 @@ test('reminder embed lists overdue picks and stays within limits', () => {
   const json = embed.toJSON();
 
   assert.ok(json.description.includes('25'), 'reports the true total');
-  for (const field of json.fields ?? []) {
-    assert.ok(field.value.length <= LIMITS.embedFieldValue, `field ${field.name} is too long`);
-  }
-  assert.ok(json.fields[0].value.includes('and 20 more'), 'overflow is summarised rather than truncated silently');
+  assert.ok(json.description.length <= LIMITS.embedDescription, 'within the description limit');
+  assert.ok(!json.footer && !json.timestamp, 'reads like the other notices: no footer or timestamp');
+  assert.ok(json.description.includes('and 20 more'), 'overflow is summarised rather than truncated silently');
 });
 
 test('reminder embed handles a single pick', () => {

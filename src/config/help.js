@@ -71,7 +71,7 @@ const CATEGORIES = [
       },
       {
         name: 'settle',
-        emoji: '⚙️',
+        emoji: '⚖️',
         description: 'Grade several picks at once. Select everything that shared an outcome, press that result, '
           + 'and each posted card is repainted. Faster than hunting buttons in the channel.',
         usage: '/settle [capper]',

@@ -403,7 +403,7 @@ test('commands run end to end', { skip: url ? false : 'set TEST_DATABASE_URL to 
 
     assert.equal((await Betslip.findOne({ id: straight.id })).status, 'win');
     assert.equal((await Betslip.findOne({ id: parlay.id })).status, 'win');
-    assert.match(text(lastEmbed(interaction)), /Bulk Settle Complete/);
+    assert.match(text(lastEmbed(interaction)), /2 picks graded WIN/);
   });
 
   let extra;

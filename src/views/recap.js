@@ -20,7 +20,7 @@ const { mention } = require('../lib/mentions');
 const { getSettings } = require('../lib/settings');
 const { isAdmin, missingChannelPermissions } = require('../lib/permissions');
 const { renderRecap } = require('../lib/cards/recap');
-const { safe, accentFor, netOf, jumpUrl, pickLine, periodMenu, count, updated, avatarsFor } = require('./shared');
+const { safe, netOf, jumpUrl, pickLine, periodMenu, count, updated, avatarsFor } = require('./shared');
 const logger = require('../lib/logger').child('recap');
 
 let view;
@@ -55,13 +55,10 @@ async function build(ctx, period, { postButton = true, owner = ctx.owner } = {})
   const title = `${TITLES[period] ?? periodLabel} recap`;
   const dateLine = period === 'today' ? moment().format('dddd, MMM D') : period === 'yesterday' ? moment().subtract(1, 'day').format('dddd, MMM D') : periodLabel;
 
-  const card = v2.card(accentFor(s.profit));
+  const card = v2.card();
   if (!settled.length) {
-    card.text(
-      `## 📌 ${title}`,
-      `-# ${name} · ${dateLine}`,
-      `Nothing was graded in **${periodLabel}** yet${bets.length ? `, though ${count(bets.length, 'pick')} ${bets.length === 1 ? 'is' : 'are'} still pending` : ''}.`,
-    );
+    card.head(title, { icon: '📌', meta: [name, dateLine] });
+    card.text(`Nothing was graded in **${periodLabel}** yet${bets.length ? `, though ${count(bets.length, 'pick')} ${bets.length === 1 ? 'is' : 'are'} still pending` : ''}.`);
   } else {
     const top = ranked.slice(0, 3);
     const faces = await avatarsFor(client, top.map((row) => row.capper.userId));
@@ -93,13 +90,14 @@ async function build(ctx, period, { postButton = true, owner = ctx.owner } = {})
     if (png) {
       card.image(png, 'recap.png', `${title}: ${fmt.units(s.profit)}, ${fmt.record(s)}, ${fmt.signedPercent(s.roi)} ROI`);
     } else {
-      card.text(`## 📌 ${title}`, `-# ${name} · ${dateLine}`, `### ${s.profit >= 0 ? '🔥' : '🧊'} ${fmt.units(s.profit)} · ${fmt.record(s)} · ${fmt.signedPercent(s.roi)} ROI`);
-      if (top.length) card.text('### 🏆 Top performers', top.map((row, i) => `${medals[i]} **${safe(row.capper.displayName || row.capper.username, 24)}** · \`${fmt.units(row.stats.profit)}\` · ${fmt.record(row.stats)}`));
-      if (best) card.text(`### ✨ ${bestLabel(period)}`, pickLine(best.bet, { showCapper: true }));
+      card.head(title, { icon: '📌', meta: [name, dateLine] });
+      card.text(`### ${fmt.units(s.profit)} · ${fmt.record(s)} · ${fmt.signedPercent(s.roi)} ROI`);
+      card.block('Top performers', top.map((row, i) => `${medals[i]} **${safe(row.capper.displayName || row.capper.username, 24)}** · ${fmt.units(row.stats.profit)} · ${fmt.record(row.stats)}`));
+      if (best) card.block(bestLabel(period), pickLine(best.bet, { showCapper: true }));
     }
     // The image cannot link, so the bet of the day gets a jump link under it.
     if (png && best && jumpUrl(best.bet)) {
-      card.text(`-# ✨ ${bestLabel(period)}: [${safe(best.bet.title, 50)}](${jumpUrl(best.bet)}) by ${safe(best.bet.capperName ?? 'a capper', 24)} · \`${fmt.units(best.net)}\``);
+      card.text(`-# ${bestLabel(period)}: [${safe(best.bet.title, 50)}](${jumpUrl(best.bet)}) by ${safe(best.bet.capperName ?? 'a capper', 24)} · ${fmt.units(best.net)}`);
     }
   }
 
@@ -113,7 +111,7 @@ async function build(ctx, period, { postButton = true, owner = ctx.owner } = {})
     buttons.push(new ButtonBuilder().setCustomId(require('./leaderboard').id(owner, { metric: 'profit', period, min: 1, page: 1 })).setLabel('Leaderboard').setEmoji('b_trophy').setStyle(ButtonStyle.Secondary));
     card.row(buttons);
   }
-  card.text(`-# ${count(settled.length, 'graded pick')} · ${updated()}`);
+  card.foot(count(settled.length, 'graded pick'), updated());
   return card;
 }
 

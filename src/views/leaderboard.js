@@ -70,9 +70,8 @@ async function render(ctx, state) {
   const card = v2.card();
   if (!ranked.length) {
     const loose = stats.buildLeaderboard(cappers, bets, { metric, minBets: 1 })[0];
+    card.head('Leaderboard', { icon: '🏆', meta: subtitle.split('  ·  ') });
     card.text(
-      `## 🏆 Leaderboard`,
-      `-# ${subtitle}`,
       `Nobody has **${minBets}** graded ${fmt.plural(minBets, 'pick')} in **${periodLabel}** yet.`,
       loose ? `Closest is **${safe(loose.capper.displayName || loose.capper.username, 32)}** with ${count(loose.stats.settled, 'graded pick')}.` : null,
     );
@@ -108,17 +107,18 @@ async function render(ctx, state) {
   });
 
   const lines = rows.map((row) => `${medal(row.rank)} **${safe(row.capper.displayName || row.capper.username, 28)}** · `
-    + `\`${headline(metric, row.stats).text}\` · ${detail(metric, row.stats).replace(/ {2}/g, ' ')}`);
+    + `${headline(metric, row.stats).text} · ${detail(metric, row.stats).replace(/ {2}/g, ' ')}`);
   if (png) {
     card.image(png, 'leaderboard.png', `Leaderboard by ${METRIC_NAME[metric]}, ${periodLabel}: ${lines.slice(0, 3).map((line) => line.replace(/[*`]/g, '')).join('; ')}`);
   } else {
-    card.text(`## 🏆 Leaderboard`, `-# ${subtitle}`, lines);
+    card.head('Leaderboard', { icon: '🏆', meta: subtitle.split('  ·  ') });
+    card.text(lines);
   }
 
   // Where the viewer stands, if they are on the board.
   const mine = ranked.findIndex((row) => row.capper.userId === owner);
   if (mine >= 0) {
-    card.text(`-# You are **#${mine + 1}** of ${ranked.length} with \`${headline(metric, ranked[mine].stats).text}\``);
+    card.text(`-# You are **#${mine + 1}** of ${ranked.length} with ${headline(metric, ranked[mine].stats).text}`);
   }
 
   card.divider();
@@ -137,7 +137,7 @@ async function render(ctx, state) {
       emoji: '👤',
     }))));
   if (pageCount > 1) card.row(pager(view.id, owner, { ...base, page }, pageCount));
-  card.text(`-# ${count(ranked.length, 'capper')} with ${minBets}+ graded ${fmt.plural(minBets, 'pick')} · ${updated()}`);
+  card.foot(`${count(ranked.length, 'capper')} with ${minBets}+ graded ${fmt.plural(minBets, 'pick')}`, updated());
   return card.toMessage();
 }
 

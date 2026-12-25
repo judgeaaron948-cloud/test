@@ -6,7 +6,7 @@
 
 const moment = require('moment');
 const { StringSelectMenuBuilder } = require('../lib/ui');
-const { PERIODS, STATUS, COLORS, statusMeta, sportEmoji } = require('../config/constants');
+const { PERIODS, STATUS, COLORS, statusMeta } = require('../config/constants');
 const fmt = require('../lib/format');
 const odds = require('../lib/odds');
 const stats = require('../lib/stats');
@@ -14,8 +14,8 @@ const stats = require('../lib/stats');
 /** User text for markdown: escaped, and no brackets to break a link. */
 const safe = (value, max = 60) => fmt.clean(fmt.truncate(String(value ?? '').replace(/[[\]]/g, ''), max));
 
-/** Container accent for a result: green up, red down, brand red when flat. */
-const accentFor = (value) => (value > 0 ? COLORS.win : value < 0 ? COLORS.loss : COLORS.brand);
+/** Colour for a result: green up, red down, none when flat. */
+const accentFor = (value) => (value > 0 ? COLORS.win : value < 0 ? COLORS.loss : null);
 
 const jumpUrl = (bet) => (bet.channelId && bet.messageId && !String(bet.messageId).startsWith('pending-')
   ? `https://discord.com/channels/${bet.guildId}/${bet.channelId}/${bet.messageId}`
@@ -23,13 +23,19 @@ const jumpUrl = (bet) => (bet.channelId && bet.messageId && !String(bet.messageI
 
 const netOf = (bet) => bet.netUnits ?? odds.netUnits(bet.status, bet.units, bet.decimalOdds || odds.americanToDecimal(bet.americanOdds));
 
-/** One pick: result tile, sport tile, the title as a link, and the result. */
+/** "2U at -110": a pick's stake and price. */
+const stakeLine = (bet) => `${bet.units}U at ${odds.formatAmerican(bet.americanOdds)}`;
+
+/**
+ * One pick: its result tile, the title as a link, then the result in bold
+ * once graded, or the stake and price while it is pending.
+ */
 function pickLine(bet, { showCapper = false } = {}) {
   const url = jumpUrl(bet);
   const title = safe(bet.title, 46);
-  const result = bet.status === STATUS.PENDING ? `\`${bet.units}U @ ${bet.americanOdds}\`` : `\`${fmt.units(netOf(bet))}\``;
+  const result = bet.status === STATUS.PENDING ? stakeLine(bet) : `**${fmt.units(netOf(bet))}**`;
   const who = showCapper && bet.capperName ? ` · ${safe(bet.capperName, 20)}` : '';
-  return `${statusMeta(bet.status).emoji} ${sportEmoji(bet.sport)} ${url ? `[${title}](${url})` : `**${title}**`} · ${result}${who}`;
+  return `${statusMeta(bet.status).emoji} ${url ? `[${title}](${url})` : `**${title}**`} · ${result}${who}`;
 }
 
 /** The period menu; its choice sets `key` in the view's state. */
@@ -74,8 +80,8 @@ function pager(viewId, owner, state, pageCount) {
 /** "3 picks", "1 pick". */
 const count = (n, word, many) => `${n} ${fmt.plural(n, word, many)}`;
 
-/** Current time as a Discord timestamp, shown in each viewer's own timezone. */
-const updated = () => `<t:${Math.floor(Date.now() / 1000)}:R>`;
+/** "updated 2 minutes ago", as a Discord timestamp that stays current for every viewer. */
+const updated = () => `updated <t:${Math.floor(Date.now() / 1000)}:R>`;
 
 const avatarOf = (user, size = 256) => user?.displayAvatarURL?.({ extension: 'png', size }) ?? null;
 
@@ -88,5 +94,5 @@ async function avatarsFor(client, ids, size = 128) {
 }
 
 module.exports = {
-  safe, accentFor, jumpUrl, netOf, pickLine, periodMenu, chartRange, pager, count, updated, avatarOf, avatarsFor,
+  safe, accentFor, jumpUrl, netOf, stakeLine, pickLine, periodMenu, chartRange, pager, count, updated, avatarOf, avatarsFor,
 };

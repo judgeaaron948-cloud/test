@@ -24,7 +24,8 @@ const COLORS = {
   error: 0xff5a5f,
   neutral: 0x2b2d31,     // matches Discord dark embed background
   // Discord's own embed background (dark theme): an embed in this colour has
-  // no visible colour bar, so it blends into the chat. Used by the pick card.
+  // no visible colour bar, so it blends into the chat. Used by the pick card
+  // and the info notices; a V2 card simply has no accent colour.
   blend: 0x2b2d31,
 };
 

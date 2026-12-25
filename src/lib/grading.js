@@ -144,7 +144,7 @@ async function announceResult(client, bet, settings) {
     const jumpUrl = bet.channelId && bet.messageId && !bet.messageId.startsWith('pending-')
       ? `https://discord.com/channels/${bet.guildId}/${bet.channelId}/${bet.messageId}`
       : null;
-    await channel.send(resultCard(bet, { capperUser, jumpUrl }).toMessage());
+    await channel.send(resultCard(bet, { capperUser, jumpUrl }));
   } catch (error) {
     logger.warn('Could not post to results channel:', error.message);
   }

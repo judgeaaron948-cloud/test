@@ -191,9 +191,9 @@
   const emoji = (name) => `<img class="e" src="assets/img/emoji/${name}.webp" alt="">`;
 
   const GRADES = {
-    win: { accent: '#3ddc84', emoji: 'win', label: 'WIN', name: 'Win', style: 'success', icon: 'check-circle', net: '+1.82U', totals: `The Closer is now <code>+56.24U</code> · 63-32-2 · +36.4% ROI · ${emoji('fire')} W6` },
-    push: { accent: '#8b8d97', emoji: 'push', label: 'PUSH', name: 'Push', style: 'secondary', icon: 'minus-circle', net: '0.00U', totals: `The Closer is now <code>+54.42U</code> · 62-32-3 · +35.2% ROI · ${emoji('fire')} W5` },
-    loss: { accent: '#ff5a5f', emoji: 'loss', label: 'LOSS', name: 'Loss', style: 'danger', icon: 'x-circle', net: '-2.00U', totals: `The Closer is now <code>+52.42U</code> · 62-33-2 · +34.0% ROI · ${emoji('dot_red')} L1` },
+    win: { accent: '#3ddc84', emoji: 'win', label: 'WIN', name: 'Win', style: 'success', icon: 'check-circle', net: '+1.82U', totals: `The Closer is now <b>+56.24U</b> · 63-32-2 · +36.4% ROI · ${emoji('fire')} W6` },
+    push: { accent: '#8b8d97', emoji: 'push', label: 'PUSH', name: 'Push', style: 'secondary', icon: 'minus-circle', net: '0.00U', totals: `The Closer is now <b>+54.42U</b> · 62-32-3 · +35.2% ROI · ${emoji('fire')} W5` },
+    loss: { accent: '#ff5a5f', emoji: 'loss', label: 'LOSS', name: 'Loss', style: 'danger', icon: 'x-circle', net: '-2.00U', totals: `The Closer is now <b>+52.42U</b> · 62-33-2 · +34.0% ROI · ${emoji('dot_red')} L1` },
   };
 
   function renderSides() {
@@ -222,7 +222,7 @@
     pick.gradedRow.hidden = false;
     pick.sides.forEach((button) => { button.disabled = true; });
     pick.replyCard.style.setProperty('--accent', grade.accent);
-    pick.replyTitle.innerHTML = `${emoji(grade.emoji)} Graded <b>${grade.label}</b> · <code>${grade.net}</code>`;
+    pick.replyTitle.innerHTML = `${emoji(grade.emoji)} Graded <b>${grade.label}</b> · ${grade.net}`;
     pick.replyTotals.innerHTML = grade.totals;
     showMessage(pick.reply);
   }
