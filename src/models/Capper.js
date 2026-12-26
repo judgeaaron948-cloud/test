@@ -9,6 +9,7 @@
  */
 
 const db = require('../lib/db');
+const live = require('../lib/live');
 const { defineTable } = require('./table');
 
 const table = defineTable({
@@ -73,10 +74,18 @@ async function count(filter = {}) {
   return rows[0].count;
 }
 
-const create = (data) => table.create(data);
+async function create(data) {
+  const capper = await table.create(data);
+  live.publish(data.guildId, 'cappers');
+  return capper;
+}
 
 /** Write the fields changed on a loaded capper. */
-const save = (capper) => table.save(capper);
+async function save(capper) {
+  const saved = await table.save(capper);
+  live.publish(capper.guildId, 'cappers');
+  return saved;
+}
 
 /** Overwrite fields on one capper. A no-op when they are not registered. */
 async function update({ guildId, userId }, patch) {
@@ -90,11 +99,13 @@ async function update({ guildId, userId }, patch) {
     `UPDATE cappers SET ${sets.join(', ')}, updated_at = now() WHERE guild_id = ${guild} AND user_id = ${user} RETURNING *`,
     values,
   );
+  if (rows[0]) live.publish(guildId, 'cappers');
   return table.fromRow(rows[0]);
 }
 
 async function deleteOne({ guildId, userId }) {
   const { rowCount } = await db.query('DELETE FROM cappers WHERE guild_id = $1 AND user_id = $2', [guildId, userId]);
+  if (rowCount) live.publish(guildId, 'cappers');
   return rowCount > 0;
 }
 

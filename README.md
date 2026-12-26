@@ -96,6 +96,25 @@ The command reference in the docs is generated from the real command definitions
 
 Once the site has a domain, change the `og:image` tags to the banner's full URL so link previews in Discord show it.
 
+## Dashboard
+
+`src/web/` is the web dashboard at [dashboard.betbuddies.xyz](https://dashboard.betbuddies.xyz). It runs inside the
+bot's own process, so it reads channels, roles and members from the bot's connection, and a pick posted or graded in
+Discord shows up on it the moment it is saved (`src/lib/live.js`).
+
+- **Admins** (server owner, Administrator or Manage Server): overview, settings, cappers, every pick (grade, undo,
+  delete), leaderboard, post picks.
+- **Cappers** (registered and active, or holding the capper role): post picks and grade their own.
+
+Login is Discord OAuth2 (`identify guilds`). Sessions live in `dashboard_sessions` and expire after 14 days; the
+browser holds a random token and the table only its HMAC. Every change needs the session's CSRF token, and every
+route checks the member's role in that server through the bot. It is plain HTML, CSS and JavaScript
+(`src/web/public/`) on Node's own `http` module, with no new dependencies.
+
+To turn it on, set `DISCORD_CLIENT_SECRET` and `SESSION_SECRET`, add `https://dashboard.betbuddies.xyz/callback` as
+an OAuth2 redirect in the Developer Portal, and point the domain at the bot's Railway service (port 8080 unless
+Railway sets `PORT`).
+
 ---
 
 ## Commands

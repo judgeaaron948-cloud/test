@@ -141,6 +141,22 @@ CREATE TABLE IF NOT EXISTS tickets (
 -- One open ticket per member, enforced by the database so two quick clicks
 -- cannot open two.
 CREATE UNIQUE INDEX IF NOT EXISTS tickets_one_open_per_member ON tickets (guild_id, user_id) WHERE status = 'open';
+
+-- Dashboard logins. The browser holds a random token; only its keyed hash is
+-- stored here, so a copy of this table cannot be used to log in. guilds is
+-- the member's server list from Discord at login: id, name, icon, owner and
+-- permissions, nothing else.
+CREATE TABLE IF NOT EXISTS dashboard_sessions (
+  id          text PRIMARY KEY,
+  user_id     text NOT NULL,
+  username    text NOT NULL,
+  avatar      text,
+  guilds      jsonb NOT NULL DEFAULT '[]',
+  csrf        text NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  expires_at  timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS dashboard_sessions_expiry ON dashboard_sessions (expires_at);
 `;
 
 /**

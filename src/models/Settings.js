@@ -3,6 +3,7 @@
 /** Per-guild configuration. One row per server, created on the first write. */
 
 const db = require('../lib/db');
+const live = require('../lib/live');
 const { defineTable } = require('./table');
 
 const REMINDER_MODES = new Set(['dm', 'channel', 'off']);
@@ -85,6 +86,7 @@ async function upsert(guildId, patch = {}) {
      RETURNING *`,
     values,
   );
+  live.publish(guildId, 'settings');
   return table.fromRow(rows[0]);
 }
 

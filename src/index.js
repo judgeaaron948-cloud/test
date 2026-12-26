@@ -10,6 +10,7 @@ const db = require('./lib/db');
 const { loadCommands } = require('./handlers/loadCommands');
 const { loadEvents } = require('./handlers/loadEvents');
 const hq = require('./hq');
+const dashboard = require('./web');
 
 /** Fail fast with a clear message instead of a cryptic login error. */
 function requireEnv() {
@@ -49,6 +50,9 @@ async function main() {
 
   await db.connect(process.env.DATABASE_URL);
   await client.login(process.env.DISCORD_TOKEN);
+
+  // The web dashboard runs in this process. It stays off without DISCORD_CLIENT_SECRET.
+  dashboard.start(client);
 }
 
 // ── Resilience ──────────────────────────────────────────────────────────────
@@ -77,6 +81,7 @@ async function shutdown(signal) {
       hq.status(client, { title: '🔴 BetBuddies is shutting down', lines: [`Signal \`${signal}\` after ${Math.round((client.uptime ?? 0) / 60000)} minutes up.`], kind: 'warning' }),
       new Promise((resolve) => { setTimeout(resolve, 3000); }),
     ]);
+    await Promise.race([dashboard.stop(), new Promise((resolve) => { setTimeout(resolve, 2000); })]);
     client.destroy();
     await db.disconnect();
   } catch (error) {

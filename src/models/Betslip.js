@@ -6,6 +6,7 @@
  */
 
 const db = require('../lib/db');
+const live = require('../lib/live');
 const { STATUS } = require('../config/constants');
 const { defineTable } = require('./table');
 
@@ -143,19 +144,24 @@ async function count(filter = {}) {
 
 async function create(data) {
   checkStatus(data.status);
-  return table.create(data);
+  const bet = await table.create(data);
+  live.publish(data.guildId, 'picks', { betId: bet?.id });
+  return bet;
 }
 
 /** Write the fields changed on a loaded slip. */
 async function save(bet) {
   checkStatus(bet.status);
-  return table.save(bet);
+  const saved = await table.save(bet);
+  live.publish(bet.guildId, 'picks', { betId: bet.id });
+  return saved;
 }
 
 async function deleteById(id) {
   if (!isValidId(id)) return false;
-  const { rowCount } = await db.query('DELETE FROM betslips WHERE id = $1', [id]);
-  return rowCount > 0;
+  const { rows } = await db.query('DELETE FROM betslips WHERE id = $1 RETURNING guild_id', [id]);
+  if (rows[0]) live.publish(rows[0].guild_id, 'picks', { betId: String(id) });
+  return rows.length > 0;
 }
 
 /** Delete every slip matching a filter and return how many went. */
@@ -165,6 +171,7 @@ async function deleteMany(filter) {
   if (!clause) throw new Error('Refusing to delete every betslip: pass a filter');
 
   const { rowCount } = await db.query(`DELETE FROM betslips ${clause}`, values);
+  if (rowCount) live.publish(filter.guildId, 'picks');
   return rowCount;
 }
 
@@ -203,6 +210,7 @@ async function takeSide(id, userId, side) {
   RETURNING *`,
     [id, userId],
   );
+  if (rows[0]) live.publish(rows[0].guild_id, 'picks', { betId: String(id) });
   return table.fromRow(rows[0]);
 }
 
@@ -216,6 +224,7 @@ async function leaveSide(id, userId, side) {
     `UPDATE betslips SET ${target} = array_remove(${target}, $2::text), updated_at = now() WHERE id = $1 RETURNING *`,
     [id, userId],
   );
+  if (rows[0]) live.publish(rows[0].guild_id, 'picks', { betId: String(id) });
   return table.fromRow(rows[0]);
 }
 

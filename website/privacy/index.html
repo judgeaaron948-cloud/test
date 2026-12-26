@@ -49,9 +49,9 @@
       <section aria-labelledby="privacy">
         <p class="eyebrow">Legal</p>
         <h1 id="privacy">Privacy Policy</h1>
-        <p class="legal-meta">Effective December 25, 2026 · Last updated December 25, 2026</p>
+        <p class="legal-meta">Effective December 25, 2026 · Last updated December 26, 2026</p>
         <p class="doc-lede">
-          This policy explains what the BetBuddies Discord bot and the website betbuddies.xyz collect, why, who can see
+          This policy explains what the BetBuddies Discord bot, the website betbuddies.xyz and the dashboard collect, why, who can see
           it, and how to have it deleted. It goes with the <a href="../terms/">Terms of Service</a>.
         </p>
         <div class="callout">
@@ -68,7 +68,7 @@
           <ol>
             <li><a href="#scope">Who this covers</a></li>
             <li><a href="#collect">What the bot collects</a></li>
-            <li><a href="#website">The website</a></li>
+            <li><a href="#website">Website and dashboard</a></li>
             <li><a href="#use">How it is used</a></li>
             <li><a href="#sharing">Who can see it</a></li>
             <li><a href="#storage">Storage and security</a></li>
@@ -84,9 +84,9 @@
       <section aria-labelledby="scope">
         <h2 id="scope">1. Who this covers</h2>
         <p>
-          "BetBuddies", "we" and "us" mean the BetBuddies Discord application (application ID 1384053971399737414) and
-          the website betbuddies.xyz. This policy covers everyone who uses the bot, is a member of a server that uses
-          it, or visits the website.
+          "BetBuddies", "we" and "us" mean the BetBuddies Discord application (application ID 1384053971399737414),
+          the website betbuddies.xyz and the dashboard at dashboard.betbuddies.xyz. This policy covers everyone who uses
+          the bot or the dashboard, is a member of a server that uses them, or visits the website.
         </p>
       </section>
 
@@ -153,9 +153,26 @@
       </section>
 
       <section aria-labelledby="website">
-        <h2 id="website">3. The website</h2>
+        <h2 id="website">3. The website and the dashboard</h2>
+
+        <h3 id="website-dashboard">The dashboard</h3>
         <p>
-          betbuddies.xyz is a static site. It has no accounts, cookies, analytics or tracking scripts. When you visit it:
+          When you log in to the dashboard at dashboard.betbuddies.xyz with Discord, Discord tells us your user ID,
+          display name and avatar, and the servers you are in with your permissions there. We do not get your email or
+          password. Discord's login token is used once and handed straight back.
+        </p>
+        <p>
+          To keep you logged in, we store a session with your user ID, name and avatar, that server list, and a random
+          security token, for 14 days or until you log out. Your browser keeps one login cookie for it. The database
+          holds only a scrambled copy of that cookie, so the stored session cannot be used to log in. What you change on
+          the dashboard, such as settings, cappers and picks, is stored exactly as if you had used the matching command
+          in Discord.
+        </p>
+
+        <h3 id="website-site">betbuddies.xyz</h3>
+        <p>
+          betbuddies.xyz is a static site. It has no accounts, cookies, analytics or tracking scripts. When you visit it,
+          or the dashboard:
         </p>
         <ul>
           <li>fonts load from Google Fonts, and one sample avatar loads from Discord's image server, so Google and Discord receive your IP address and browser details under their own privacy policies;</li>
@@ -198,6 +215,7 @@
         <ul>
           <li><b>Picks, capper records and settings</b> are kept so the records stay accurate, including after the bot is removed from a server, so that adding it back restores the history. They are deleted when you delete them or ask us to.</li>
           <li><b>Operating logs</b> are kept while they are useful for running the bot, and may be cleared at any time.</li>
+          <li><b>Dashboard sessions</b> end after 14 days, or straight away when you log out.</li>
           <li><b>Flood-protection counts</b> are forgotten within about a minute.</li>
         </ul>
       </section>
