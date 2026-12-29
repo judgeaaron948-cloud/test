@@ -51,11 +51,12 @@ test('profit, ROI and win rate on a known book', () => {
   assert.equal(result.settled, 4);
   assert.equal(result.decided, 3, 'pushes do not count toward decided bets');
   assert.equal(result.profit, 0.91);
-  assert.equal(result.unitsRisked, 4);
+  assert.equal(result.unitsRisked, 4, 'units risked is every settled stake, the push included');
+  assert.equal(result.unitsDecided, 3, 'the push stake is no action, so it is left out of the ROI base');
   // Win rate is wins over decided bets, so the push is excluded.
   assert.equal(result.winRate, 66.67);
-  // ROI is profit over everything staked, including the push.
-  assert.equal(result.roi, 22.75);
+  // ROI is profit over decided stakes (3), not over the push as well.
+  assert.equal(result.roi, 30.33);
 });
 
 test('pending bets are counted but never scored', () => {

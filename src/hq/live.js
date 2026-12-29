@@ -23,6 +23,8 @@ const logger = require('../lib/logger').child('hq-live');
 
 const EVERY_MS = 10 * 60 * 1000;
 const SETTLED = "status IN ('win','loss','push')";
+// ROI divides by stakes that resolved win or loss; a push is no action.
+const DECIDED = "status IN ('win','loss')";
 
 /** Per-capper totals across every server. */
 async function capperTotals() {
@@ -35,7 +37,7 @@ async function capperTotals() {
            count(*) FILTER (WHERE status = 'loss')::int AS losses,
            count(*) FILTER (WHERE status = 'push')::int AS pushes,
            coalesce(sum(net_units) FILTER (WHERE ${SETTLED}), 0)::float AS profit,
-           coalesce(sum(units) FILTER (WHERE ${SETTLED}), 0)::float AS risked
+           coalesce(sum(units) FILTER (WHERE ${DECIDED}), 0)::float AS risked
       FROM betslips
      WHERE message_id NOT LIKE 'pending-%'
      GROUP BY guild_id, capper_id`);

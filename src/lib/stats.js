@@ -119,6 +119,7 @@ function computeStats(bets = []) {
   let pushes = 0;
   let pending = 0;
   let unitsRisked = 0;
+  let unitsDecided = 0;
   let unitsPending = 0;
   let profit = 0;
   let oddsSum = 0;
@@ -150,9 +151,11 @@ function computeStats(bets = []) {
 
     if (bet.status === STATUS.WIN) {
       wins += 1;
+      unitsDecided += stake;
       if (!biggestWin || net > biggestWin.net) biggestWin = { bet, net };
     } else if (bet.status === STATUS.LOSS) {
       losses += 1;
+      unitsDecided += stake;
       if (!biggestLoss || net < biggestLoss.net) biggestLoss = { bet, net };
     } else {
       pushes += 1;
@@ -162,7 +165,9 @@ function computeStats(bets = []) {
   const settled = wins + losses + pushes;
   const decided = wins + losses;
   const winRate = decided > 0 ? (wins / decided) * 100 : 0;
-  const roi = unitsRisked > 0 ? (profit / unitsRisked) * 100 : 0;
+  // ROI is profit over the stakes that actually resolved win or loss. A push
+  // returns the stake (no action), so it is left out of the denominator.
+  const roi = unitsDecided > 0 ? (profit / unitsDecided) * 100 : 0;
   const avgDecimalOdds = oddsCount > 0 ? oddsSum / oddsCount : 0;
   const avgImplied = oddsCount > 0 ? (impliedSum / oddsCount) * 100 : 0;
   const avgUnits = settled > 0 ? unitsRisked / settled : 0;
@@ -180,6 +185,7 @@ function computeStats(bets = []) {
     losses,
     pushes,
     unitsRisked: round(unitsRisked, 2),
+    unitsDecided: round(unitsDecided, 2),
     unitsPending: round(unitsPending, 2),
     profit: round(profit, 2),
     roi: round(roi, 2),
