@@ -101,15 +101,18 @@ function commandMenu(client, owner, category, current = null) {
     }))));
 }
 
-// The official site and support server, unless the host sets its own.
+// The official site, dashboard and support server, unless the host sets its own.
 const SITE_URL = 'https://betbuddies.xyz';
+const DASHBOARD = 'https://dashboard.betbuddies.xyz';
 const SUPPORT_SERVER = 'https://discord.gg/w9yaBpPaRM';
 const siteUrl = () => (process.env.WEBSITE_URL || SITE_URL).replace(/\/+$/, '');
+const dashboardUrl = () => (process.env.DASHBOARD_URL || DASHBOARD).replace(/\/+$/, '');
 const supportUrl = () => process.env.SUPPORT_URL || SUPPORT_SERVER;
 
 function linkButtons(client) {
   const buttons = [];
   buttons.push(new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(`${siteUrl()}/docs/`).setLabel('Docs').setEmoji('📖'));
+  buttons.push(new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(dashboardUrl()).setLabel('Dashboard').setEmoji('📊'));
   if (client.user?.id) {
     buttons.push(new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(process.env.INVITE_URL || inviteUrl(client.user.id))
       .setLabel('Add to a server').setEmoji('➕'));
