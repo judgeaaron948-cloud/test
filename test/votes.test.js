@@ -66,10 +66,13 @@ test('v1 and legacy v0 payloads both become a vote', () => {
   }
 });
 
-test('the lock card is a valid private card with the vote link', () => {
-  const payload = votes.lockCard({ action: 'post picks', client: { application: { id: BOT } } }).toMessage({ ephemeral: true });
+test('the lock card is valid, names the member, and does not ping', () => {
+  const user = { id: '940000000000000001' };
+  const payload = votes.lockCard({ action: 'post picks', client: { application: { id: BOT } }, user }).toMessage();
   assert.deepEqual(v2.check(payload).problems, []);
   assert.match(JSON.stringify(payload.components), new RegExp(`https://top\\.gg/bot/${BOT}/vote`));
+  assert.match(JSON.stringify(payload.components), new RegExp(`<@${user.id}>`), 'the member is named');
+  assert.deepEqual(payload.allowedMentions, { parse: [] }, 'shown, but no ping');
   assert.match(votes.lockMessage('add cappers'), /add cappers/);
 });
 

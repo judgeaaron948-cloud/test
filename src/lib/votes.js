@@ -217,8 +217,8 @@ function parseWebhook(body) {
 
 const lockMessage = (action) => `Vote for BetBuddies on top.gg to ${action}. One vote unlocks it for 24 hours.`;
 
-/** The private card a member sees when they have not voted. */
-function lockCard({ action, client }) {
+/** The card a member sees when they have not voted. Names them when `user` is given. */
+function lockCard({ action, client, user = null }) {
   // Required lazily: v2 pulls in the emoji set, which this module does not need otherwise.
   const v2 = require('./v2');
   const { ButtonStyle } = require('discord.js');
@@ -226,19 +226,20 @@ function lockCard({ action, client }) {
   const { COLORS } = require('../config/constants');
   return v2.card(COLORS.warning)
     .text(`### 🔒 Vote to ${action}`,
-      'BetBuddies is free. Voting for it on top.gg keeps it that way, and one vote unlocks this for 24 hours. It takes a few seconds.',
+      `${user ? `<@${user.id}> — ` : ''}BetBuddies is free, and voting for it on top.gg keeps it that way. One vote unlocks this for 24 hours, and it takes a few seconds.`,
       '-# Voted already? Give it a minute, then try again.')
     .row(new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(voteUrl(client)).setLabel('Vote on top.gg').setEmoji('⭐'));
 }
 
 /**
- * Stop a slash command until the member has voted. Replies privately and
- * returns true when it stopped the command. Call it before deferring.
+ * Stop a slash command until the member has voted. Replies in the channel, so
+ * everyone sees the nudge, and returns true when it stopped the command. The
+ * member's name shows but is not pinged. Call it before deferring.
  */
 async function gateInteraction(interaction, { action }) {
   const verdict = await check(interaction.user.id, { guildId: interaction.guildId });
   if (verdict.allowed) return false;
-  await interaction.reply(lockCard({ action, client: interaction.client }).toMessage({ ephemeral: true }));
+  await interaction.reply(lockCard({ action, client: interaction.client, user: interaction.user }).toMessage());
   return true;
 }
 
