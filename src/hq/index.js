@@ -351,7 +351,8 @@ function vote(client, entry, tally = null) {
     tally ? `Their vote **#${tally.mine}** this month · **${tally.today}** ${fmt.plural(tally.today, 'vote')} today · **${tally.month}** this month` : null,
     `-# \`${entry.userId}\` · posting unlocked until <t:${until}:f>${again ? ` · can vote again <t:${again}:R>` : ''}`,
   ].filter(Boolean).join('\n');
-  const card = v2.card(COLORS.success).section(lines, { thumbnail: entry.avatarUrl ?? undefined });
+  // No colour bar, to match the webhook-test card above it in the channel.
+  const card = v2.card().section(lines, { thumbnail: entry.avatarUrl ?? undefined });
   return send(client, 'hq_vote_logs', card.toMessage());
 }
 
