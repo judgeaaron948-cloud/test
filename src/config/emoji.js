@@ -142,7 +142,7 @@ const TILES = [
   tile('free', 'gift', 'red', '🆓'),
   tile('support', 'lifebuoy', 'red', '🎫', '🛟'),
   tile('card', 'credit-card', 'grey', '💳'),
-  tile('envelope', 'envelope-simple', 'grey', '📨'),
+  tile('envelope', 'envelope-simple', 'grey', '📨', '💌'),
   tile('receipt', 'receipt', 'grey', '🧾'),
   tile('clip', 'paperclip', 'grey', '📎'),
   tile('flag', 'flag', 'red', '🚩'),

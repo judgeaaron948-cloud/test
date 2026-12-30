@@ -176,6 +176,7 @@ test('the dashboard runs end to end', { skip: url ? false : 'set TEST_DATABASE_U
     await db.query('DELETE FROM cappers WHERE guild_id = $1', [guildId]);
     await db.query('DELETE FROM guild_settings WHERE guild_id = $1', [guildId]);
     await db.query('DELETE FROM dashboard_sessions WHERE user_id = ANY($1::text[])', [Object.values(ids)]);
+    await db.query('DELETE FROM topgg_votes WHERE user_id = ANY($1::text[])', [Object.values(ids)]);
   };
   await cleanup();
   await Settings.upsert(guildId, { playsChannelId: plays.id, logsChannelId: plays.id });
@@ -396,6 +397,32 @@ test('the dashboard runs end to end', { skip: url ? false : 'set TEST_DATABASE_U
       const all = events.join('');
       assert.match(all, /event: ready/);
       assert.match(all, /event: change\ndata: \{"kind":"picks"/);
+    });
+
+    await t.test('posting and adding cappers wait for a top.gg vote', async () => {
+      const votes = require('../src/lib/votes');
+      process.env.TOPGG_TOKEN = 'test-token';
+      votes.clearCache();
+      votes.setFetch(async () => ({ status: 404, ok: false, json: async () => ({}) }));
+      try {
+        const form = await call('alice', `/api/guilds/${guildId}/form`);
+        assert.equal(form.json.vote.needed, true, 'the post form says a vote is needed');
+        const pick = { platform: 'FanDuel', sport: 'NBA', betType: 'Spread', confidence: 'strong', title: 'Vote test', description: 'Testing the lock.', units: '1', odds: '-110' };
+        const blocked = await call('alice', `/api/guilds/${guildId}/picks`, { method: 'POST', body: pick });
+        assert.equal(blocked.status, 403);
+        assert.match(blocked.json.vote, /^https:\/\/top\.gg\/bot\/\d+\/vote$/, 'with the link to vote');
+        const adding = await call('admin', `/api/guilds/${guildId}/cappers`, { method: 'POST', body: { userId: ids.mallory } });
+        assert.equal(adding.status, 403, 'adding a capper waits for a vote too');
+
+        await votes.recordVote({ id: `test-${ids.alice}`, userId: ids.alice, username: 'alice' });
+        assert.equal((await call('alice', `/api/guilds/${guildId}/form`)).json.vote.needed, false);
+        const posted = await call('alice', `/api/guilds/${guildId}/picks`, { method: 'POST', body: pick });
+        assert.equal(posted.status, 200, posted.text);
+      } finally {
+        delete process.env.TOPGG_TOKEN;
+        votes.setFetch(null);
+        votes.clearCache();
+      }
     });
 
     await t.test('logging out ends the session everywhere', async () => {

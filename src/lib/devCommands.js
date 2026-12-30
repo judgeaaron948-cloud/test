@@ -14,8 +14,24 @@
  */
 
 const util = require('node:util');
+const { ActionRowBuilder, ButtonStyle, MessageFlags } = require('discord.js');
+const { ButtonBuilder } = require('./ui');
+const db = require('./db');
+const fmt = require('./format');
 const { isOwner } = require('./permissions');
 const logger = require('./logger').child('dev');
+
+/**
+ * Who asked the team not to DM them. top.gg's rules: a command that lets one
+ * user message another must say who sent it and let people opt out.
+ * Swappable for tests.
+ */
+let optOuts = {
+  has: async (userId) => (await db.query('SELECT 1 FROM dm_optouts WHERE user_id = $1', [String(userId)])).rows.length > 0,
+  add: async (userId) => { await db.query('INSERT INTO dm_optouts (user_id) VALUES ($1) ON CONFLICT DO NOTHING', [String(userId)]); },
+};
+const setOptOutStore = (store) => { optOuts = store; };
+const OPT_OUT_ID = 'devdm:optout';
 
 const PREFIX = '$';
 const SNOWFLAKE = /^\d{15,25}$/;
@@ -51,19 +67,49 @@ function stripFence(code) {
 
 // ── $dmuser ──────────────────────────────────────────────────────────────────
 
+/** The DM: who it is from, the message, and the opt-out button. */
+function dmPayload(sender, body) {
+  const name = fmt.clean(sender?.globalName || sender?.username || 'Someone');
+  const row = new ActionRowBuilder().addComponents(new ButtonBuilder()
+    .setCustomId(OPT_OUT_ID).setLabel('Don\'t message me again').setEmoji('b_cancel').setStyle(ButtonStyle.Secondary));
+  return {
+    content: `**${name} from the BetBuddies team**\n${body}\n-# Don't want messages like this? Press the button and the team won't DM you again.`,
+    components: [row],
+    allowedMentions: { parse: [] },
+  };
+}
+
+/** The opt-out button on a team DM. */
+async function optOut(interaction) {
+  await optOuts.add(interaction.user.id);
+  logger.info(`${interaction.user.id} opted out of DMs from the team`);
+  return interaction.reply({ content: '✅ Done. The BetBuddies team won\'t message you again.', flags: MessageFlags.Ephemeral });
+}
+
 async function dmUser(client, message, rest) {
   const match = /^(\d{15,25})\s+([\s\S]+)$/.exec(rest.trim());
   if (!match) return reply(message, '❌ Usage: `$dmuser <user id> <message>`');
   const [, id, body] = match;
   if (!SNOWFLAKE.test(id)) return reply(message, '❌ That is not a valid user ID.');
-  if (body.length > DM_LIMIT) return reply(message, `❌ That message is ${body.length} characters; Discord's limit is ${DM_LIMIT}.`);
+  const payload = dmPayload(message.author, body);
+  if (payload.content.length > DM_LIMIT) {
+    return reply(message, `❌ That message is too long by ${payload.content.length - DM_LIMIT} characters (Discord's limit is ${DM_LIMIT}).`);
+  }
 
   const user = await client.users.fetch(id).catch(() => null);
   if (!user) return reply(message, `❌ No user found with ID \`${id}\`.`);
   if (user.bot) return reply(message, '❌ You cannot DM a bot.');
 
+  let blocked;
   try {
-    await user.send({ content: body, allowedMentions: { parse: [] } });
+    blocked = await optOuts.has(id);
+  } catch (error) {
+    return reply(message, `❌ Could not check the opt-out list (${error.message}), so nothing was sent.`);
+  }
+  if (blocked) return reply(message, `❌ **${user.tag ?? user.username}** asked the team not to DM them, so nothing was sent.`);
+
+  try {
+    await user.send(payload);
   } catch (error) {
     return reply(message, `❌ Could not DM **${user.tag ?? user.username}**: ${error.message}. They share no server with the bot, or their DMs are closed.`);
   }
@@ -135,4 +181,4 @@ async function maybeHandle(client, message) {
   return true;
 }
 
-module.exports = { PREFIX, maybeHandle, redact, stripFence, HANDLERS };
+module.exports = { PREFIX, maybeHandle, redact, stripFence, HANDLERS, dmPayload, optOut, setOptOutStore, OPT_OUT_ID };

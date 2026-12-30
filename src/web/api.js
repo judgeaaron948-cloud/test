@@ -19,7 +19,14 @@ const { HttpError, readJson } = require('./http');
 const { roleIn, forget, can, managesFromOAuth, SNOWFLAKE } = require('./access');
 const serialize = require('./serialize');
 const { validatePick, readImage, publish } = require('./publish');
+const votes = require('../lib/votes');
 const logger = require('../lib/logger').child('dashboard');
+
+/** The same daily top.gg vote the slash commands ask for. */
+async function requireVote(ctx, found, action) {
+  const verdict = await votes.check(ctx.session.userId, { guildId: found.guildId });
+  if (!verdict.allowed) throw new HttpError(403, votes.lockMessage(action), { vote: votes.voteUrl(ctx.client) });
+}
 
 const PER_PAGE = 20;
 const POST_LIMIT_BYTES = 12 * 1024 * 1024; // an 8 MB screenshot, base64 encoded
@@ -211,9 +218,13 @@ async function form(ctx) {
   const plays = playsChannelId(settings);
   const channel = plays ? found.guild.channels.cache.get(plays) : null;
   const missing = channel ? missingChannelPermissions(channel, found.guild) : [];
-  const user = await ctx.client.users.fetch(ctx.session.userId).catch(() => null);
+  const [user, verdict] = await Promise.all([
+    ctx.client.users.fetch(ctx.session.userId).catch(() => null),
+    votes.check(ctx.session.userId, { guildId: found.guildId }),
+  ]);
   return {
     role: found.role,
+    vote: { needed: !verdict.allowed, url: votes.voteUrl(ctx.client), until: verdict.until ?? null },
     options: serialize.formOptions(),
     requireImage: Boolean(settings?.requireImage),
     unitValue: settings?.unitValue > 0 ? { value: settings.unitValue, symbol: settings.currencySymbol || '$' } : null,
@@ -228,6 +239,7 @@ async function form(ctx) {
 
 async function createPick(ctx) {
   const found = await access(ctx);
+  await requireVote(ctx, found, 'post picks');
   const body = await readJson(ctx.req, POST_LIMIT_BYTES);
   const pick = validatePick(body);
   const image = readImage(body.image);
@@ -350,6 +362,7 @@ const actor = (ctx, guildId) => ({ user: { id: ctx.session.userId, username: ctx
 
 async function addCapper(ctx) {
   const found = await access(ctx, { admin: true });
+  await requireVote(ctx, found, 'add cappers');
   const body = await readJson(ctx.req);
   const userId = String(body.userId ?? '');
   if (!SNOWFLAKE.test(userId)) throw new HttpError(400, 'Choose a member to add.');

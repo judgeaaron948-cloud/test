@@ -35,6 +35,7 @@ const stats = require('../lib/stats');
 const { getSettings, playsChannelId } = require('../lib/settings');
 const { resolveCapper, missingChannelPermissions } = require('../lib/permissions');
 const { validateImage } = require('../lib/attachments');
+const votes = require('../lib/votes');
 const logger = require('../lib/logger').child('parlay');
 
 const BUILDER_TIMEOUT_MS = 15 * 60 * 1000;
@@ -159,6 +160,9 @@ module.exports = {
         : 'Only registered cappers can post picks. An admin can add you with `/addcapper`.';
       return interaction.reply({ embeds: [embeds.error(message)], flags: MessageFlags.Ephemeral });
     }
+
+    // A top.gg vote in the last 24 hours unlocks posting (src/lib/votes.js).
+    if (await votes.gateInteraction(interaction, { action: 'post picks' })) return undefined;
 
     const override = interaction.options.getChannel('channel');
     const targetId = override?.id ?? playsChannelId(settings);

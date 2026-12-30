@@ -157,6 +157,25 @@ CREATE TABLE IF NOT EXISTS dashboard_sessions (
   expires_at  timestamptz NOT NULL
 );
 CREATE INDEX IF NOT EXISTS dashboard_sessions_expiry ON dashboard_sessions (expires_at);
+
+-- top.gg votes, one row per vote. A vote in the last 24 hours unlocks posting
+-- picks and adding cappers. Rows older than 90 days are swept.
+CREATE TABLE IF NOT EXISTS topgg_votes (
+  id          text PRIMARY KEY,
+  user_id     text NOT NULL,
+  username    text,
+  weight      integer NOT NULL DEFAULT 1,
+  source      text NOT NULL DEFAULT 'webhook',
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  expires_at  timestamptz
+);
+CREATE INDEX IF NOT EXISTS topgg_votes_user ON topgg_votes (user_id, created_at DESC);
+
+-- Members who pressed "Don't message me again" on a DM from the team.
+CREATE TABLE IF NOT EXISTS dm_optouts (
+  user_id     text PRIMARY KEY,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
 `;
 
 /**

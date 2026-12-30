@@ -18,6 +18,7 @@ const verify = require('./verify');
 const ticket = require('./ticket');
 const help = require('./help');
 const views = require('../lib/views');
+const devCommands = require('../lib/devCommands');
 
 // Every interactive view registers itself when its module loads.
 require('../views');
@@ -32,6 +33,8 @@ const handlers = new Map([
   [verify.namespace, verify.execute],
   [ticket.namespace, ticket.execute],
   ['page', (interaction, action, token) => paginator.handle(interaction, action, token)],
+  // "Don't message me again" on a DM from the team ($dmuser).
+  ['devdm', (interaction, action) => (action === 'optout' ? devCommands.optOut(interaction) : interaction.deferUpdate())],
 ]);
 
 /** Namespaces owned by a command's own collector; the router ignores them. */

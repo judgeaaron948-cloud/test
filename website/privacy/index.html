@@ -49,7 +49,7 @@
       <section aria-labelledby="privacy">
         <p class="eyebrow">Legal</p>
         <h1 id="privacy">Privacy Policy</h1>
-        <p class="legal-meta">Effective December 25, 2026 · Last updated December 26, 2026</p>
+        <p class="legal-meta">Effective December 25, 2026 · Last updated December 27, 2026</p>
         <p class="doc-lede">
           This policy explains what the BetBuddies Discord bot, the website betbuddies.xyz and the dashboard collect, why, who can see
           it, and how to have it deleted. It goes with the <a href="../terms/">Terms of Service</a>.
@@ -137,6 +137,18 @@
           about picks still waiting for a result, and stores when it sent each reminder.
         </p>
 
+        <h3 id="collect-votes">Votes on top.gg</h3>
+        <p>
+          Posting picks and adding cappers unlock for 24 hours after you vote for BetBuddies on top.gg. When you vote,
+          top.gg tells us your Discord user ID and username and when you voted. We store that to unlock those commands,
+          and post each vote to our private logs server. If our record is missing a vote, the bot asks top.gg whether you
+          have voted recently. Votes are deleted after 90 days.
+        </p>
+        <p>
+          If you press "Don't message me again" on a message from the BetBuddies team, we store your user ID so the team
+          cannot message you again.
+        </p>
+
         <h3 id="collect-logs">Operating logs</h3>
         <p>
           To keep BetBuddies running and fix problems, the bot writes logs to a private Discord server that only the
@@ -195,7 +207,7 @@
           <li><b>Members of the same server</b> see the picks posted there and the stats built from them. Each server's data is kept apart, so records from one server never show up in another.</li>
           <li><b>Admins and cappers</b> can download pick history as a CSV file with <code>/export</code>: admins for the whole server, cappers for their own picks.</li>
           <li><b>The BetBuddies team</b>, through the database and the operating logs above.</li>
-          <li><b>The services BetBuddies runs on:</b> Discord, where everything happens; Railway, which hosts the bot and the website; Neon, which hosts the database; and Google Fonts for the website. Each handles data under its own privacy policy.</li>
+          <li><b>The services BetBuddies runs on:</b> Discord, where everything happens; Railway, which hosts the bot and the website; Neon, which hosts the database; top.gg, where you vote; and Google Fonts for the website. Each handles data under its own privacy policy.</li>
           <li><b>Authorities</b>, if the law requires us to share something.</li>
         </ul>
       </section>
@@ -216,6 +228,7 @@
           <li><b>Picks, capper records and settings</b> are kept so the records stay accurate, including after the bot is removed from a server, so that adding it back restores the history. They are deleted when you delete them or ask us to.</li>
           <li><b>Operating logs</b> are kept while they are useful for running the bot, and may be cleared at any time.</li>
           <li><b>Dashboard sessions</b> end after 14 days, or straight away when you log out.</li>
+          <li><b>Votes</b> are deleted after 90 days.</li>
           <li><b>Flood-protection counts</b> are forgotten within about a minute.</li>
         </ul>
       </section>

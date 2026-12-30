@@ -76,7 +76,7 @@ const parseUnits = (input) => {
 const state = { me: null, page: null, guildId: null, live: null, refresh: null, dirty: false };
 
 class ApiError extends Error {
-  constructor(message, status) { super(message); this.status = status; }
+  constructor(message, status, data = {}) { super(message); this.status = status; this.data = data; }
 }
 
 async function api(path, { method = 'GET', body = undefined } = {}) {
@@ -94,7 +94,7 @@ async function api(path, { method = 'GET', body = undefined } = {}) {
     location.href = `/login?next=${encodeURIComponent(location.pathname)}`;
     throw new ApiError('Log in again.', 401);
   }
-  if (!res.ok) throw new ApiError(data.error || 'Something went wrong. Try again.', res.status);
+  if (!res.ok) throw new ApiError(data.error || 'Something went wrong. Try again.', res.status, data);
   return data;
 }
 
@@ -652,6 +652,7 @@ PAGE_RENDERERS.post = async (el, { quiet }) => {
     ${pageHead('Post a pick', 'It goes to the plays channel as the same card /betslip posts, with the grade and tail buttons.')}
     <div class="post">
       <form class="card post-form" data-post-form novalidate>
+        ${data.vote?.needed ? voteNotice(data.vote.url, 'post picks') : ''}
         <div data-plays>${playsStatus(data)}</div>
         <fieldset><legend>Sportsbook</legend>${chips('platform', options.platforms)}</fieldset>
         <fieldset><legend>Sport</legend>${chips('sport', options.sports)}</fieldset>
@@ -767,7 +768,8 @@ PAGE_RENDERERS.post = async (el, { quiet }) => {
       state.page = 'post';
       renderPage();
     } catch (failure) {
-      error.textContent = failure.message;
+      if (failure.data?.vote) mount(error, html`${failure.message} <a href="${safeUrl(failure.data.vote)}" target="_blank" rel="noopener">Vote on top.gg</a>`);
+      else error.textContent = failure.message;
     }
   });
 
@@ -775,6 +777,17 @@ PAGE_RENDERERS.post = async (el, { quiet }) => {
   showImage(el);
   if (!quiet) el.focus({ preventScroll: true });
 };
+
+/** The daily top.gg vote, with a button to vote and one to check again afterwards. */
+function voteNotice(url, action) {
+  return html`<div class="notice vote">${icon('star')}<span><b>Vote to ${action}.</b> BetBuddies is free; one vote on top.gg unlocks this for 24 hours.</span>
+    <a class="btn xs primary" href="${safeUrl(url)}" target="_blank" rel="noopener">${icon('arrow-square-out')}Vote on top.gg</a>
+    <button class="btn xs ghost" type="button" data-action="recheck">${icon('arrows-clockwise')}I voted</button></div>`;
+}
+
+document.addEventListener('click', (event) => {
+  if (event.target.closest('[data-action="recheck"]')) renderPage();
+});
 
 function playsStatus(data) {
   if (data.plays.ok) return html`<p class="notice ok">${icon('check-circle')}<span>Posts in <b>#${data.plays.name}</b>${data.pingRole ? html` and pings <b>@${data.pingRole}</b>` : ''}.</span></p>`;
@@ -968,7 +981,7 @@ PAGE_RENDERERS.cappers = async (el) => {
         renderPage();
       }
     } catch (error) {
-      toast(error.message, { kind: 'error' });
+      toast(error.message, { kind: 'error', link: error.data?.vote ?? null, linkLabel: 'Vote on top.gg' });
     }
   };
 };

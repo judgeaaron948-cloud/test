@@ -9,6 +9,7 @@ const fmt = require('../lib/format');
 const stats = require('../lib/stats');
 const { getSettings } = require('../lib/settings');
 const { mention } = require('../lib/mentions');
+const votes = require('../lib/votes');
 const hq = require('../hq');
 
 module.exports = {
@@ -28,6 +29,9 @@ module.exports = {
       option.setName('tier').setDescription('Optional label, e.g. "Pro" or "Rookie"').setMaxLength(24).setRequired(false)),
 
   async execute(interaction) {
+    // Before deferring, so the vote card stays private (src/lib/votes.js).
+    if (await votes.gateInteraction(interaction, { action: 'add cappers' })) return undefined;
+
     await interaction.deferReply();
 
     const guildId = interaction.guildId;

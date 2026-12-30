@@ -343,6 +343,10 @@ legend em.req { color: var(--gold); }
 .notice.ok { color: var(--text-2); background: rgba(61, 220, 132, .06); border: 1px solid rgba(61, 220, 132, .2); }
 .notice.ok .i { color: var(--green); }
 .notice.bad { color: var(--gold); background: rgba(245, 185, 66, .07); border: 1px solid rgba(245, 185, 66, .25); }
+.notice.vote { flex-wrap: wrap; color: var(--text-2); background: rgba(239, 43, 79, .07); border: 1px solid rgba(239, 43, 79, .3); }
+.notice.vote > .i { color: var(--gold); }
+.notice.vote > span { flex: 1 1 260px; }
+.notice.vote b { color: var(--text); }
 
 /* The preview is drawn like Discord's dark theme. */
 .preview { position: sticky; top: calc(var(--top) + 1.5rem); }

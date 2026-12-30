@@ -19,10 +19,11 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const {
-  HttpError, securityHeaders, sendJson, redirect, parseCookies, cookie, clientIp, limiter, router, serveFile,
+  HttpError, securityHeaders, sendJson, redirect, readBody, parseCookies, cookie, clientIp, limiter, router, serveFile,
 } = require('./http');
 const sessions = require('./sessions');
 const oauth = require('./oauth');
+const votes = require('../lib/votes');
 const { ROUTES } = require('./api');
 const logger = require('../lib/logger').child('dashboard');
 
@@ -58,6 +59,45 @@ function createApp(client, overrides = {}) {
   const readLimit = limiter({ windowMs: 60_000, max: 300 });
   const writeLimit = limiter({ windowMs: 60_000, max: 60 });
   const postLimit = limiter({ windowMs: 60_000, max: 10 });
+  const webhookLimit = limiter({ windowMs: 60_000, max: 120 });
+
+  /**
+   * top.gg's vote webhook. Only a request signed with TOPGG_WEBHOOK_SECRET is
+   * read. A 2xx tells top.gg it arrived; a 5xx (say, the database is down)
+   * makes it retry.
+   */
+  async function topggWebhook(req, res) {
+    if (req.method !== 'POST') throw new HttpError(405, 'Use POST.');
+    if (!webhookLimit.allow(clientIp(req))) throw new HttpError(429, 'Too many requests.');
+    const raw = (await readBody(req, 16 * 1024)).toString('utf8');
+    const verdict = votes.verify(raw, req.headers);
+    if (!verdict.ok) {
+      logger.warn(`Refused a top.gg webhook: ${verdict.reason}`);
+      return sendJson(res, verdict.reason === 'not-configured' ? 503 : 401, { error: 'Not verified.' });
+    }
+    let body;
+    try {
+      body = JSON.parse(raw);
+    } catch {
+      return sendJson(res, 400, { error: 'Not JSON.' });
+    }
+    const entry = votes.parseWebhook(body);
+    // Anything else, or a vote for another project, is acknowledged and ignored.
+    if (!entry || (entry.projectId && entry.projectId !== String(appId()))) return sendJson(res, 200, { ok: true, ignored: true });
+    // Required lazily: hq pulls in the pick card and the models.
+    const hq = require('../hq');
+    if (entry.kind === 'test') {
+      hq.voteTest(client, entry);
+      return sendJson(res, 200, { ok: true, test: true });
+    }
+    const fresh = await votes.recordVote({ ...entry, source: 'webhook' });
+    sendJson(res, 200, { ok: true });
+    if (fresh) {
+      logger.info(`${entry.username ?? entry.userId} voted on top.gg`);
+      votes.counts(entry.userId).then((tally) => hq.vote(client, entry, tally)).catch(() => hq.vote(client, entry));
+    }
+    return undefined;
+  }
 
   const indexHtml = () => fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8').replaceAll('{{v}}', cfg.version);
   let index = null;
@@ -154,6 +194,7 @@ function createApp(client, overrides = {}) {
         res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
         return res.end('ok');
       }
+      if (url.pathname === '/webhooks/topgg') return await topggWebhook(req, res);
       if (url.pathname === '/login' && req.method === 'GET') return await login(req, res, url);
       if (url.pathname === '/callback' && req.method === 'GET') return await callback(req, res, url);
       if (url.pathname.startsWith('/api/')) return await apiRequest(req, res, url);
@@ -186,7 +227,8 @@ let server = null;
 
 /** Start the dashboard when it is configured. Returns the server, or null. */
 function start(client, { port = Number(process.env.PORT) || 8080 } = {}) {
-  if (!process.env.DISCORD_CLIENT_SECRET) {
+  // The same server takes top.gg's vote webhook, so either secret turns it on.
+  if (!process.env.DISCORD_CLIENT_SECRET && !process.env.TOPGG_WEBHOOK_SECRET) {
     logger.info('Dashboard is off: set DISCORD_CLIENT_SECRET to turn it on.');
     return null;
   }
@@ -198,7 +240,10 @@ function start(client, { port = Number(process.env.PORT) || 8080 } = {}) {
   server.on('error', (error) => logger.error(`Dashboard server error: ${error.message}`));
   server.listen(port, () => logger.info(`Dashboard listening on port ${port} for ${settings().base}`));
 
-  const sweep = setInterval(() => sessions.sweep().catch((error) => logger.debug('Session sweep failed:', error.message)), 6 * 3_600_000);
+  const sweep = setInterval(() => {
+    sessions.sweep().catch((error) => logger.debug('Session sweep failed:', error.message));
+    votes.sweep().catch((error) => logger.debug('Vote sweep failed:', error.message));
+  }, 6 * 3_600_000);
   sweep.unref?.();
   return server;
 }

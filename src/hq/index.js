@@ -42,6 +42,7 @@ const CHANNELS = [
   { key: 'hq_server_logs', category: 'hq_cat_logs', name: '📥・server-logs', topic: 'Servers the bot joins and leaves.' },
   { key: 'hq_capper_logs', category: 'hq_cat_logs', name: '👥・capper-logs', topic: 'Cappers added, reactivated or removed in any server.' },
   { key: 'hq_bot_status', category: 'hq_cat_logs', name: '🟢・bot-status', topic: 'Bot starts and stops, and health warnings.' },
+  { key: 'hq_vote_logs', category: 'hq_cat_logs', name: '💌・vote-logs', topic: 'Every top.gg vote for BetBuddies, the moment it lands.' },
 ];
 
 const NEEDED = [PermissionFlagsBits.ManageChannels, PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages];
@@ -340,6 +341,30 @@ function capper(client, interaction, target, action) {
   return send(client, 'hq_capper_logs', card.toMessage());
 }
 
+/** A top.gg vote, with the voter's count this month. */
+function vote(client, entry, tally = null) {
+  const name = fmt.clean(entry.username ?? 'Someone');
+  const until = Math.floor((entry.createdAt.getTime() + 24 * 3_600_000) / 1000);
+  const again = entry.expiresAt ? Math.floor(entry.expiresAt.getTime() / 1000) : null;
+  const lines = [
+    `### 💌 ${name} voted${entry.weight > 1 ? ` · counts ×${entry.weight} (weekend)` : ''}`,
+    tally ? `Their vote **#${tally.mine}** this month · **${tally.today}** ${fmt.plural(tally.today, 'vote')} today · **${tally.month}** this month` : null,
+    `-# \`${entry.userId}\` · posting unlocked until <t:${until}:f>${again ? ` · can vote again <t:${again}:R>` : ''}`,
+  ].filter(Boolean).join('\n');
+  const card = v2.card(COLORS.success).section(lines, { thumbnail: entry.avatarUrl ?? undefined });
+  return send(client, 'hq_vote_logs', card.toMessage());
+}
+
+/** A test delivery from top.gg's dashboard: the webhook works. */
+function voteTest(client, entry) {
+  const card = v2.card().text(
+    `### ✅ Webhook test from ${fmt.clean(entry.username ?? 'top.gg')}`,
+    'top.gg reached BetBuddies and the signature checked out. Real votes will show up here.',
+    `-# ${at()}`,
+  );
+  return send(client, 'hq_vote_logs', card.toMessage());
+}
+
 /** Bot started, stopping, or unhealthy. */
 function status(client, { title, lines = [], kind = 'success' }) {
   const color = { success: COLORS.success, warning: COLORS.warning, error: COLORS.error }[kind] ?? null;
@@ -375,5 +400,7 @@ module.exports = {
   serverList: safely('serverList', serverList),
   capper: safely('capper', capper),
   status: safely('status', status),
+  vote: safely('vote', vote),
+  voteTest: safely('voteTest', voteTest),
   MessageFlags,
 };

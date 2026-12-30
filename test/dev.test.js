@@ -13,10 +13,14 @@ const assert = require('node:assert/strict');
 
 const dev = require('../src/lib/devCommands');
 
+// The opt-out list, in memory instead of the database.
+const optedOut = new Set();
+dev.setOptOutStore({ has: async (id) => optedOut.has(id), add: async (id) => { optedOut.add(id); } });
+
 function fakeMessage(authorId, content, { bot = false, system = false } = {}) {
   const replies = [];
   return {
-    author: { id: authorId, bot, tag: `${authorId}#0001` },
+    author: { id: authorId, bot, tag: `${authorId}#0001`, username: 'devowner' },
     system,
     content,
     guild: null,
@@ -88,9 +92,25 @@ test('$dmuser sends to a user ID and reports back', async () => {
   const message = fakeMessage('dev-owner', '$dmuser 111111111111111111 hey there, thanks for reaching out');
   assert.equal(await dev.maybeHandle(fakeClient({ sendSpy }), message), true);
   assert.equal(sent.length, 1, 'the DM was sent');
-  assert.equal(sent[0].content, 'hey there, thanks for reaching out');
+  assert.match(sent[0].content, /^\*\*devowner from the BetBuddies team\*\*\n/, 'top.gg rule: the DM says who sent it');
+  assert.match(sent[0].content, /hey there, thanks for reaching out/);
+  const button = sent[0].components[0].toJSON().components[0];
+  assert.equal(button.custom_id, dev.OPT_OUT_ID, 'top.gg rule: the DM has an opt-out button');
   assert.deepEqual(sent[0].allowedMentions, { parse: [] });
   assert.match(message.replies[0], /✅ Sent to \*\*target#0001\*\*/);
+});
+
+test('the opt-out button stops further DMs', async () => {
+  const replies = [];
+  await dev.optOut({ user: { id: '111111111111111111' }, reply: async (payload) => { replies.push(payload); } });
+  assert.match(replies[0].content, /won't message you again/);
+
+  const sent = [];
+  const message = fakeMessage('dev-owner', '$dmuser 111111111111111111 one more thing');
+  await dev.maybeHandle(fakeClient({ sendSpy: async (payload) => { sent.push(payload); } }), message);
+  assert.equal(sent.length, 0, 'nothing is sent to someone who opted out');
+  assert.match(message.replies[0], /asked the team not to DM them/);
+  optedOut.clear();
 });
 
 test('$dmuser refuses bad input, unknown users and bots', async () => {
