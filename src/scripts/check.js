@@ -39,6 +39,8 @@ const libs = [
   '../models',
   '../interactions',
   '../services/reminders',
+  '../services/slips',
+  '../lib/slipLinks',
 ];
 
 for (const lib of libs) {

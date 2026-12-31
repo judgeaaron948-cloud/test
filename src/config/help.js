@@ -178,6 +178,14 @@ const CATEGORIES = [
           + 'Beating that fair price is where an edge actually comes from.',
         usage: '/odds novig side-a side-b',
       },
+      {
+        name: 'Slip links',
+        emoji: '🔗',
+        kind: 'mention',
+        description: 'Reply to any pick, typed or a slip screenshot, with `@BetBuddies` and a book, like `@BetBuddies draftkings`, '
+          + 'and the bot replies with a link that opens that book with the bet already in your slip. Leave the book out to see '
+          + 'every book that has it, with its price and how many legs matched. Check the legs and the price before you place it.',
+      },
     ],
   },
   {

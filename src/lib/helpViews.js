@@ -60,10 +60,16 @@ function avatar(client) {
   return client.user?.displayAvatarURL?.({ extension: 'png', size: 256 }) ?? 'https://cdn.discordapp.com/embed/avatars/0.png';
 }
 
+// Entries that are not slash commands are buttons, unless they say they are
+// used by mentioning the bot (`kind: 'mention'`).
+const isMention = (entry) => entry.kind === 'mention';
+
 function counts(client, category) {
   const commands = category.commands.filter((entry) => isCommand(client, entry)).length;
-  const buttons = category.commands.length - commands;
-  return [commands && plural(commands, 'command'), buttons && plural(buttons, 'button')].filter(Boolean).join(' · ');
+  const mentions = category.commands.filter((entry) => !isCommand(client, entry) && isMention(entry)).length;
+  const buttons = category.commands.length - commands - mentions;
+  return [commands && plural(commands, 'command'), buttons && plural(buttons, 'button'), mentions && plural(mentions, '@mention')]
+    .filter(Boolean).join(' · ');
 }
 
 const payload = (container) => ({ components: [container], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } });
@@ -227,7 +233,8 @@ function commandView(client, owner, name) {
     if (command.guildOnly === false) meta.push('works in DMs');
     blocks.push([`-# ${meta.join(' · ')}`]);
   } else {
-    blocks.push([`-# ${entry.permission ?? 'Everyone'} · a button on the bot's messages, not a slash command`]);
+    const how = isMention(entry) ? 'mention the bot in a reply, not a slash command' : 'a button on the bot\'s messages, not a slash command';
+    blocks.push([`-# ${entry.permission ?? 'Everyone'} · ${how}`]);
   }
   for (const block of blocks) container.addTextDisplayComponents(text(block.join('\n')));
   container.addSeparatorComponents(divider());

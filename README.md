@@ -29,9 +29,12 @@ npm start
 | `LOG_LEVEL` | no | `debug`, `info` (default), `warn`, `error` |
 | `INVITE_URL`, `SUPPORT_URL`, `WEBSITE_URL` | no | Buttons shown in `/help` (default: the official invite, support server and betbuddies.xyz) |
 | `TZ` | no | Time zone for periods like Today, e.g. `America/New_York` (default: the host's) |
+| `UNABATED_API_KEY` | no | Turns on [slip links](#slip-links). Off while blank |
+| `UNABATED_API_BASE_URL` | no | The slip API's address (default: `https://data.unabated.com`) |
 
 **Gateway intents:** enable **Server Members Intent** in the Developer Portal. It is needed to read
-member roles for the capper-role check. Message Content is no longer required.
+member roles for the capper-role check. Message Content is no longer required for picks; slip links
+need it to read a message someone replies to (picks the bot posted are read from the database).
 
 **First-run configuration:** run `/config plays-channel` before cappers can post.
 
@@ -184,6 +187,37 @@ The same maths the tracker runs on, exposed so anyone can check it.
 | `/odds parlay legs [units]` | Combine legs into one price and see the real hit rate |
 | `/odds novig side-a side-b` | Strip the book's margin to find the fair price |
 
+### Slip links
+
+Reply to any pick in Discord, typed or a slip screenshot, with `@BetBuddies` and a book, and the bot
+replies with a link that opens that book with the bet already in the slip:
+
+| You send | You get |
+| --- | --- |
+| A reply to a pick: `@BetBuddies dk` | That book first, then every other book that has the pick |
+| A reply to a pick: `@BetBuddies` | Every book that has it, whole slips first, then by price |
+| On its own: `@BetBuddies fd Lakers -3.5`, or with a screenshot attached | The same, for the pick in your message |
+| Just `@BetBuddies` | How it works |
+
+The reply says "reading the pick" at once and turns into the slip a few seconds later: the legs as the
+book matched them, one row per book with its price and how many legs it has, an **Open** button for
+each, and **Compare every book**. A slip that is missing legs says so, and so does a book that matched a
+different line than the pick (226.5 when the pick says 230.5); books that kept the line are listed first.
+Books are named the way people type them (`dk`, `fanduel`, `mgm`, `czr`, `pp`, `ud`, `pick6`, `espn bet`…).
+
+How it works: the pick goes to the [Gambly + Unabated API](https://docs.unabated.com/guides/bet-slips)
+(`POST /api/v1/bet/generate`, then `GET /api/v1/bet/status/{id}` until it is matched), which reads text
+or images and returns one slip per sportsbook. A screenshot is tried first and the text after it. A
+BetBuddies pick is read from its stored slip, so everyone asking about it shares one match, and a result
+is reused for three minutes. Members can ask once every ten seconds.
+
+To turn it on, sign up as a content partner at [tools.unabated.com/free-api](https://tools.unabated.com/free-api)
+and set `UNABATED_API_KEY`. The Free API covers DraftKings, FanDuel, BetMGM, Caesars, Fanatics, theScore
+Bet, PrizePicks, DraftKings Pick6, Underdog, Novig, ProphetX, Kalshi and Polymarket, and its links carry
+your partner code. It stays free while you meet Gambly's monthly link traffic targets. Before turning it
+on, add the slip service to the privacy policy (picks and screenshots are sent to it), and check the
+affiliate rules in the states you reach if you earn from the links.
+
 ### Administration
 
 | Command | Permission | Purpose |
@@ -248,10 +282,12 @@ src/
     settings.js            per-guild config with a short-lived cache
     db.js                  PostgreSQL pool, health, latency
     logger.js              levelled, coloured logging
+    slipLinks.js           slip links: reading "@BetBuddies dk" requests, finding the pick, the replies
   models/                  Capper, Betslip, Settings over Postgres tables; schema.js creates them
-  events/                  ready, interactionCreate
+  events/                  ready, interactionCreate, messageCreateSlip (slip links)
   interactions/            grade, tail, and the component router
   services/reminders.js    periodic sweep for ungraded picks
+  services/slips.js        the slip API client, with the shared three-minute cache
   commands/                22 slash commands
   scripts/                 check.js (pre-flight), migrate.js, build-docs.js (website reference)
 test/                      unit tests for odds, stats, embeds, components, CSV, help, the data layer and

@@ -3,6 +3,7 @@
 const { Events, ActivityType } = require('discord.js');
 const { Betslip, Capper } = require('../models');
 const reminders = require('../services/reminders');
+const slips = require('../services/slips');
 const hq = require('../hq');
 const live = require('../hq/live');
 const serverConfig = require('../server/config');
@@ -38,6 +39,9 @@ module.exports = {
       `Servers: ${client.guilds.cache.size}  ·  Commands: ${client.commands.size}`,
       `discord.js ${require('discord.js').version}  ·  Node ${process.version}`,
     ]);
+    logger.info(slips.enabled()
+      ? `Slip links on: reply to a pick with @${client.user.username} and a book`
+      : 'Slip links off: set UNABATED_API_KEY to turn them on');
 
     // Command IDs make the mentions in /help clickable.
     await client.application.commands.fetch().catch((error) => logger.warn('Could not fetch command IDs:', error.message));
