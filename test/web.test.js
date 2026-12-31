@@ -425,6 +425,28 @@ test('the dashboard runs end to end', { skip: url ? false : 'set TEST_DATABASE_U
       }
     });
 
+    await t.test('a capper shares a public record page, and admins can close every page', async () => {
+      const on = await call('alice', `/api/guilds/${guildId}/profile`, { method: 'PATCH', body: { public: true, bio: 'Sides and totals.' } });
+      assert.equal(on.status, 200, on.text);
+      const link = new URL(on.json.public.url).pathname;
+      assert.match(link, /^\/c\/alice-[a-z2-9]{5}$/);
+      assert.equal((await Capper.findOne({ guildId, userId: ids.alice })).publicSlug, link.slice(3), 'the link is stored on the capper');
+
+      const page = await call(null, link);
+      assert.equal(page.status, 200, 'no login needed');
+      assert.match(page.text, /Sides and totals\./);
+      assert.equal(page.headers.get('x-robots-tag'), 'noindex');
+      assert.equal((await call('admin', `/api/guilds/${guildId}/profile/${ids.alice}`)).json.public.live, true);
+
+      assert.equal((await call('admin', `/api/guilds/${guildId}/settings`, { method: 'PATCH', body: { publicProfiles: false } })).status, 200);
+      assert.equal((await call(null, link)).status, 404, 'the admin switch closes it at once');
+      assert.equal((await call('admin', `/api/guilds/${guildId}/settings`, { method: 'PATCH', body: { publicProfiles: true } })).status, 200);
+      assert.equal((await call(null, link)).status, 200);
+
+      assert.equal((await call('alice', `/api/guilds/${guildId}/profile`, { method: 'PATCH', body: { public: false } })).status, 200);
+      assert.equal((await call(null, link)).status, 404, 'turning it off breaks the link');
+    });
+
     await t.test('logging out ends the session everywhere', async () => {
       assert.equal((await call('mallory', '/api/logout', { method: 'POST' })).status, 200);
       assert.equal((await call('mallory', '/api/me')).status, 401);

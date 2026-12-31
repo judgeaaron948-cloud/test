@@ -49,7 +49,7 @@
       <section aria-labelledby="privacy">
         <p class="eyebrow">Legal</p>
         <h1 id="privacy">Privacy Policy</h1>
-        <p class="legal-meta">Effective December 25, 2026 · Last updated December 27, 2026</p>
+        <p class="legal-meta">Effective December 25, 2026 · Last updated December 31, 2026</p>
         <p class="doc-lede">
           This policy explains what the BetBuddies Discord bot, the website betbuddies.xyz and the dashboard collect, why, who can see
           it, and how to have it deleted. It goes with the <a href="../terms/">Terms of Service</a>.
@@ -104,7 +104,7 @@
         <p>This is most of what BetBuddies stores:</p>
         <ul>
           <li><b>Each pick:</b> its title and the capper's reasoning, stake, odds, sport, sportsbook, bet type, confidence and parlay legs, an optional sportsbook link and slip screenshot, the server, channel and message it was posted in, its result, who graded or edited it and when, and the user IDs of members who pressed Tail or Fade.</li>
-          <li><b>Each capper:</b> their Discord user ID and username, an optional display name, bio and tier, who added them, and their record (wins, losses, profit, ROI and streaks), which is worked out from their picks.</li>
+          <li><b>Each capper:</b> their Discord user ID and username, an optional display name, bio and tier, who added them, their record (wins, losses, profit, ROI and streaks), which is worked out from their picks, and the link of their <a href="#website-public">public record page</a> while they have one turned on.</li>
           <li><b>Screenshots</b> are uploaded to the pick's Discord message, so Discord stores the image itself.</li>
         </ul>
 
@@ -181,6 +181,21 @@
           in Discord.
         </p>
 
+        <h3 id="website-public">Public record pages</h3>
+        <p>
+          A capper can choose to turn on a public page for their record in one server, at a link on
+          dashboard.betbuddies.xyz. It is off until they turn it on. While it is on, <b>anyone with the link</b> can see it
+          without logging in: the capper's display name, avatar, tier and bio, the server's name and icon, their stats and
+          profit curve, and their graded picks (each pick's title, reasoning, sport, sportsbook, bet type, stake, odds,
+          result and dates). Pending picks are only counted, never shown. The page does not show who tailed or faded a pick,
+          or anything about other members.
+        </p>
+        <p>
+          The page is not listed anywhere and asks search engines not to index it, but anyone the link is shared with can
+          see it and pass it on. The capper can turn it off at any time, which breaks the link straight away, and the
+          server's admins can turn public pages off for the whole server. Visiting a public page sets no cookies.
+        </p>
+
         <h3 id="website-site">betbuddies.xyz</h3>
         <p>
           betbuddies.xyz is a static site. It has no accounts, cookies, analytics or tracking scripts. When you visit it,
@@ -206,6 +221,7 @@
         <ul>
           <li><b>Members of the same server</b> see the picks posted there and the stats built from them. Each server's data is kept apart, so records from one server never show up in another.</li>
           <li><b>Admins and cappers</b> can download pick history as a CSV file with <code>/export</code>: admins for the whole server, cappers for their own picks.</li>
+          <li><b>Anyone with the link</b> to a capper's <a href="#website-public">public record page</a>, while that capper has it turned on, sees what that page shows.</li>
           <li><b>The BetBuddies team</b>, through the database and the operating logs above.</li>
           <li><b>The services BetBuddies runs on:</b> Discord, where everything happens; Railway, which hosts the bot and the website; Neon, which hosts the database; top.gg, where you vote; and Google Fonts for the website. Each handles data under its own privacy policy.</li>
           <li><b>Authorities</b>, if the law requires us to share something.</li>
@@ -238,6 +254,7 @@
         <ul>
           <li>Cappers can delete their own picks with <code>/deletebet</code>. Admins can delete any pick, and can remove a capper together with all of their picks with <code>/removecapper</code> and <code>purge:true</code>. These cannot be undone.</li>
           <li>Removing the bot from a server stops it collecting anything new there.</li>
+          <li>Cappers can turn their public record page off in the dashboard. The link stops working at once.</li>
           <li>To get a copy of your data, or to have it deleted (your picks, your capper record, a whole server's data, or log entries about you), ask in the <a href="https://discord.gg/w9yaBpPaRM" rel="noopener">support server</a>. We check that the request comes from the account or the server owner concerned, and act on it within 30 days.</li>
         </ul>
         <p>

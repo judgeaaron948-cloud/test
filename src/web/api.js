@@ -18,6 +18,7 @@ const { avatarsFor } = require('../views/shared');
 const { HttpError, readJson } = require('./http');
 const { roleIn, forget, can, managesFromOAuth, SNOWFLAKE } = require('./access');
 const serialize = require('./serialize');
+const record = require('./record');
 const { validatePick, readImage, publish } = require('./publish');
 const votes = require('../lib/votes');
 const logger = require('../lib/logger').child('dashboard');
@@ -78,11 +79,20 @@ const avatarsOf = (client, ids) => avatarsFor(client, [...new Set(ids.filter(Boo
 
 async function me(ctx) {
   const { client, session } = ctx;
+  // One read for every server the member is a registered capper in.
+  const rows = await Capper.find({ userId: session.userId });
+  const capperIn = new Map(rows.map((row) => [row.guildId, row]));
   const servers = (await mapLimit(session.guilds, 4, async (entry) => {
     const guild = client.guilds.cache.get(entry.id);
     if (guild) {
       const found = await roleIn(client, entry.id, session.userId);
-      return found.role ? { ...serialize.guild(guild), role: found.role, botIn: true } : null;
+      const capper = capperIn.get(entry.id);
+      return found.role ? {
+        ...serialize.guild(guild),
+        role: found.role,
+        botIn: true,
+        capper: capper ? { active: capper.active !== false, public: Boolean(capper.publicSlug) } : null,
+      } : null;
     }
     if (!managesFromOAuth(entry)) return null;
     return {
@@ -163,7 +173,8 @@ async function overview(ctx) {
   return {
     guild: serialize.guild(guild),
     role: found.role,
-    stats: { all: serialize.statsOf(all), today: serialize.statsOf(today) },
+    stats: { all: serialize.statsOf(all), today: serialize.statsOf(today), month: serialize.statsOf(stats.computeStats(month)) },
+    curve: record.curve(month),
     cappers: { active: cappers.filter((capper) => capper.active).length, total: cappers.length },
     plays: plays ? { id: plays, name: guild.channels.cache.get(plays)?.name ?? null } : null,
     recent: recent.map((bet) => serialize.pick(bet, { access: found, userId: ctx.session.userId, avatars })),
@@ -327,7 +338,10 @@ async function leaderboard(ctx) {
 
 // ── Cappers ────────────────────────────────────────────────────────────────
 
-function capperJson(capper, avatars) {
+/** A public record page's address, or null while it is off. */
+const publicUrl = (ctx, capper) => (capper?.publicSlug ? `${ctx.base}/c/${capper.publicSlug}` : null);
+
+function capperJson(capper, avatars, ctx) {
   return {
     id: capper.userId,
     name: capper.displayName || capper.username,
@@ -335,6 +349,7 @@ function capperJson(capper, avatars) {
     displayName: capper.displayName ?? null,
     tier: capper.tier ?? null,
     active: capper.active !== false,
+    publicUrl: publicUrl(ctx, capper),
     avatar: avatars.get(capper.userId) ?? serialize.defaultAvatar(capper.userId),
     record: `${capper.wins ?? 0}-${capper.losses ?? 0}${capper.pushes ? `-${capper.pushes}` : ''}`,
     profit: capper.profit ?? 0,
@@ -352,8 +367,9 @@ async function listCappers(ctx) {
   const avatars = await avatarsOf(ctx.client, cappers.map((capper) => capper.userId));
   const role = settings?.capperRoleId ? found.guild.roles.cache.get(settings.capperRoleId) : null;
   return {
-    cappers: cappers.map((capper) => capperJson(capper, avatars)),
+    cappers: cappers.map((capper) => capperJson(capper, avatars, ctx)),
     capperRole: role ? { id: role.id, name: role.name } : null,
+    publicProfiles: settings?.publicProfiles !== false,
   };
 }
 
@@ -430,6 +446,106 @@ async function searchMembers(ctx) {
   };
 }
 
+// ── Profiles ───────────────────────────────────────────────────────────────
+
+const BIO_MAX = 280;
+const SLUG_TRIES = 5;
+
+/** Where a capper's public page stands, for the capper and for admins. */
+function publicState(ctx, capper, settings) {
+  const allowed = settings?.publicProfiles !== false;
+  const on = Boolean(capper.publicSlug);
+  return { allowed, on, live: on && allowed && capper.active !== false, url: publicUrl(ctx, capper) };
+}
+
+/**
+ * One capper's record: the same numbers as /capperstats, the curve, form,
+ * splits and graded picks. Anyone who can open the server sees it, as anyone
+ * there can run /capperstats; the public page's controls are only theirs.
+ */
+async function profile(ctx) {
+  const found = await access(ctx);
+  const userId = ctx.params.user === 'me' ? ctx.session.userId : ctx.params.user;
+  if (!SNOWFLAKE.test(userId)) throw new HttpError(404, 'There is no such capper.');
+  const own = userId === ctx.session.userId;
+  const [capper, settings] = await Promise.all([Capper.findOne({ guildId: found.guildId, userId }), getSettings(found.guildId)]);
+  if (!capper) {
+    if (own) return { own, registered: false, role: found.role };
+    throw new HttpError(404, 'That member is not a registered capper here.');
+  }
+
+  const period = record.periodOf(ctx.query.get('period'));
+  const [bets, user] = await Promise.all([
+    Betslip.find({ guildId: found.guildId, capperId: userId }, { order: 'desc' }),
+    ctx.client.users.fetch(userId).catch(() => null),
+  ]);
+  return {
+    own,
+    registered: true,
+    role: found.role,
+    capper: {
+      id: userId,
+      name: capper.displayName || capper.username,
+      username: capper.username,
+      tier: capper.tier ?? null,
+      bio: capper.bio ?? null,
+      active: capper.active !== false,
+      avatar: user?.displayAvatarURL?.({ extension: 'webp', size: 128 }) ?? serialize.defaultAvatar(userId),
+      since: capper.createdAt,
+    },
+    record: record.buildRecord(bets, { period }),
+    public: own || found.role === 'admin' ? publicState(ctx, capper, settings) : null,
+    bioMax: BIO_MAX,
+  };
+}
+
+/** A capper turns their public page on or off, or changes the bio it shows. */
+async function updateProfile(ctx) {
+  const found = await access(ctx);
+  const body = await readJson(ctx.req);
+  const fail = (message) => { throw new HttpError(400, message); };
+  const where = { guildId: found.guildId, userId: ctx.session.userId };
+  const capper = await Capper.findOne(where);
+  if (!capper) throw new HttpError(409, 'Only registered cappers have a record page. Ask an admin to add you on the Cappers page.');
+  if (capper.active === false) throw new HttpError(409, 'Your capper profile here is deactivated. Ask an admin to add you again.');
+
+  const patch = {};
+  if ('bio' in body) {
+    if (body.bio !== null && typeof body.bio !== 'string') fail('The bio must be text.');
+    const bio = String(body.bio ?? '').replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    if ([...bio].length > BIO_MAX) fail(`Keep the bio to ${BIO_MAX} characters.`);
+    patch.bio = bio || null;
+  }
+  const settings = await getSettings(found.guildId, { fresh: true });
+  if ('public' in body) {
+    if (typeof body.public !== 'boolean') fail('Public takes true or false.');
+    if (body.public && settings?.publicProfiles === false) {
+      throw new HttpError(409, 'An admin has turned public record pages off for this server.');
+    }
+    if (body.public && !capper.publicSlug) patch.publicSlug = record.newSlug(capper.displayName || capper.username);
+    if (!body.public) patch.publicSlug = null;
+  }
+  if (!('bio' in body) && !('public' in body)) fail('Nothing to change.');
+  // Turning on a page that is already on keeps its link.
+  if (!Object.keys(patch).length) return { ok: true, bio: capper.bio ?? null, public: publicState(ctx, capper, settings) };
+
+  let saved = null;
+  for (let attempt = 1; !saved; attempt += 1) {
+    try {
+      saved = await Capper.update(where, patch);
+      if (!saved) throw new HttpError(404, 'Your capper profile no longer exists.');
+    } catch (error) {
+      // Two links can only collide by chance: draw another.
+      if (error.code !== '23505' || !patch.publicSlug || attempt >= SLUG_TRIES) throw error;
+      patch.publicSlug = record.newSlug(capper.displayName || capper.username);
+    }
+  }
+  if ('publicSlug' in patch) {
+    logger.info(`${ctx.session.username} turned their public record page ${patch.publicSlug ? 'on' : 'off'} in ${found.guild.name}`);
+  }
+  return { ok: true, bio: saved.bio ?? null, public: publicState(ctx, saved, settings) };
+}
+
 // ── Settings ───────────────────────────────────────────────────────────────
 
 function settingsJson(settings) {
@@ -445,6 +561,7 @@ function settingsJson(settings) {
     reminderMode: settings?.reminderMode === 'channel' ? 'channel' : 'dm',
     unitValue: settings?.unitValue ?? 0,
     currencySymbol: settings?.currencySymbol || '$',
+    publicProfiles: settings?.publicProfiles !== false,
   };
 }
 
@@ -514,7 +631,7 @@ async function patchSettings(ctx) {
     } else patch.pingRoleId = null;
   }
   if ('capperRoleId' in body) patch.capperRoleId = body.capperRoleId ? roleFor(body.capperRoleId, 'capper role').id : null;
-  for (const key of ['allowTailing', 'requireImage', 'autoThread']) {
+  for (const key of ['allowTailing', 'requireImage', 'autoThread', 'publicProfiles']) {
     if (key in body) {
       if (typeof body[key] !== 'boolean') fail('Switches take true or false.');
       patch[key] = body[key];
@@ -600,6 +717,8 @@ const ROUTES = [
   ['POST', '/api/guilds/:guild/cappers', addCapper, { write: true }],
   ['PATCH', '/api/guilds/:guild/cappers/:user', updateCapper, { write: true }],
   ['GET', '/api/guilds/:guild/members', searchMembers],
+  ['GET', '/api/guilds/:guild/profile/:user', profile],
+  ['PATCH', '/api/guilds/:guild/profile', updateProfile, { write: true }],
   ['GET', '/api/guilds/:guild/settings', getSettingsRoute],
   ['PATCH', '/api/guilds/:guild/settings', patchSettings, { write: true }],
   ['GET', '/api/guilds/:guild/live', liveStream, { stream: true }],

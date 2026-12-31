@@ -31,11 +31,14 @@ CREATE TABLE IF NOT EXISTS guild_settings (
   auto_thread        boolean NOT NULL DEFAULT false,
   reminder_hours     integer NOT NULL DEFAULT 12,
   reminder_mode      text NOT NULL DEFAULT 'dm',
+  public_profiles    boolean NOT NULL DEFAULT true,
   created_at         timestamptz NOT NULL DEFAULT now(),
   updated_at         timestamptz NOT NULL DEFAULT now()
 );
 -- Keeps the default in step with the brand colour on databases made earlier.
 ALTER TABLE guild_settings ALTER COLUMN brand_color SET DEFAULT ${Number(COLORS.brand)};
+-- Whether cappers here may turn on a public record page. Added later.
+ALTER TABLE guild_settings ADD COLUMN IF NOT EXISTS public_profiles boolean NOT NULL DEFAULT true;
 
 CREATE TABLE IF NOT EXISTS cappers (
   guild_id             text NOT NULL,
@@ -59,12 +62,19 @@ CREATE TABLE IF NOT EXISTS cappers (
   current_streak_count integer NOT NULL DEFAULT 0,
   longest_win_streak   integer NOT NULL DEFAULT 0,
   last_graded_at       timestamptz,
+  public_slug          text,
   created_at           timestamptz NOT NULL DEFAULT now(),
   updated_at           timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (guild_id, user_id)
 );
 
 CREATE INDEX IF NOT EXISTS cappers_guild_profit_idx ON cappers (guild_id, profit DESC);
+
+-- The link of a capper's public record page, or NULL while it is off. Added later.
+ALTER TABLE cappers ADD COLUMN IF NOT EXISTS public_slug text;
+CREATE UNIQUE INDEX IF NOT EXISTS cappers_public_slug_idx ON cappers (public_slug) WHERE public_slug IS NOT NULL;
+-- "Every server this member is a capper in", for the dashboard's server list.
+CREATE INDEX IF NOT EXISTS cappers_user_idx ON cappers (user_id);
 
 CREATE TABLE IF NOT EXISTS betslips (
   id               bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

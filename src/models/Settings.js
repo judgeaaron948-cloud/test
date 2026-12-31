@@ -47,6 +47,9 @@ const table = defineTable({
     // Where reminders go: 'dm' to the capper, 'channel' in the results channel, or 'off'.
     reminderMode: {},
 
+    // Whether cappers here may share a public record page. Off hides every one.
+    publicProfiles: {},
+
     createdAt: { readOnly: true },
     updatedAt: { readOnly: true },
   },

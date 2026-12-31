@@ -108,6 +108,24 @@ Discord shows up on it the moment it is saved (`src/lib/live.js`).
 - **Admins** (server owner, Administrator or Manage Server): overview, settings, cappers, every pick (grade, undo,
   delete), leaderboard, post picks.
 - **Cappers** (registered and active, or holding the capper role): post picks and grade their own.
+- **Records**: every registered capper has a record page (profit curve, form, splits by sport and bet type, graded
+  picks), opened from the leaderboard, the overview or **My record**.
+
+### Public record pages
+
+A registered capper can turn on a public page for their record from **My record**, so they can show it outside
+Discord: `dashboard.betbuddies.xyz/c/<name>-<five random characters>`. Anyone with the link can open it without
+logging in (`src/web/recordPage.js`). It shows their name, avatar, tier and bio, the server's name, the numbers, the
+profit curve and their latest graded picks. Pending picks are only counted, so nothing is visible outside the server
+before it is graded; picks brought in with `npm run import-history` are marked as imported. Link previews use the
+same card as `/mystats`, from `/c/<link>/card.png`.
+
+- Pages are unlisted: the link is unguessable, and every response says `noindex`.
+- The capper turns it on and off. Off deletes the link; on again makes a new one.
+- Admins can switch public pages off for their whole server in Settings (`guild_settings.public_profiles`), which
+  takes every page there down at once. A deactivated capper's page is down too.
+- Pages are rendered on the server, cached for a minute and dropped on any grade or change to the capper or the
+  settings, and rate limited per visitor.
 
 Login is Discord OAuth2 (`identify guilds`). Sessions live in `dashboard_sessions` and expire after 14 days; the
 browser holds a random token and the table only its HMAC. Every change needs the session's CSRF token, and every
@@ -249,8 +267,9 @@ increments a counter in place, so a dropped write cannot desync the leaderboard 
 A loss costs the stake. A push is flat.
 
 **Win rate and ROI measure different things.** Win rate is wins over *decided* bets, so pushes are
-excluded. ROI is profit over *everything staked*, so pushes are included in the denominator. Both are
-reported because a capper can have a high win rate and negative ROI by taking bad prices.
+excluded. ROI is profit over the stakes of *decided* bets: a push hands its stake back with no action, so it is
+left out of the denominator too (units risked still counts every settled stake). Both are reported because a
+capper can have a high win rate and negative ROI by taking bad prices.
 
 **Streaks skip pushes** rather than breaking on them, matching how the industry reports records.
 

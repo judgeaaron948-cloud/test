@@ -9,6 +9,7 @@
  *   GET  /callback  back from Discord: start a session
  *   GET  /healthz   "ok", for Railway
  *   /api/*          JSON (src/web/api.js), behind the session cookie
+ *   GET  /c/*       public record pages (src/web/recordPage.js), no login
  *   anything else   the single-page app in src/web/public
  *
  * Off unless DISCORD_CLIENT_SECRET is set. Listens on PORT (Railway sets it),
@@ -25,6 +26,7 @@ const sessions = require('./sessions');
 const oauth = require('./oauth');
 const votes = require('../lib/votes');
 const { ROUTES } = require('./api');
+const { createRecordPages } = require('./recordPage');
 const logger = require('../lib/logger').child('dashboard');
 
 const PUBLIC = path.join(__dirname, 'public');
@@ -60,6 +62,7 @@ function createApp(client, overrides = {}) {
   const writeLimit = limiter({ windowMs: 60_000, max: 60 });
   const postLimit = limiter({ windowMs: 60_000, max: 10 });
   const webhookLimit = limiter({ windowMs: 60_000, max: 120 });
+  const recordPages = createRecordPages({ client, base: cfg.base, version: cfg.version });
 
   /**
    * top.gg's vote webhook. Only a request signed with TOPGG_WEBHOOK_SECRET is
@@ -175,7 +178,7 @@ function createApp(client, overrides = {}) {
     }
 
     if (!client.isReady?.()) throw new HttpError(503, 'BetBuddies is starting up. Try again in a few seconds.');
-    const body = await handler({ client, session, req, res, params: found.params, query: url.searchParams });
+    const body = await handler({ client, session, req, res, params: found.params, query: url.searchParams, base: cfg.base });
     if (!res.headersSent) sendJson(res, 200, body);
     return undefined;
   }
@@ -198,6 +201,7 @@ function createApp(client, overrides = {}) {
       if (url.pathname === '/login' && req.method === 'GET') return await login(req, res, url);
       if (url.pathname === '/callback' && req.method === 'GET') return await callback(req, res, url);
       if (url.pathname.startsWith('/api/')) return await apiRequest(req, res, url);
+      if (await recordPages.handle(req, res, url)) return undefined;
 
       if (req.method !== 'GET' && req.method !== 'HEAD') throw new HttpError(405, 'That is not allowed here.');
       if (url.pathname !== '/' && url.pathname !== '/index.html'

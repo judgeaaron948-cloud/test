@@ -67,6 +67,7 @@ test('postgres round trips', { skip: url ? false : 'set TEST_DATABASE_URL to run
     assert.equal(created.reminderMode, 'dm');
     assert.equal(created.currencySymbol, '$');
     assert.equal(created.brandColor, COLORS.brand);
+    assert.equal(created.publicProfiles, true, 'cappers may share a public record page unless an admin says no');
 
     const patched = await Settings.upsert(guildId, { unitValue: 2.5, resultsChannelId: null });
     assert.equal(patched.unitValue, 2.5);
@@ -101,6 +102,17 @@ test('postgres round trips', { skip: url ? false : 'set TEST_DATABASE_URL to run
     reloaded.active = true;
     await Capper.save(reloaded);
     assert.equal(await Capper.count({ guildId, active: true }), 1);
+
+    // A public record page's link is unique across every server.
+    const slug = `db-test-${guildId}`;
+    assert.equal(reloaded.publicSlug, null, 'public pages start off');
+    await Capper.update({ guildId, userId: 'capper-1' }, { publicSlug: slug });
+    assert.equal((await Capper.findOne({ publicSlug: slug })).userId, 'capper-1');
+    await Capper.create({ guildId, userId: 'capper-2', username: 'second' });
+    await assert.rejects(Capper.update({ guildId, userId: 'capper-2' }, { publicSlug: slug }), (error) => error.code === '23505');
+    await Capper.update({ guildId, userId: 'capper-1' }, { publicSlug: null });
+    assert.equal(await Capper.findOne({ publicSlug: slug }), null);
+    await Capper.deleteOne({ guildId, userId: 'capper-2' });
   });
 
   await t.test('a betslip round trips with its defaults', async () => {

@@ -69,6 +69,7 @@
           <a href="#tailing">Tail and fade</a>
           <a href="#reminders">Reminders</a>
           <a href="#stats">Stats and periods</a>
+          <a href="#public-pages">Public record pages</a>
           <a href="#math">The math</a>
           <a href="#exports">Exports</a>
 
@@ -143,7 +144,8 @@
         <p>You need the <b>Manage Server</b> permission for steps 1 to 3.</p>
         <div class="callout"><p><b>Prefer clicking to typing?</b> Everything below can also be done from the web dashboard at
           <a href="https://dashboard.betbuddies.xyz">dashboard.betbuddies.xyz</a> — log in with Discord, pick your server, and
-          set it up, post picks and grade results from the browser. Cappers can log in to post and grade their own picks.</p></div>
+          set it up, post picks and grade results from the browser. Cappers can log in to post and grade their own picks,
+          and to share a <a href="#public-pages">public page</a> of their record.</p></div>
         <ol class="sequence">
           <li>
             <b>Add the bot.</b> Use the <a data-invite href="https://discord.com/oauth2/authorize?client_id=1384053971399737414&amp;permissions=311385246720&amp;scope=bot%20applications.commands">invite link</a>
@@ -339,6 +341,28 @@
           picks. Change it with <code>min-bets</code>, from 1 to 500. <code>/compare</code> scores two cappers metric by
           metric and flags any sample under 20 graded picks.
         </p>
+
+        <h3 id="public-pages">Public record pages</h3>
+        <p>
+          A capper can show their record outside Discord with a public page. In the
+          <a href="https://dashboard.betbuddies.xyz">dashboard</a>, open <b>My record</b> and press
+          <b>Turn on public page</b>, then copy the link and share it anywhere. Anyone with the link can open it without
+          logging in. When the link is posted somewhere with previews, such as Discord or X, it shows the same card as
+          <code>/mystats</code>.
+        </p>
+        <p>
+          The page shows the capper's name, avatar, tier and an optional bio, the server's name, their profit, ROI, win
+          rate, edge and streak, the profit curve, their form, splits by sport and bet type, and their latest graded picks.
+          <b>Pending picks are only counted</b>, so a pick never appears outside the server before it is graded. The page
+          is unlisted: links can't be guessed, and search engines are asked not to index them.
+        </p>
+        <ul>
+          <li>Turning the page off breaks the link at once. Turning it on again makes a new one.</li>
+          <li>Admins can switch public pages off for the whole server in the dashboard's <b>Settings</b>, which takes every
+            page there down straight away. A deactivated capper's page is down too.</li>
+          <li>Records belong to registered cappers. Someone who posts through the capper role needs an admin to add them
+            before their record, or a page for it, can be shown.</li>
+        </ul>
       </section>
 
       <!-- ── Math ─────────────────────────────────────────────────────── -->
@@ -356,7 +380,7 @@
           </div>
           <div>
             <dt>ROI</dt>
-            <dd><code>profit ÷ units risked</code>, with pushes counted as risked. A capper can have a high win rate and a negative ROI by laying bad prices, and ROI is what shows it.</dd>
+            <dd><code>profit ÷ units staked on wins and losses</code>. A push hands its stake back with no action, so it is left out, the same way win rate leaves it out. A capper can have a high win rate and a negative ROI by laying bad prices, and ROI is what shows it.</dd>
           </div>
           <div>
             <dt>Implied probability</dt>

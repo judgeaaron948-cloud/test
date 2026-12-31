@@ -27,6 +27,10 @@ const table = defineTable({
 
     addedBy: {},
 
+    // The link of their public record page (/c/<publicSlug>), or null while
+    // it is off. Turning it off and on again makes a new link.
+    publicSlug: {},
+
     // ── Cached stats (derived) ──────────────────────────────────────────
     wins: {},
     losses: {},

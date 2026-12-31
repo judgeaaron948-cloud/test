@@ -3,6 +3,8 @@
 
 const V = new URL(import.meta.url).searchParams.get('v') ?? '1';
 const app = document.getElementById('app');
+// The profit curve is shared with the public record page, which draws it on the server.
+const { curveSvg } = await import(`/chart.mjs?v=${encodeURIComponent(V)}`);
 
 // ── Templates ───────────────────────────────────────────────────────────────
 
@@ -145,13 +147,24 @@ async function busy(button, action) {
 
 // ── Router ──────────────────────────────────────────────────────────────────
 
-const PAGES = ['overview', 'post', 'picks', 'leaderboard', 'cappers', 'settings'];
+const PAGES = ['overview', 'post', 'picks', 'profile', 'leaderboard', 'cappers', 'settings'];
+const TITLES = { overview: 'Overview', post: 'Post a pick', picks: 'Picks', profile: 'Record', leaderboard: 'Leaderboard', cappers: 'Cappers', settings: 'Settings' };
 
 function parseRoute(pathname) {
-  const match = /^\/s\/(\d{15,25})(?:\/([a-z]+))?\/?$/.exec(pathname);
-  if (match) return { guildId: match[1], page: PAGES.includes(match[2] ?? 'overview') ? match[2] ?? 'overview' : null };
+  const match = /^\/s\/(\d{15,25})(?:\/([a-z]+)(?:\/(\d{15,25}))?)?\/?$/.exec(pathname);
+  if (match) {
+    const page = match[2] ?? 'overview';
+    // Only a profile takes a member: /s/<server>/profile/<member>.
+    if (!PAGES.includes(page) || (match[3] && page !== 'profile')) return { page: null };
+    return { guildId: match[1], page, member: match[3] ?? null };
+  }
   if (pathname === '/' || pathname === '') return { page: 'servers' };
   return { page: null };
+}
+
+/** The tab title: the page, then the server. */
+function setTitle(...parts) {
+  document.title = [...parts.filter(Boolean), 'BetBuddies'].join(' · ');
 }
 
 function navigate(path, { replace = false } = {}) {
@@ -171,16 +184,19 @@ window.addEventListener('popstate', () => { state.dirty = false; route(); });
 window.addEventListener('beforeunload', (event) => { if (state.dirty) { event.preventDefault(); event.returnValue = ''; } });
 
 async function route() {
-  const { page, guildId } = parseRoute(location.pathname);
+  const { page, guildId, member } = parseRoute(location.pathname);
   closeMenus();
-  if (page === 'servers') { stopLive(); return renderServers(); }
-  if (!page) return renderMissing();
+  if (page === 'servers') { stopLive(); setTitle('Your servers'); return renderServers(); }
+  if (!page) { setTitle('Not found'); return renderMissing(); }
   const server = state.me.servers.find((entry) => entry.id === guildId);
-  if (!server || !server.botIn) { stopLive(); return renderMissing(server); }
+  if (!server || !server.botIn) { stopLive(); setTitle('Not found'); return renderMissing(server); }
   if (['cappers', 'settings'].includes(page) && server.role !== 'admin') return navigate(`/s/${guildId}`, { replace: true });
   state.page = page;
   state.guildId = guildId;
-  renderShell(server, page);
+  state.member = page === 'profile' && member !== state.me.user.id ? member : null;
+  setTitle(TITLES[page], server.name);
+  // Someone else's record is reached from the leaderboard, so that tab stays lit.
+  renderShell(server, page === 'profile' && state.member ? 'leaderboard' : page);
   startLive(guildId);
   return renderPage();
 }
@@ -255,10 +271,13 @@ document.addEventListener('keydown', (event) => { if (event.key === 'Escape') cl
 function renderShell(server, page) {
   const base = `/s/${server.id}`;
   const admin = server.role === 'admin';
+  // Registered cappers have a record; an admin who never posted has none to show.
+  const hasRecord = Boolean(server.capper) || server.role === 'capper';
   const nav = [
     ['overview', base, 'house', 'Overview'],
     ['post', `${base}/post`, 'paper-plane-tilt', 'Post a pick'],
     ['picks', `${base}/picks`, 'ticket', admin ? 'Picks' : 'My picks'],
+    ...(hasRecord ? [['profile', `${base}/profile`, 'chart-line-up', 'My record']] : []),
     ['leaderboard', `${base}/leaderboard`, 'trophy', 'Leaderboard'],
     ...(admin ? [['cappers', `${base}/cappers`, 'users', 'Cappers'], ['settings', `${base}/settings`, 'gear-six', 'Settings']] : []),
   ];
@@ -272,9 +291,17 @@ function renderShell(server, page) {
         </nav>
         <a class="side-foot" href="https://discord.com/channels/${server.id}" target="_blank" rel="noopener">${icon('discord-logo')}<span>Open in Discord</span>${icon('arrow-square-out', 'ext')}</a>
       </aside>
-      <section class="content" id="content" tabindex="-1"><div class="loading-page"><span class="spinner"></span></div></section>
+      <section class="content" id="content" tabindex="-1">${skeleton()}</section>
     </div>`);
 }
+
+/** Grey shapes where the page will be, while it loads. */
+const skeleton = () => html`
+  <div class="loading-page" aria-busy="true" aria-label="Loading">
+    <div class="sk sk-title"></div><div class="sk sk-line"></div>
+    <div class="sk-row"><div class="sk sk-tile"></div><div class="sk sk-tile"></div><div class="sk sk-tile"></div><div class="sk sk-tile"></div></div>
+    <div class="sk sk-card"></div>
+  </div>`;
 
 const content = () => document.getElementById('content');
 
@@ -313,6 +340,7 @@ document.addEventListener('click', (event) => {
 const REFRESH_ON = {
   overview: ['picks', 'cappers', 'settings'],
   picks: ['picks'],
+  profile: ['picks', 'cappers', 'settings'],
   leaderboard: ['picks', 'cappers'],
   cappers: ['cappers', 'picks', 'settings'],
   post: ['settings'],
@@ -337,7 +365,8 @@ function startLive(guildId) {
     let kind = 'picks';
     try { kind = JSON.parse(event.data).kind; } catch { /* keep the default */ }
     if (!(REFRESH_ON[state.page] ?? []).includes(kind)) return;
-    if (state.page === 'settings' && state.dirty) return;
+    // Never repaint over something being edited.
+    if (state.dirty) return;
     clearTimeout(state.refresh);
     state.refresh = setTimeout(() => renderPage({ quiet: true }), 500);
   });
@@ -425,6 +454,22 @@ function renderMissing(server = null) {
 
 // ── Shared pieces ───────────────────────────────────────────────────────────
 
+/** A capper's record in this server; your own lives at /profile. */
+const profileHref = (userId) => `/s/${state.guildId}/profile${userId && userId !== state.me.user.id ? `/${userId}` : ''}`;
+
+function shortDate(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+}
+
+/** The profit curve, with its first date and "Today" under it. */
+function curveBlock(points, { id, label, empty, height = 220 }) {
+  const plot = curveSvg(points, { id, label, height });
+  if (!plot) return html`<div class="empty small">${icon('chart-line-up')}<p>${empty}</p></div>`;
+  return html`<div class="curve">${raw(plot)}</div><div class="curve-foot"><span>${shortDate(points[0].at)}</span><span>Today</span></div>`;
+}
+
 function statusPill(pick) {
   if (pick.status === 'pending') return html`<span class="pill pending">${icon('clock')}Pending</span>`;
   const label = pick.status === 'win' ? 'Win' : pick.status === 'loss' ? 'Loss' : pick.status === 'push' ? 'Push' : pick.statusLabel;
@@ -493,7 +538,7 @@ const streak = (s) => (s ? html`<span class="streak ${s.type}">${s.type === 'win
 
 PAGE_RENDERERS.overview = async (el) => {
   const data = await api(`/guilds/${state.guildId}`);
-  const { all, today } = data.stats;
+  const { all, today, month } = data.stats;
   const missing = (data.checklist ?? []).filter((item) => !item.done && !item.optional);
   // The full list while something required is missing; then only the optional extras left; then nothing.
   const shown = missing.length ? data.checklist : (data.checklist ?? []).filter((item) => !item.done);
@@ -526,12 +571,19 @@ PAGE_RENDERERS.overview = async (el) => {
         ${data.recent.length ? html`<div class="pick-list" data-picks>${data.recent.map((pick) => pickRow(pick, { compact: true }))}</div>`
     : html`<div class="empty small">${icon('ticket')}<p>No picks yet. The first one will show up here the moment it is posted.</p></div>`}
       </section>
-      <section class="card">
-        <div class="card-head"><h2>${icon('trophy')}Top cappers · 30 days</h2><a class="link" href="${base}/leaderboard" data-link>Leaderboard</a></div>
-        ${data.top.length ? html`<ol class="rank-list">
-          ${data.top.map((row, i) => html`<li><span class="rank r${i + 1}">${i + 1}</span>${pic(row.capper.avatar, 'av')}<div><b>${row.capper.name}</b><span>${row.record} · ${pct(row.winRate)}</span></div><strong class="${tone(row.profit)}">${units(row.profit)}</strong></li>`)}
-        </ol>` : html`<div class="empty small">${icon('trophy')}<p>No graded picks in the last 30 days.</p></div>`}
-      </section>
+      <div class="stack">
+        <section class="card">
+          <div class="card-head"><h2>${icon('chart-line-up')}Server profit · 30 days</h2><strong class="card-figure ${tone(month.profit)}">${units(month.profit)}</strong></div>
+          ${curveBlock(data.curve, { id: 'overview', label: 'Server profit over the last 30 days', empty: 'The curve starts with the first pick graded in the last 30 days.' })}
+          ${month.settled ? html`<p class="curve-note">${month.record} · ${pct(month.winRate)} win rate · ${signedPct(month.roi)} ROI</p>` : ''}
+        </section>
+        <section class="card">
+          <div class="card-head"><h2>${icon('trophy')}Top cappers · 30 days</h2><a class="link" href="${base}/leaderboard" data-link>Leaderboard</a></div>
+          ${data.top.length ? html`<ol class="rank-list">
+            ${data.top.map((row, i) => html`<li><a href="${profileHref(row.capper.id)}" data-link><span class="rank r${i + 1}">${i + 1}</span>${pic(row.capper.avatar, 'av')}<div><b>${row.capper.name}</b><span>${row.record} · ${pct(row.winRate)}</span></div><strong class="${tone(row.profit)}">${units(row.profit)}</strong></a></li>`)}
+          </ol>` : html`<div class="empty small">${icon('trophy')}<p>No graded picks in the last 30 days.</p></div>`}
+        </section>
+      </div>
     </div>`);
 };
 
@@ -588,6 +640,214 @@ PAGE_RENDERERS.picks = async (el, { quiet }) => {
   if (!quiet) el.focus({ preventScroll: true });
 };
 
+// ── Record: one capper's profile, and their public page ────────────────────
+
+const recordFilters = { period: 'all' };
+const currentServer = () => state.me.servers.find((entry) => entry.id === state.guildId) ?? null;
+const STREAK_LETTER = { win: 'W', loss: 'L', push: 'P' };
+
+function formStrip(form) {
+  return html`<ol class="form-strip" aria-label="Last ${form.length} graded picks, oldest first">
+    ${form.map((entry) => html`<li class="${entry.status}" title="${shortDate(entry.at)} · ${entry.title} · ${units(entry.net)}"><span aria-hidden="true">${STREAK_LETTER[entry.status] ?? '·'}</span><span class="sr">${entry.status}, ${units(entry.net)}</span></li>`)}
+  </ol>`;
+}
+
+function splitList(rows, scale) {
+  if (!rows.length) return html`<div class="empty small"><p>Nothing graded in this period.</p></div>`;
+  return html`<ul class="split-list">
+    ${rows.map((row) => html`<li>
+      <span class="split-name">${chipIcon(row.icon)}<b>${row.key}</b><em>${row.record}</em></span>
+      <span class="split-bar ${tone(row.profit)}" aria-hidden="true"><i style="width:${scale ? Math.min(100, (Math.abs(row.profit) / scale) * 100).toFixed(1) : 0}%"></i></span>
+      <strong class="${tone(row.profit)}">${units(row.profit)}</strong>
+      <span class="split-roi">${signedPct(row.roi)}</span>
+    </li>`)}
+  </ul>`;
+}
+
+/** A graded pick on a record: read-only, with the day it was posted. */
+function recordPickRow(pick) {
+  const posted = new Date(pick.postedAt);
+  return html`
+    <article class="pick record-pick">
+      <span class="pick-day" title="Posted ${posted.toLocaleString()}"><b>${posted.toLocaleDateString(undefined, { month: 'short' })}</b>${posted.getDate()}</span>
+      <div class="pick-main">
+        <span class="pick-title">${pick.title}</span>
+        ${pick.pick ? html`<p class="pick-text">${pick.pick}</p>` : ''}
+        <div class="pick-meta">${chipIcon(pick.sport.icon)}${pick.sport.value}<i>·</i>${chipIcon(pick.betType.icon)}${pick.betType.value}<i>·</i>${chipIcon(pick.platform.icon)}${pick.platform.value}<i>·</i><span class="stake">${pick.units}U at ${pick.odds}</span>${pick.legs.length ? html`<span class="tag">${plural(pick.legs.length, 'leg')}</span>` : ''}${pick.imported ? html`<span class="tag">Imported</span>` : ''}</div>
+      </div>
+      <div class="pick-side">${statusPill(pick)}</div>
+    </article>`;
+}
+
+/** The public page's controls, for the capper; a status line for admins. */
+function publicCard(data) {
+  const pub = data.public;
+  if (!pub) return '';
+  if (!data.own) {
+    return html`<p class="notice ${pub.live ? 'ok' : 'neutral'}">${icon('globe-simple')}<span>${pub.live
+      ? html`<b>Their public record page is on.</b> <a href="${safeUrl(pub.url)}" target="_blank" rel="noopener">Open it</a>`
+      : pub.on && !pub.allowed ? 'Their public page is hidden: public record pages are off in Settings.' : 'Their public record page is off.'}</span></p>`;
+  }
+  const bio = html`
+    <label class="field bio-field"><span>Bio <em>shown on your public page, ${data.bioMax} characters at most</em></span>
+      <textarea data-bio maxlength="${data.bioMax}" rows="2" placeholder="NBA sides and totals. Every pick posted before tip-off.">${data.capper.bio ?? ''}</textarea></label>
+    <div class="bio-actions" data-bio-actions hidden><button class="btn ghost sm" type="button" data-bio-reset>Cancel</button><button class="btn primary sm" type="button" data-bio-save>${icon('check')}Save bio</button></div>`;
+  if (!pub.allowed) {
+    return html`<section class="card share off">
+      <div class="share-head">${icon('globe-simple', 'share-icon')}<div><h2>Public record page</h2><p>An admin has turned public record pages off for this server, so yours cannot be shown.${pub.on ? ' Your link is kept and works again if they turn them back on.' : ''}</p></div></div>
+    </section>`;
+  }
+  if (!pub.on) {
+    return html`<section class="card share">
+      <div class="share-head">${icon('globe-simple', 'share-icon')}<div>
+        <h2>Share your record outside Discord</h2>
+        <p>Turn on a public page with your name, avatar and bio, this server's name, your numbers and your graded picks. Pending picks stay private. Only people you give the link to will find it, and search engines are asked not to list it.</p>
+      </div>
+      <button class="btn primary" type="button" data-public="on">${icon('globe-simple')}Turn on public page</button></div>
+      ${bio}
+    </section>`;
+  }
+  return html`<section class="card share on">
+    <div class="share-head">${icon('globe-simple', 'share-icon')}<div>
+      <h2>Your public page is on <span class="live-dot" aria-hidden="true"></span></h2>
+      <p>Anyone with this link can see your record and graded picks. Pending picks stay private until they are graded.</p>
+    </div></div>
+    <div class="share-link">
+      <input readonly value="${pub.url}" aria-label="Your public page's link" data-share-url>
+      <button class="btn ghost sm" type="button" data-copy>${icon('copy')}Copy link</button>
+      <a class="btn ghost sm" href="${safeUrl(pub.url)}" target="_blank" rel="noopener">${icon('arrow-square-out')}Open</a>
+    </div>
+    ${bio}
+    <div class="share-foot"><span>Turning it off breaks this link. Turning it on again makes a new one.</span><button class="btn xs ghost" type="button" data-public="off">Turn off</button></div>
+  </section>`;
+}
+
+PAGE_RENDERERS.profile = async (el, { quiet }) => {
+  const member = state.member;
+  const data = await api(`/guilds/${state.guildId}/profile/${member ?? 'me'}?period=${encodeURIComponent(recordFilters.period)}`);
+  if (state.member !== member || state.page !== 'profile') return;
+  if (!data.registered) {
+    mount(el, html`
+      ${pageHead('My record', null)}
+      <div class="card empty">${icon('chart-line-up')}<h3>No record to show yet</h3>
+        <p>Records belong to registered cappers. You can post picks through the capper role, but an admin has to add you on the Cappers page before your record, and a public page for it, can be shown.</p></div>`);
+    return;
+  }
+
+  const { capper, record: r } = data;
+  const s = r.stats;
+  setTitle(data.own ? 'My record' : capper.name, currentServer()?.name);
+  const scale = Math.max(0, ...[...r.sports, ...r.betTypes].map((row) => Math.abs(row.profit)));
+  const since = new Date(capper.since);
+  // The same six numbers, and the same notes, as the public page.
+  const tiles = [
+    ['Win rate', pct(s.winRate), s.avgImplied !== null && s.decided ? `break-even ${pct(s.avgImplied)}` : 'graded picks only', ''],
+    ['Edge', s.edge === null ? '—' : `${signed(s.edge, 1)} pts`, s.edge === null ? 'win rate − break-even' : s.edge >= 0 ? 'beating the prices' : 'behind the prices', s.edge === null ? '' : tone(s.edge)],
+    ['Average odds', s.avgOdds ?? '—', s.avgUnits === null ? 'no graded picks' : `${s.avgUnits.toFixed(2)}U a pick`, ''],
+    ['Streak', s.streak ? `${STREAK_LETTER[s.streak.type]}${s.streak.count}` : '—', s.longestWin ? `best run W${s.longestWin}` : 'pushes skip, not break', s.streak ? (s.streak.type === 'win' ? 'up' : s.streak.type === 'loss' ? 'down' : '') : ''],
+    ['Best pick', s.biggestWin ? units(s.biggestWin.net) : '—', s.biggestWin ? s.biggestWin.title : 'no wins yet', s.biggestWin ? 'up' : ''],
+    ['Pending', String(s.pending), s.pending ? `${s.unitsPending}U in play` : 'nothing open', ''],
+  ];
+
+  mount(el, html`
+    <div class="profile-head">
+      ${pic(capper.avatar, 'profile-av')}
+      <div class="profile-id">
+        <p class="eyebrow">${data.own ? 'My record' : 'Capper record'}</p>
+        <h1>${capper.name}${capper.tier ? html`<span class="tag">${capper.tier}</span>` : ''}${capper.active ? '' : html`<span class="tag off">Inactive</span>`}</h1>
+        <p class="profile-sub">@${capper.username}${Number.isNaN(since.getTime()) ? '' : ` · capper here since ${since.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}`}</p>
+        ${capper.bio && !data.own ? html`<p class="profile-bio">${capper.bio}</p>` : ''}
+      </div>
+      <div class="tabs period-tabs" role="tablist" aria-label="Period">${r.periods.map((period) => html`<button type="button" role="tab" class="${period.value === r.period ? 'on' : ''}" aria-selected="${period.value === r.period}" data-period="${period.value}">${period.label}</button>`)}</div>
+    </div>
+
+    ${publicCard(data)}
+
+    <section class="card record-hero">
+      <div class="record-figure">
+        <span class="label">Profit · ${r.periodLabel}</span>
+        <b class="${tone(s.profit)}">${units(s.profit)}</b>
+        <em>${s.settled ? html`${signedPct(s.roi)} ROI · ${s.record} · ${plural(s.settled, 'graded pick')}` : `No graded picks ${r.period === 'all' ? 'yet' : 'in this period'}`}</em>
+      </div>
+      ${curveBlock(r.curve, { id: 'record', height: 260, label: `${capper.name}'s profit, ${r.periodLabel.toLowerCase()}`, empty: r.period === 'all' ? 'The curve starts with the first graded pick.' : 'Nothing was graded in this period. Try a longer one.' })}
+      <p class="windows">${r.windows.map((window) => html`<span><em>${window.label}</em><b class="${tone(window.profit)}">${units(window.profit)}</b></span>`)}</p>
+    </section>
+
+    ${s.settled ? html`<section class="tiles six">${tiles.map(([label, value, note, cls]) => html`<div class="tile"><span>${label}</span><b class="${cls}">${value}</b><em>${note}</em></div>`)}</section>` : ''}
+
+    ${r.form.length ? html`<section class="card">
+      <div class="card-head"><h2>${icon('lightning')}Form</h2><span class="muted">Last ${plural(r.form.length, 'graded pick')}, oldest first</span></div>
+      ${formStrip(r.form)}
+    </section>` : ''}
+
+    ${s.settled ? html`<div class="cols even">
+      <section class="card"><div class="card-head"><h2>${icon('target')}By sport</h2></div>${splitList(r.sports, scale)}</section>
+      <section class="card"><div class="card-head"><h2>${icon('ticket')}By bet type</h2></div>${splitList(r.betTypes, scale)}</section>
+    </div>` : ''}
+
+    <section class="card flush">
+      <div class="card-head pad"><h2>${icon('list-checks')}Graded picks</h2><span class="muted">${r.picks.length < s.settled ? `Latest ${r.picks.length} of ${s.settled}` : plural(r.picks.length, 'pick')}</span></div>
+      ${r.picks.length ? html`<div class="pick-list">${r.picks.map(recordPickRow)}</div>`
+    : html`<div class="empty">${icon('ticket')}<h3>Nothing graded yet</h3><p>${r.period === 'all' ? 'Graded picks show up here, newest first.' : 'Nothing was graded in this period.'}</p></div>`}
+    </section>
+    ${r.imported ? html`<p class="hint">${icon('info')}<span>${plural(r.imported, 'pick')} in this period came from an imported betting log rather than Discord, and are marked Imported.</span></p>` : ''}`);
+
+  el.querySelectorAll('[data-period]').forEach((button) => button.addEventListener('click', () => {
+    recordFilters.period = button.dataset.period;
+    renderPage();
+  }));
+  bindPublicCard(el, data);
+  if (!quiet) el.focus({ preventScroll: true });
+};
+
+function bindPublicCard(el, data) {
+  const bio = el.querySelector('[data-bio]');
+  const actions = el.querySelector('[data-bio-actions]');
+  if (bio) {
+    const saved = data.capper.bio ?? '';
+    const sync = () => {
+      state.dirty = bio.value.trim() !== saved.trim();
+      actions.hidden = !state.dirty;
+    };
+    bio.addEventListener('input', sync);
+    el.querySelector('[data-bio-reset]').addEventListener('click', () => { bio.value = saved; sync(); });
+    el.querySelector('[data-bio-save]').addEventListener('click', async (event) => {
+      try {
+        await busy(event.currentTarget, () => api(`/guilds/${state.guildId}/profile`, { method: 'PATCH', body: { bio: bio.value } }));
+        state.dirty = false;
+        toast('Bio saved.', { kind: 'success' });
+        renderPage({ quiet: true });
+      } catch (error) {
+        toast(error.message, { kind: 'error' });
+      }
+    });
+  }
+  el.querySelector('[data-copy]')?.addEventListener('click', async () => {
+    const url = el.querySelector('[data-share-url]').value;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast('Link copied. Paste it anywhere you want to show your record.', { kind: 'success' });
+    } catch {
+      el.querySelector('[data-share-url]').select();
+      toast('Press Ctrl+C to copy the link.', { kind: 'info' });
+    }
+  });
+  el.querySelectorAll('[data-public]').forEach((button) => button.addEventListener('click', async () => {
+    const on = button.dataset.public === 'on';
+    if (!on && !await confirmDialog({ title: 'Turn off your public page?', body: 'The link stops working straight away. If you turn the page on again later, it gets a new link.', confirm: 'Turn off', danger: true })) return;
+    try {
+      const result = await busy(button, () => api(`/guilds/${state.guildId}/profile`, { method: 'PATCH', body: { public: on } }));
+      const server = currentServer();
+      if (server?.capper) server.capper.public = result.public.on;
+      state.dirty = false;
+      toast(on ? 'Your public page is on. Copy the link to share it.' : 'Your public page is off. The old link no longer works.', { kind: 'success', link: on ? result.public.url : null, linkLabel: 'Open' });
+      renderPage({ quiet: true });
+    } catch (error) {
+      toast(error.message, { kind: 'error' });
+    }
+  }));
+}
+
 // ── Leaderboard ─────────────────────────────────────────────────────────────
 
 const boardFilters = { period: '30d', metric: 'profit', min: 1 };
@@ -596,7 +856,7 @@ PAGE_RENDERERS.leaderboard = async (el) => {
   const data = await api(`/guilds/${state.guildId}/leaderboard?${new URLSearchParams(boardFilters)}`);
   const metricLabel = data.metrics.find((metric) => metric.value === data.metric)?.label ?? 'Profit';
   mount(el, html`
-    ${pageHead('Leaderboard', `Ranked by ${metricLabel.toLowerCase()}. Built from graded picks only.`)}
+    ${pageHead('Leaderboard', `Ranked by ${metricLabel.toLowerCase()}. Built from graded picks only. Open a capper to see their full record.`)}
     <div class="filters"><div class="filter-row">
       <select data-board="period" aria-label="Period">${data.periods.map((period) => html`<option value="${period.value}" ${period.value === data.period ? raw('selected') : ''}>${period.label}</option>`)}</select>
       <select data-board="metric" aria-label="Rank by">${data.metrics.map((metric) => html`<option value="${metric.value}" ${metric.value === data.metric ? raw('selected') : ''}>Rank by ${metric.label}</option>`)}</select>
@@ -609,7 +869,7 @@ PAGE_RENDERERS.leaderboard = async (el) => {
           ${data.rows.map((row) => html`
             <div class="board-row ${row.capper.me ? 'me' : ''}" role="row">
               <span class="rank r${row.rank}">${row.rank}</span>
-              <span class="who">${pic(row.capper.avatar, 'av')}<b>${row.capper.name}</b>${row.capper.tier ? html`<span class="tag">${row.capper.tier}</span>` : ''}${row.capper.me ? html`<span class="tag me">You</span>` : ''}</span>
+              <a class="who" href="${profileHref(row.capper.id)}" data-link>${pic(row.capper.avatar, 'av')}<b>${row.capper.name}</b>${row.capper.tier ? html`<span class="tag">${row.capper.tier}</span>` : ''}${row.capper.me ? html`<span class="tag me">You</span>` : ''}</a>
               <span data-label="Record">${row.record}</span>
               <span data-label="Win rate">${pct(row.winRate)}</span>
               <span data-label="ROI" class="${tone(row.roi)}">${signedPct(row.roi)}</span>
@@ -908,10 +1168,11 @@ PAGE_RENDERERS.cappers = async (el) => {
   const active = data.cappers.filter((capper) => capper.active);
   const inactive = data.cappers.filter((capper) => !capper.active);
   const row = (capper) => html`
-    <div class="capper ${capper.active ? '' : 'off'}">
+    <div class="capper-row ${capper.active ? '' : 'off'}">
       ${pic(capper.avatar, 'av lg')}
       <div class="capper-main">
-        <b>${capper.name}</b>${capper.tier ? html`<span class="tag">${capper.tier}</span>` : ''}${capper.active ? '' : html`<span class="tag off">Inactive</span>`}
+        <a class="capper-name" href="${profileHref(capper.id)}" data-link>${capper.name}</a>${capper.tier ? html`<span class="tag">${capper.tier}</span>` : ''}${capper.active ? '' : html`<span class="tag off">Inactive</span>`}
+        ${capper.publicUrl && capper.active && data.publicProfiles ? html`<a class="tag public" href="${safeUrl(capper.publicUrl)}" target="_blank" rel="noopener" title="Their public record page">${icon('globe-simple')}Public</a>` : ''}
         <span>@${capper.username} · ${plural(capper.picks, 'pick')}${capper.pending ? ` · ${capper.pending} pending` : ''}</span>
       </div>
       <div class="capper-stats"><span>${capper.record}</span><span class="${tone(capper.profit)}">${units(capper.profit)}</span><span>${signedPct(capper.roi)} ROI</span></div>
@@ -1025,7 +1286,7 @@ PAGE_RENDERERS.settings = async (el) => {
     <label class="toggle"><input type="checkbox" data-key="${key}" ${current[key] ? raw('checked') : ''}><span class="knob" aria-hidden="true"></span><span><b>${title}</b><em>${text}</em></span></label>`;
 
   mount(el, html`
-    ${pageHead('Settings', 'Everything /config does. Changes apply in Discord as soon as you save.')}
+    ${pageHead('Settings', 'Everything /config does, plus public record pages. Changes apply in Discord as soon as you save.')}
     <form class="settings" data-settings novalidate>
       <section class="card">
         <div class="card-head"><h2>${icon('hash')}Channels</h2></div>
@@ -1046,6 +1307,10 @@ PAGE_RENDERERS.settings = async (el) => {
         ${toggle('allowTailing', 'Tail and Fade buttons', 'Members can tail or fade every pick, and the counts show on the card.')}
         ${toggle('requireImage', 'Screenshot required', 'Every pick needs a slip screenshot.')}
         ${toggle('autoThread', 'Thread on every pick', 'Opens a discussion thread under each new pick.')}
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>${icon('globe-simple')}Public record pages</h2></div>
+        ${toggle('publicProfiles', 'Cappers can share their record', 'Each capper chooses whether to turn on a page anyone with the link can open, from My record. It shows graded picks only. Switching this off takes every page in this server down at once.')}
       </section>
       <section class="card">
         <div class="card-head"><h2>${icon('bell-ringing')}Grading reminders</h2></div>

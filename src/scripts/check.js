@@ -41,6 +41,8 @@ const libs = [
   '../services/reminders',
   '../services/slips',
   '../lib/slipLinks',
+  '../web',
+  '../web/recordPage',
 ];
 
 for (const lib of libs) {

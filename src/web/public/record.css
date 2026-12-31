@@ -1,0 +1,262 @@
+/* BetBuddies public record pages (/c/<link>). Same palette and type as the site and the dashboard,
+   plus a mono face for the numbers: this page is a set of receipts, and receipts are printed. */
+:root {
+  --bg: #09090b;
+  --panel: #111115;
+  --panel-2: #16161b;
+  --line: rgba(255, 255, 255, .07);
+  --line-bright: rgba(255, 255, 255, .13);
+  --text: #f4f4f6;
+  --text-2: #c9c9d1;
+  --muted: #8d8d99;
+  --dim: #6f6f7b;
+  --red: #ef2b4f;
+  --red-hot: #ff4d6d;
+  --red-glow: rgba(239, 43, 79, .35);
+  --green: #3ddc84;
+  --loss: #ff5a5f;
+  --gold: #f5b942;
+  --push: #a3a6b1;
+  --display: 'Outfit', 'Segoe UI', sans-serif;
+  --body: 'Inter', 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --ease: cubic-bezier(.2, .75, .2, 1);
+  --wrap: min(1080px, calc(100% - 2.5rem));
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+  font: 400 15px/1.55 var(--body); -webkit-font-smoothing: antialiased;
+  background-image: radial-gradient(1100px 520px at 18% -12%, rgba(142, 13, 40, .22), transparent 70%);
+  background-repeat: no-repeat;
+}
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+h1, h2, h3, p, ol, ul { margin: 0; }
+::selection { background: var(--red); color: #fff; }
+:focus-visible { outline: 2px solid var(--red-hot); outline-offset: 3px; border-radius: 8px; }
+[hidden] { display: none !important; }
+.i { width: 18px; height: 18px; flex: none; fill: currentColor; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.up { color: var(--green); }
+.down { color: var(--loss); }
+.flat { color: var(--text); }
+img.emo { display: inline-block; width: 16px; height: 16px; border-radius: 4px; vertical-align: -3px; }
+
+/* ── Top bar ───────────────────────────────────────────────────────────── */
+.rp-top { width: var(--wrap); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 0; }
+.rp-brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; }
+.rp-brand img { border-radius: 10px; }
+.rp-brand span { font: 750 1.1rem/1 var(--display); letter-spacing: -.02em; }
+.rp-top-end { display: flex; align-items: center; gap: .5rem; }
+.rp-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 38px; padding: .45rem .95rem;
+  border: 1px solid transparent; border-radius: 11px; color: #fff; background: linear-gradient(180deg, var(--red-hot), var(--red));
+  box-shadow: 0 10px 26px -12px var(--red-glow), inset 0 1px 0 rgba(255, 255, 255, .22);
+  font: 650 .86rem/1 var(--body); text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: transform .15s var(--ease), background-color .15s, border-color .15s;
+}
+.rp-btn:hover { transform: translateY(-1px); }
+.rp-btn.ghost { color: var(--text); background: rgba(255, 255, 255, .04); border-color: var(--line-bright); box-shadow: none; }
+.rp-btn.ghost:hover { background: rgba(255, 255, 255, .08); }
+.rp-btn .i { width: 16px; height: 16px; }
+
+/* ── Layout ────────────────────────────────────────────────────────────── */
+.rp { width: var(--wrap); margin: 0 auto; padding: 1.6rem 0 3.5rem; display: grid; gap: 1.2rem; }
+.rp h2 { color: var(--muted); font: 800 .7rem/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; }
+
+/* ── Who ───────────────────────────────────────────────────────────────── */
+.rp-id { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1.5rem; margin-bottom: .6rem; }
+.rp-av { width: 104px; height: 104px; border-radius: 32px; object-fit: cover; background: var(--panel-2); box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px rgba(239, 43, 79, .6), 0 22px 50px -20px var(--red-glow); }
+.rp-eyebrow { display: inline-flex; align-items: center; gap: .4rem; color: var(--red-hot); font: 800 .7rem/1 var(--body); letter-spacing: .16em; text-transform: uppercase; }
+.rp-eyebrow .i { width: 16px; height: 16px; }
+.rp-id h1 { margin: .45rem 0 .5rem; font: 800 clamp(2.4rem, 6.2vw, 4.1rem)/.95 var(--display); letter-spacing: -.045em; overflow-wrap: anywhere; }
+.rp-where { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; color: var(--muted); font-size: .95rem; }
+.rp-where b { color: var(--text-2); font-weight: 650; }
+.rp-server { width: 22px; height: 22px; border-radius: 7px; object-fit: cover; }
+.rp-tier { padding: .14rem .5rem; border: 1px solid rgba(245, 185, 66, .35); border-radius: 999px; color: var(--gold); background: rgba(245, 185, 66, .08); font: 800 .66rem/1.4 var(--body); letter-spacing: .08em; text-transform: uppercase; }
+.rp-dot { opacity: .5; }
+.rp-bio { max-width: 62ch; margin-top: .7rem; color: var(--text-2); white-space: pre-line; overflow-wrap: anywhere; }
+
+/* ── The board: profit, period, curve ──────────────────────────────────── */
+.rp-board {
+  position: relative; overflow: hidden; padding: 1.6rem 1.7rem 1.3rem;
+  border: 1px solid var(--line-bright); border-radius: 26px; background: linear-gradient(165deg, #16161b, #0d0d11 70%);
+  box-shadow: 0 40px 90px -50px rgba(0, 0, 0, .9);
+  animation: rise .6s var(--ease) both;
+}
+.rp-board::before { content: ''; position: absolute; width: 520px; height: 320px; left: -120px; top: -160px; border-radius: 50%; background: rgba(239, 43, 79, .13); filter: blur(70px); pointer-events: none; }
+.rp-board.up::before { background: rgba(61, 220, 132, .1); }
+.rp-board.down::before { background: rgba(255, 90, 95, .12); }
+.rp-board-head { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; }
+.rp-label { color: var(--muted); font: 800 .7rem/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; }
+.rp-profit { margin: .55rem 0 .65rem; font: 800 clamp(3.4rem, 11vw, 6.6rem)/.86 var(--display); letter-spacing: -.055em; }
+.rp-profit.up { text-shadow: 0 0 60px rgba(61, 220, 132, .25); }
+.rp-profit.down { text-shadow: 0 0 60px rgba(255, 90, 95, .22); }
+.rp-sub { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .55rem; color: var(--text-2); font-size: .98rem; font-variant-numeric: tabular-nums; }
+.rp-sub b { color: var(--text); font: 600 1rem/1 var(--mono); }
+.rp-sub i { color: var(--dim); font-style: normal; }
+.rp-periods { display: inline-flex; flex-wrap: wrap; gap: .2rem; padding: .25rem; border: 1px solid var(--line-bright); border-radius: 13px; background: rgba(0, 0, 0, .25); }
+.rp-periods a { padding: .42rem .8rem; border-radius: 9px; color: var(--muted); font-size: .84rem; font-weight: 650; text-decoration: none; transition: color .15s, background-color .15s; }
+.rp-periods a:hover { color: #fff; }
+.rp-periods a.on { color: #fff; background: rgba(255, 255, 255, .09); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
+
+.rp-curve { position: relative; margin: 1.5rem 0 0 2.9rem; }
+.curve-plot { position: relative; height: 280px; }
+.curve-plot svg { display: block; width: 100%; height: 100%; overflow: visible; animation: sweep 1.1s .15s var(--ease) both; }
+.curve-line { fill: none; stroke-width: 3px; stroke-linejoin: round; stroke-linecap: round; }
+.curve-line.up { stroke: var(--green); }
+.curve-line.down { stroke: var(--loss); }
+.curve-line.flat { stroke: var(--push); }
+.curve-grid { stroke: rgba(255, 255, 255, .05); stroke-width: 1px; }
+.curve-zero { stroke: rgba(255, 255, 255, .22); stroke-width: 1px; stroke-dasharray: 5 6; }
+.curve-tick { position: absolute; right: calc(100% + .6rem); transform: translateY(-50%); color: var(--dim); font: 500 .7rem/1 var(--mono); white-space: nowrap; }
+.curve-mark { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--text-2); animation: pop .4s 1.1s var(--ease) both; }
+.curve-mark b { position: absolute; left: 50%; bottom: calc(100% + 7px); transform: translateX(-50%); padding: .15rem .45rem; border: 1px solid var(--line); border-radius: 7px; background: rgba(9, 9, 11, .88); color: var(--text-2); font: 500 .72rem/1.3 var(--mono); white-space: nowrap; }
+/* The low is usually near the start, by the dates: its label sits to the right instead. */
+.curve-mark.low b { left: calc(100% + 8px); bottom: auto; top: 50%; transform: translateY(-50%); }
+.curve-mark.end { width: 14px; height: 14px; margin: -7px 0 0 -7px; background: var(--push); box-shadow: 0 0 0 6px rgba(163, 166, 177, .2); }
+.curve-mark.end.up { background: var(--green); box-shadow: 0 0 0 6px rgba(61, 220, 132, .22), 0 0 24px rgba(61, 220, 132, .6); }
+.curve-mark.end.down { background: var(--loss); box-shadow: 0 0 0 6px rgba(255, 90, 95, .22), 0 0 24px rgba(255, 90, 95, .5); }
+.rp-curve-foot { display: flex; justify-content: space-between; margin: .7rem 0 0 2.9rem; color: var(--dim); font: 500 .76rem/1 var(--mono); }
+.rp-empty { display: grid; justify-items: center; gap: .5rem; margin-top: 1.4rem; padding: 3rem 1rem; border: 1px dashed var(--line-bright); border-radius: 18px; color: var(--muted); text-align: center; }
+.rp-empty .i { width: 30px; height: 30px; color: var(--red-hot); }
+.rp-windows { position: relative; display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; margin-top: 1.3rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .84rem; }
+.rp-windows span { display: inline-flex; align-items: baseline; gap: .5rem; }
+.rp-windows em { color: var(--muted); font-style: normal; }
+.rp-windows b { font: 600 .86rem/1 var(--mono); }
+
+/* ── The numbers, as one scoreboard row ────────────────────────────────── */
+.rp-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--line); animation: rise .6s .08s var(--ease) both; }
+.rp-stat { display: grid; align-content: start; gap: .35rem; min-width: 0; padding: 1.05rem 1.15rem 1.1rem; background: var(--panel); }
+.rp-stat span { color: var(--muted); font: 800 .64rem/1.2 var(--body); letter-spacing: .13em; text-transform: uppercase; }
+.rp-stat b { font: 600 1.45rem/1.1 var(--mono); letter-spacing: -.02em; white-space: nowrap; }
+.rp-stat em { overflow: hidden; color: var(--muted); font-size: .76rem; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── Form guide ────────────────────────────────────────────────────────── */
+.rp-form { display: grid; gap: .8rem; padding: 1.2rem 1.3rem 1rem; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); }
+.rp-form-strip { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0; list-style: none; }
+.rp-form-strip li { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; font: 600 .86rem/1 var(--mono); cursor: default; transition: transform .15s var(--ease); }
+.rp-form-strip li:hover { transform: translateY(-2px); }
+.rp-form-strip li.win { color: #052111; background: var(--green); box-shadow: 0 8px 18px -10px rgba(61, 220, 132, .8); }
+.rp-form-strip li.loss { color: #fff; background: #e5484d; box-shadow: 0 8px 18px -10px rgba(229, 72, 77, .8); }
+.rp-form-strip li.push { color: var(--text-2); background: rgba(255, 255, 255, .1); }
+/* The key is as wide as the strip, so "Latest" sits under the last square. */
+.rp-form-body { display: inline-grid; gap: .55rem; justify-self: start; max-width: 100%; }
+.rp-form-key { display: flex; justify-content: space-between; color: var(--dim); font: 500 .7rem/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+
+/* ── Splits ────────────────────────────────────────────────────────────── */
+.rp-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1.2rem; }
+.rp-split { padding: 1.2rem 1.3rem .7rem; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); }
+.rp-split ul { margin-top: .6rem; padding: 0; list-style: none; }
+.rp-split li { display: grid; grid-template-columns: minmax(0, 1.3fr) 4.6rem minmax(50px, 1fr) 5.4rem 4.2rem; align-items: center; gap: .75rem; padding: .62rem 0; border-top: 1px solid var(--line); }
+.rp-split li:first-child { border-top: 0; }
+.rp-split-name { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.rp-split-name b { overflow: hidden; font-size: .92rem; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.rp-split-record { color: var(--muted); font: 500 .8rem/1 var(--mono); }
+.rp-split-bar { height: 6px; border-radius: 6px; background: rgba(255, 255, 255, .05); overflow: hidden; }
+.rp-split-bar i { display: block; height: 100%; border-radius: inherit; background: var(--green); }
+.rp-split-bar.down i { background: var(--loss); }
+.rp-split-bar.flat i { background: var(--push); }
+.rp-split-profit { font: 600 .9rem/1 var(--mono); text-align: right; }
+.rp-split-roi { color: var(--muted); font: 500 .78rem/1 var(--mono); text-align: right; }
+
+/* ── The receipts: every graded pick as a ticket ───────────────────────── */
+.rp-receipts { display: grid; gap: .9rem; margin-top: .6rem; }
+.rp-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.rp-section-head h2 { color: var(--text); font: 800 1.5rem/1.1 var(--display); letter-spacing: -.03em; text-transform: none; }
+.rp-section-head span { color: var(--muted); font: 500 .8rem/1 var(--mono); }
+.rp-tickets { display: grid; gap: .75rem; padding: 0; list-style: none; }
+.ticket {
+  --notch: 86px;
+  display: grid; grid-template-columns: var(--notch) minmax(0, 1fr) auto; min-height: 112px;
+  border: 1px solid var(--line-bright); border-radius: 16px; background: linear-gradient(90deg, #131318, #101014);
+  /* Two half-moons cut out where the stub tears off. */
+  -webkit-mask: radial-gradient(circle at var(--notch) 0, transparent 10px, #000 10.5px) top / 100% 51% no-repeat,
+    radial-gradient(circle at var(--notch) 100%, transparent 10px, #000 10.5px) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle at var(--notch) 0, transparent 10px, #000 10.5px) top / 100% 51% no-repeat,
+    radial-gradient(circle at var(--notch) 100%, transparent 10px, #000 10.5px) bottom / 100% 51% no-repeat;
+  transition: transform .2s var(--ease), border-color .2s;
+}
+.ticket:hover { transform: translateX(3px); border-color: rgba(255, 255, 255, .2); }
+.t-stub { display: grid; align-content: center; justify-items: center; gap: .1rem; padding: .9rem .4rem; border-right: 2px dashed rgba(255, 255, 255, .11); }
+.t-mon { color: var(--red-hot); font: 800 .66rem/1 var(--body); letter-spacing: .16em; text-transform: uppercase; }
+.t-day { font: 800 2.1rem/1 var(--display); letter-spacing: -.04em; }
+.t-year { color: var(--dim); font: 500 .68rem/1 var(--mono); }
+.t-body { display: grid; align-content: center; gap: .3rem; min-width: 0; padding: .95rem 1.2rem; }
+.t-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; color: var(--muted); font-size: .78rem; }
+.t-meta i { font-style: normal; opacity: .5; }
+.t-tag { margin-left: .3rem; padding: .05rem .4rem; border: 1px solid rgba(245, 185, 66, .35); border-radius: 999px; color: var(--gold); font: 700 .62rem/1.4 var(--body); letter-spacing: .06em; text-transform: uppercase; }
+.t-title { font: 700 1.08rem/1.25 var(--display); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.t-pick { display: -webkit-box; overflow: hidden; color: var(--text-2); font-size: .9rem; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.t-legs { display: grid; gap: .15rem; margin: .1rem 0; padding: 0 0 0 1.2rem; color: var(--text-2); font-size: .84rem; }
+.t-legs li { display: flex; justify-content: space-between; gap: .8rem; max-width: 460px; }
+.t-legs b { font: 500 .8rem/1.5 var(--mono); color: var(--muted); }
+.t-stake { display: flex; align-items: center; gap: .4rem; color: var(--muted); font: 500 .82rem/1 var(--mono); }
+.t-stake b { color: var(--text-2); font-weight: 600; }
+.t-stake .i { width: 15px; height: 15px; color: var(--dim); }
+.t-result { display: grid; align-content: center; justify-items: end; gap: .55rem; min-width: 128px; padding: .9rem 1.3rem; }
+.ticket.win .t-result { background: linear-gradient(90deg, transparent, rgba(61, 220, 132, .06)); }
+.ticket.loss .t-result { background: linear-gradient(90deg, transparent, rgba(255, 90, 95, .06)); }
+.t-stamp { padding: .3rem .6rem .28rem; border: 2px solid currentColor; border-radius: 7px; font: 600 .76rem/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; transform: rotate(-6deg); }
+.ticket.win .t-stamp { color: var(--green); }
+.ticket.loss .t-stamp { color: var(--loss); }
+.ticket.push .t-stamp, .ticket.void .t-stamp { color: var(--push); }
+.t-result > b { font: 600 1.12rem/1 var(--mono); }
+
+/* ── How it is kept ────────────────────────────────────────────────────── */
+.rp-how { display: grid; gap: 1rem; margin-top: .8rem; padding: 1.4rem 1.4rem 1.2rem; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); }
+.rp-how ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .9rem 1.4rem; padding: 0; list-style: none; }
+.rp-how li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .7rem; color: var(--text-2); font-size: .88rem; }
+.rp-how li > .i { width: 30px; height: 30px; padding: 6px; border-radius: 9px; color: var(--red-hot); background: rgba(239, 43, 79, .1); }
+.rp-how li b { color: var(--text); }
+.rp-fine { padding-top: .9rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
+
+/* ── Footer ────────────────────────────────────────────────────────────── */
+.rp-foot { width: var(--wrap); margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem 1rem; padding: 1.2rem 0 2.4rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
+.rp-foot a { display: inline-flex; align-items: center; gap: .35rem; color: var(--red-hot); font-weight: 650; text-decoration: none; }
+.rp-foot a:hover { text-decoration: underline; }
+.rp-foot .i { width: 14px; height: 14px; }
+
+/* ── Not public ────────────────────────────────────────────────────────── */
+.rp-missing { min-height: 70vh; align-content: center; justify-items: center; gap: .9rem; text-align: center; }
+.rp-missing img { border-radius: 20px; box-shadow: 0 16px 40px -14px var(--red-glow); }
+.rp-missing h1 { margin-top: .4rem; font: 800 clamp(1.9rem, 5vw, 2.6rem)/1.05 var(--display); letter-spacing: -.035em; }
+.rp-missing p { max-width: 46ch; color: var(--text-2); }
+.rp-missing .rp-btn { margin-top: .6rem; }
+
+/* ── Motion ────────────────────────────────────────────────────────────── */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+/* The curve draws in from the left, the way the record was built. */
+@keyframes sweep { from { clip-path: inset(-20px 100% -20px -20px); } to { clip-path: inset(-20px -20px -20px -20px); } }
+@keyframes pop { from { opacity: 0; transform: scale(.4); } }
+
+/* ── Smaller screens ───────────────────────────────────────────────────── */
+@media (max-width: 960px) {
+  .rp-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rp-cols { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  :root { --wrap: calc(100% - 1.6rem); }
+  .rp-top .rp-btn:not(.ghost) span { display: none; }
+  .rp-top .rp-btn:not(.ghost) { padding: .45rem .7rem; }
+  .rp-id { grid-template-columns: 1fr; gap: 1rem; }
+  .rp-av { width: 80px; height: 80px; border-radius: 25px; }
+  .rp-board { padding: 1.2rem 1.1rem 1rem; border-radius: 22px; }
+  .rp-curve, .rp-curve-foot { margin-left: 2.4rem; }
+  .curve-plot { height: 210px; }
+  .rp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rp-stat b { font-size: 1.2rem; }
+  .rp-form-strip li { width: 30px; height: 30px; font-size: .78rem; }
+  .rp-split li { grid-template-columns: minmax(0, 1fr) 4.4rem 5.2rem; }
+  .rp-split-bar, .rp-split-roi { display: none; }
+  .ticket { --notch: 62px; grid-template-columns: var(--notch) minmax(0, 1fr); }
+  .t-day { font-size: 1.6rem; }
+  .t-body { padding: .85rem .9rem .3rem; }
+  .t-result { grid-column: 2; display: flex; align-items: center; justify-content: space-between; min-width: 0; padding: .2rem .9rem .9rem; background: none !important; }
+  .t-stamp { transform: rotate(-4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

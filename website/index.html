@@ -112,7 +112,7 @@
       <div class="hero-bg" aria-hidden="true"><span class="streak s1"></span><span class="streak s2"></span></div>
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <a class="news-pill" href="docs/#toolkit"><b>NEW</b><span>Tickets, roles &amp; verification</span><span>See what's new →</span></a>
+          <a class="news-pill" href="docs/#public-pages"><b>NEW</b><span>Public record pages for cappers</span><span>See how they work →</span></a>
           <h1 id="hero-title"><span class="line">Track every pick.</span><span class="line"><span class="grad">Rank every capper.</span></span></h1>
           <p class="hero-lede">The Discord bot built for betting communities. Post picks as polished betslips, grade them in one tap, and let leaderboards, profit and ROI update themselves.</p>
           <div class="hero-actions">
@@ -427,7 +427,7 @@
           <article class="feature reveal" style="--i:2">
             <span class="f-icon"><svg class="i"><use href="#i-trophy"/></svg></span>
             <h3>Leaderboards &amp; profiles</h3>
-            <p>Profit, ROI, win rate, streaks and edge for every capper, rebuilt from the graded slips so nothing can drift.</p>
+            <p>Profit, ROI, win rate, streaks and edge for every capper, rebuilt from the graded slips so nothing can drift. Cappers can share theirs on a public page.</p>
             <a href="docs/#stats">Learn more</a>
           </article>
           <article class="feature reveal">
@@ -507,6 +507,7 @@
               <li>Profit, ROI, win rate and average odds</li>
               <li>Current and longest streaks</li>
               <li>Leaderboards with minimum samples</li>
+              <li>A public record page to share outside Discord</li>
               <li>CSV export with a running profit column</li>
             </ul>
             <a class="show-link" href="docs/#math">See the math</a>
@@ -639,7 +640,7 @@
           </details>
           <details>
             <summary>How are profit and ROI calculated?</summary>
-            <p>Profit is what a win pays, never counting the stake. ROI is profit divided by every unit staked, pushes included, and win rate leaves pushes out. <a href="docs/#math">See the full math</a>.</p>
+            <p>Profit is what a win pays, never counting the stake. ROI is profit divided by the units staked on wins and losses, and win rate is wins over wins and losses. A push hands the stake back, so it counts in neither. <a href="docs/#math">See the full math</a>.</p>
           </details>
           <details>
             <summary>Can a capper change a pick after it's graded?</summary>
@@ -648,6 +649,10 @@
           <details>
             <summary>Do records carry between servers?</summary>
             <p>No. Each server has its own cappers, picks, leaderboards and settings.</p>
+          </details>
+          <details>
+            <summary>Can cappers show their record outside Discord?</summary>
+            <p>Yes. A capper can turn on a public record page from the dashboard and share the link anywhere. It shows graded picks only, so nothing is public before it is settled, and admins can switch public pages off for their server. <a href="docs/#public-pages">How public pages work</a>.</p>
           </details>
         </div>
       </div>
