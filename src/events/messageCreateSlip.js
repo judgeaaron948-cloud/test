@@ -2,21 +2,27 @@
 
 /**
  * Slip links, the Playbook way: reply to any pick with `@BetBuddies` and a
- * book, and the bot answers with a link that opens the book with the bet
- * already in the slip (lib/slipLinks.js reads and draws, services/slips.js
- * matches). Off until UNABATED_API_KEY is set.
+ * book, and the bot answers with the slip as a ticket image and a button per
+ * book that opens it with the bet already in the slip (lib/slipLinks.js reads
+ * and lays out, services/slips.js matches, lib/cards/ticket.js draws).
+ * Off until UNABATED_API_KEY is set.
  *
- * The answer is a reply that says "reading the pick" at once and turns into
- * the slip when the match comes back, usually a few seconds later. Reading
- * the message being replied to needs the Message Content intent; a pick the
- * bot posted is read from its stored slip instead.
+ * While the match runs (usually a few seconds) the bot shows as typing, and
+ * the answer arrives as one reply. When the web server runs, the slip is
+ * saved under a short code and the buttons go through our own /s/ pages
+ * (services/slipShares.js); otherwise they use the slip service's links.
+ *
+ * Reading the message being replied to needs the Message Content intent; a
+ * pick the bot posted is read from its stored slip instead.
  */
 
 const { Events, PermissionFlagsBits } = require('discord.js');
 
 const { Betslip } = require('../models');
 const slips = require('../services/slips');
+const slipShares = require('../services/slipShares');
 const slipLinks = require('../lib/slipLinks');
+const { renderTicket } = require('../lib/cards/ticket');
 const logger = require('../lib/logger').child('slips');
 
 const COOLDOWN_MS = 10_000;
@@ -56,10 +62,29 @@ async function send(message, card) {
   }
 }
 
-/** Turn the "reading the pick" reply into the answer, or post the answer if it is gone. */
-async function finish(sent, message, card) {
-  const edited = sent ? await sent.edit(card.toEdit()).catch(() => null) : null;
-  return edited ?? send(message, card);
+/** "BetBuddies is typing…" until stopped. Discord shows it for ten seconds per call. */
+function keepTyping(channel) {
+  const tick = () => { channel?.sendTyping?.()?.catch?.(() => {}); };
+  tick();
+  const timer = setInterval(tick, 8_000);
+  timer.unref?.();
+  return { stop: () => clearInterval(timer) };
+}
+
+// One saved page per matched slip, however many people ask about it while it is cached.
+const savedCodes = new WeakMap();
+
+/** The slip's code on our own pages, or null while they are not served (or saving failed). */
+function codeFor(result, summary, guildId, shares) {
+  if (!shares.linkBase()) return Promise.resolve(null);
+  if (!savedCodes.has(result)) {
+    savedCodes.set(result, shares.create(result, { guildId, lines: summary.lines }).catch((error) => {
+      logger.warn(`Slip page not saved: ${error.message}`);
+      savedCodes.delete(result);
+      return null;
+    }));
+  }
+  return savedCodes.get(result);
 }
 
 /**
@@ -89,7 +114,13 @@ async function findSource(client, message, request, models) {
  *
  * @returns {Promise<boolean>} whether the message was a slip request
  */
-async function handle(client, message, { service = slips.getService(), models = { Betslip }, now = Date.now() } = {}) {
+async function handle(client, message, {
+  service = slips.getService(),
+  models = { Betslip },
+  shares = slipShares,
+  render = renderTicket,
+  now = Date.now(),
+} = {}) {
   if (!service || !client.user) return false;
   if (!message.guild || message.author?.bot || message.system || message.webhookId) return false;
 
@@ -123,20 +154,31 @@ async function handle(client, message, { service = slips.getService(), models = 
     return true;
   }
 
-  const working = await send(message, slipLinks.workingCard(request.book));
+  const typing = keepTyping(message.channel);
   let card;
   try {
     const result = await service.lookup(found.key, inputs);
-    card = slipLinks.resultCard(result, { book: request.book, authorId: found.source.authorId, pickText: found.source.text });
-    const books = result.slips.filter((slip) => slip.link && slip.matched > 0).length;
+    const summary = slipLinks.summarize(result, { book: request.book, pickText: found.source.text });
+    let code = null;
+    let ticket = null;
+    if (summary.books.length) {
+      code = await codeFor(result, summary, message.guild.id, shares);
+      ticket = await Promise.resolve(render(summary, { code })).catch((error) => {
+        logger.warn(`Ticket not drawn: ${error.message}`);
+        return null;
+      });
+    }
+    card = slipLinks.resultCard(summary, { links: shares.linksFor(code), ticket, authorId: found.source.authorId });
     logger.info(`${message.author.tag ?? message.author.id} asked for ${request.book?.label ?? 'any book'} in ${message.guild.name ?? message.guild.id}: `
-      + `${books} ${books === 1 ? 'book' : 'books'} matched${result.unmatched ? ` (${result.unmatched})` : ''}`);
+      + `${summary.books.length} ${summary.books.length === 1 ? 'book' : 'books'}${code ? ` (/s/${code})` : ''}${result.unmatched ? ` (${result.unmatched})` : ''}`);
   } catch (error) {
     card = slipLinks.errorCard(error);
     const log = error?.code === 'auth' ? logger.error : logger.warn;
     log(`Slip lookup failed (${error?.code ?? 'error'}): ${error?.message ?? error}`);
+  } finally {
+    typing.stop();
   }
-  await finish(working, message, card);
+  await send(message, card);
   return true;
 }
 

@@ -186,6 +186,21 @@ CREATE TABLE IF NOT EXISTS dm_optouts (
   user_id     text PRIMARY KEY,
   created_at  timestamptz NOT NULL DEFAULT now()
 );
+
+-- Slip links: each matched slip under a short code, for its page at /s/<code>
+-- and the redirects to each book. result is what the slip service returned
+-- (books, prices, legs, links); lines are the numbers written in the pick.
+-- Kept seven days past expires_at, then swept.
+CREATE TABLE IF NOT EXISTS slip_shares (
+  code        text PRIMARY KEY,
+  guild_id    text,
+  result      jsonb NOT NULL,
+  lines       jsonb NOT NULL DEFAULT '[]',
+  clicks      integer NOT NULL DEFAULT 0,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  expires_at  timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS slip_shares_expiry ON slip_shares (expires_at);
 `;
 
 /**

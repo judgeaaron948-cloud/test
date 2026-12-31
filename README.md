@@ -31,6 +31,7 @@ npm start
 | `TZ` | no | Time zone for periods like Today, e.g. `America/New_York` (default: the host's) |
 | `UNABATED_API_KEY` | no | Turns on [slip links](#slip-links). Off while blank |
 | `UNABATED_API_BASE_URL` | no | The slip API's address (default: `https://data.unabated.com`) |
+| `SLIP_LINK_URL` | no | Another domain for slip pages, pointed at the bot's service (default: `DASHBOARD_URL`) |
 
 **Gateway intents:** enable **Server Members Intent** in the Developer Portal. It is needed to read
 member roles for the capper-role check. Message Content is no longer required for picks; slip links
@@ -217,11 +218,29 @@ replies with a link that opens that book with the bet already in the slip:
 | On its own: `@BetBuddies fd Lakers -3.5`, or with a screenshot attached | The same, for the pick in your message |
 | Just `@BetBuddies` | How it works |
 
-The reply says "reading the pick" at once and turns into the slip a few seconds later: the legs as the
-book matched them, one row per book with its price and how many legs it has, an **Open** button for
-each, and **Compare every book**. A slip that is missing legs says so, and so does a book that matched a
-different line than the pick (226.5 when the pick says 230.5); books that kept the line are listed first.
-Books are named the way people type them (`dk`, `fanduel`, `mgm`, `czr`, `pp`, `ud`, `pick6`, `espn bet`…).
+While it matches, the bot shows as typing; a few seconds later one reply arrives (never edited). It is the
+slip drawn as a printed ticket (`src/lib/cards/ticket.js`): the game or the legs, the asked-for book's price,
+a perforated tear line, and the books under it with their lines and prices in a mono face, the best price
+stamped. Under the image are a button per book with its monogram and price, one to the full slip, and the
+start time in each member's own time zone. A slip that is missing legs says so, and so does a book that
+matched a different line than the pick (226.5 when the pick says 230.5), in the image and in text; books
+that kept the line are listed first. Books are named the way people type them (`dk`, `fanduel`, `mgm`,
+`czr`, `pp`, `ud`, `pick6`, `espn bet`…). Where the image cannot be drawn, the same answer comes as text.
+
+**Our own domain.** The buttons do not link to the slip service. Each slip is saved under a short code in
+`slip_shares` (`src/services/slipShares.js`) and served by the dashboard's web server (`src/web/slipPage.js`):
+
+| Address | What it is |
+| --- | --- |
+| `/s/<code>` | The slip as a page: the bet, every book with its line and price, the best price stamped. `?book=dk` marks the one asked for |
+| `/s/<code>/<book>` | A redirect to that book through the slip service's own link, unchanged, so the partner attribution survives. Taps are counted |
+| `/s/<code>/card.png` | The ticket image, for link previews |
+
+Pages show the prices from when the slip was made and say so. They are unlisted, rate limited and
+`noindex`; after seven days a slip shows as expired, and a week later it is deleted. The links use
+`DASHBOARD_URL` (https://dashboard.betbuddies.xyz); to use another domain, add it to the bot's Railway service
+and set `SLIP_LINK_URL`, e.g. `https://go.betbuddies.xyz`. With the web server off, buttons fall back to the
+slip service's links.
 
 How it works: the pick goes to the [Gambly + Unabated API](https://docs.unabated.com/guides/bet-slips)
 (`POST /api/v1/bet/generate`, then `GET /api/v1/bet/status/{id}` until it is matched), which reads text
@@ -307,6 +326,7 @@ src/
   interactions/            grade, tail, and the component router
   services/reminders.js    periodic sweep for ungraded picks
   services/slips.js        the slip API client, with the shared three-minute cache
+  services/slipShares.js   slips saved under short codes, for their pages on our own domain
   commands/                22 slash commands
   scripts/                 check.js (pre-flight), migrate.js, build-docs.js (website reference)
 test/                      unit tests for odds, stats, embeds, components, CSV, help, the data layer and

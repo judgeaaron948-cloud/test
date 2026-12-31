@@ -123,6 +123,7 @@ function normalize(result) {
         odds: priceOf(bet?.odds?.value),
         live: bet?.isLive === true,
         league: str(bet?.metadata?.league),
+        startsAt: Number.isFinite(Date.parse(bet?.metadata?.timestamp)) ? new Date(bet.metadata.timestamp).toISOString() : null,
         link: safeUrl(bet?.deepLink?.url),
       };
     });

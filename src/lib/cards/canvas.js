@@ -7,8 +7,9 @@
  * platform should lose the images, not the bot, so it is loaded lazily and
  * every caller checks `available()` first.
  *
- * Fonts are the website's: Outfit for display text, Inter for labels
- * (assets/fonts, SIL Open Font Licence).
+ * Fonts are the website's: Outfit for display text, Inter for labels, and
+ * IBM Plex Mono for printed numbers, as on the record pages (assets/fonts,
+ * SIL Open Font Licence).
  */
 
 const fs = require('node:fs');
@@ -26,6 +27,8 @@ const FONTS = [
   ['Inter-Medium.ttf', 'Inter Medium'],
   ['Inter-SemiBold.ttf', 'Inter SemiBold'],
   ['Inter-Bold.ttf', 'Inter Bold'],
+  ['IBMPlexMono-SemiBold.ttf', 'Plex Mono SemiBold'],
+  ['IBMPlexMono-Bold.ttf', 'Plex Mono Bold'],
 ];
 
 /** The card palette: the website's, around the logo red. */

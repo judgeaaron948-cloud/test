@@ -10,6 +10,7 @@
  *   GET  /healthz   "ok", for Railway
  *   /api/*          JSON (src/web/api.js), behind the session cookie
  *   GET  /c/*       public record pages (src/web/recordPage.js), no login
+ *   GET  /s/*       slip pages and links to each book (src/web/slipPage.js), no login
  *   anything else   the single-page app in src/web/public
  *
  * Off unless DISCORD_CLIENT_SECRET is set. Listens on PORT (Railway sets it),
@@ -27,6 +28,8 @@ const oauth = require('./oauth');
 const votes = require('../lib/votes');
 const { ROUTES } = require('./api');
 const { createRecordPages } = require('./recordPage');
+const { createSlipPages } = require('./slipPage');
+const slipShares = require('../services/slipShares');
 const logger = require('../lib/logger').child('dashboard');
 
 const PUBLIC = path.join(__dirname, 'public');
@@ -63,6 +66,7 @@ function createApp(client, overrides = {}) {
   const postLimit = limiter({ windowMs: 60_000, max: 10 });
   const webhookLimit = limiter({ windowMs: 60_000, max: 120 });
   const recordPages = createRecordPages({ client, base: cfg.base, version: cfg.version });
+  const slipPages = createSlipPages({ base: cfg.base, version: cfg.version });
 
   /**
    * top.gg's vote webhook. Only a request signed with TOPGG_WEBHOOK_SECRET is
@@ -201,6 +205,7 @@ function createApp(client, overrides = {}) {
       if (url.pathname === '/login' && req.method === 'GET') return await login(req, res, url);
       if (url.pathname === '/callback' && req.method === 'GET') return await callback(req, res, url);
       if (url.pathname.startsWith('/api/')) return await apiRequest(req, res, url);
+      if (await slipPages.handle(req, res, url)) return undefined;
       if (await recordPages.handle(req, res, url)) return undefined;
 
       if (req.method !== 'GET' && req.method !== 'HEAD') throw new HttpError(405, 'That is not allowed here.');
@@ -243,6 +248,8 @@ function start(client, { port = Number(process.env.PORT) || 8080 } = {}) {
   server.keepAliveTimeout = 65_000;
   server.on('error', (error) => logger.error(`Dashboard server error: ${error.message}`));
   server.listen(port, () => logger.info(`Dashboard listening on port ${port} for ${settings().base}`));
+  // Slip links point at this server's /s/ pages from now on.
+  slipShares.serveFrom(settings().base);
 
   const sweep = setInterval(() => {
     sessions.sweep().catch((error) => logger.debug('Session sweep failed:', error.message));
@@ -256,6 +263,7 @@ function stop() {
   if (!server) return Promise.resolve();
   const closing = server;
   server = null;
+  slipShares.serveFrom(null);
   return new Promise((resolve) => {
     closing.close(() => resolve());
     closing.closeAllConnections?.();

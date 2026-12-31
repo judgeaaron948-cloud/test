@@ -243,6 +243,16 @@ const MONOGRAMS = [
   monogram('book_espnbet', 'EB', '#FF5A36'),
   monogram('book_pinnacle', 'P', '#FF7A1A'),
   monogram('book_hardrock', 'HR', '#9B7BFF'),
+  // Books and exchanges the slip links can open (src/lib/slipLinks.js).
+  monogram('book_fanatics', 'FN', '#F04E5E'),
+  monogram('book_thescore', 'SB', '#00B2FF'),
+  monogram('book_pick6', 'P6', '#A3E635'),
+  monogram('book_novig', 'NV', '#F472B6'),
+  monogram('book_prophetx', 'PX', '#2DD4BF'),
+  monogram('book_kalshi', 'K', '#00C97A'),
+  monogram('book_polymarket', 'PM', '#4D7CFF'),
+  monogram('book_underdogpm', 'UDP', '#FFB020'),
+  monogram('book_betrivers', 'BR', '#5B8DEF'),
 ];
 
 const ALL = [...TILES, ...GLYPHS, ...BUTTONS, ...MONOGRAMS];

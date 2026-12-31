@@ -22,6 +22,7 @@ const emoji = require('./emoji');
 const fmt = require('./format');
 const odds = require('./odds');
 const { postedImageUrl } = require('./pickCard');
+const { MONOGRAMS } = require('../config/emoji');
 
 // ── Sportsbooks ─────────────────────────────────────────────────────────────
 
@@ -32,28 +33,38 @@ const { postedImageUrl } = require('./pickCard');
  * Short aliases that are also everyday words ("stake", "score") are left
  * out, so a typed pick is not mistaken for a book.
  */
-const BOOKS = [
-  { key: 'draftkings', label: 'DraftKings', emoji: 'book_draftkings', aliases: ['draftkings', 'draft kings', 'draftkings sportsbook', 'dk', 'dksb'] },
-  { key: 'fanduel', label: 'FanDuel', emoji: 'book_fanduel', aliases: ['fanduel', 'fan duel', 'fanduel sportsbook', 'fd'] },
-  { key: 'betmgm', label: 'BetMGM', emoji: 'book_betmgm', aliases: ['betmgm', 'bet mgm', 'betmgm sportsbook', 'mgm'] },
-  { key: 'caesars', label: 'Caesars', emoji: 'book_caesars', aliases: ['caesars', 'caesars sportsbook', 'czr'] },
+const RAW_BOOKS = [
+  { key: 'draftkings', label: 'DraftKings', aliases: ['draftkings', 'draft kings', 'draftkings sportsbook', 'dk', 'dksb'] },
+  { key: 'fanduel', label: 'FanDuel', aliases: ['fanduel', 'fan duel', 'fanduel sportsbook', 'fd'] },
+  { key: 'betmgm', label: 'BetMGM', aliases: ['betmgm', 'bet mgm', 'betmgm sportsbook', 'mgm'] },
+  { key: 'caesars', label: 'Caesars', aliases: ['caesars', 'caesars sportsbook', 'czr'] },
   { key: 'fanatics', label: 'Fanatics', aliases: ['fanatics', 'fanatics sportsbook', 'fanatics betting'] },
   { key: 'thescore', label: 'theScore Bet', aliases: ['thescore bet', 'thescorebet', 'thescore', 'the score bet', 'espn bet', 'espnbet'] },
-  { key: 'prizepicks', label: 'PrizePicks', emoji: 'book_prizepicks', aliases: ['prizepicks', 'prize picks', 'pp'] },
+  { key: 'prizepicks', label: 'PrizePicks', aliases: ['prizepicks', 'prize picks', 'pp'] },
   { key: 'pick6', label: 'DraftKings Pick6', aliases: ['draftkings pick6', 'draftkings pick 6', 'dk pick6', 'dk pick 6', 'pick6', 'pick 6'] },
-  { key: 'underdog', label: 'Underdog', emoji: 'book_underdog', aliases: ['underdog', 'underdog fantasy', 'ud'] },
+  { key: 'underdog', label: 'Underdog', aliases: ['underdog', 'underdog fantasy', 'ud'] },
   { key: 'underdogpm', label: 'Underdog Predictions', aliases: ['underdog prediction markets', 'underdog prediction market', 'underdog predictions'] },
   { key: 'novig', label: 'Novig', aliases: ['novig'] },
   { key: 'prophetx', label: 'ProphetX', aliases: ['prophetx', 'prophet x'] },
   { key: 'kalshi', label: 'Kalshi', aliases: ['kalshi'] },
   { key: 'polymarket', label: 'Polymarket', aliases: ['polymarket', 'polymarket us'] },
   // Asked for often, but they may not come back from the slip service; the reply says so.
-  { key: 'bet365', label: 'bet365', emoji: 'book_bet365', aliases: ['bet365', 'bet 365'] },
-  { key: 'hardrock', label: 'Hard Rock Bet', emoji: 'book_hardrock', aliases: ['hard rock bet', 'hardrock bet', 'hard rock', 'hardrock'] },
+  { key: 'bet365', label: 'bet365', aliases: ['bet365', 'bet 365'] },
+  { key: 'hardrock', label: 'Hard Rock Bet', aliases: ['hard rock bet', 'hardrock bet', 'hard rock', 'hardrock'] },
   { key: 'betrivers', label: 'BetRivers', aliases: ['betrivers', 'bet rivers'] },
-  { key: 'pinnacle', label: 'Pinnacle', emoji: 'book_pinnacle', aliases: ['pinnacle'] },
-  { key: 'stake', label: 'Stake', emoji: 'book_stake', aliases: ['stake.com', 'stake.us'] },
+  { key: 'pinnacle', label: 'Pinnacle', aliases: ['pinnacle'] },
+  { key: 'stake', label: 'Stake', aliases: ['stake.com', 'stake.us'] },
 ];
+
+/**
+ * Each book's monogram (config/emoji.js): the emoji on buttons, and the
+ * initials and colour the ticket image and the slip page draw.
+ */
+const MONOGRAM = new Map(MONOGRAMS.map((entry) => [entry.name, entry]));
+const BOOKS = RAW_BOOKS.map((book) => {
+  const mark = MONOGRAM.get(`book_${book.key}`);
+  return { ...book, emoji: mark ? mark.name : null, mark: mark ? { text: mark.text, color: mark.color } : null };
+});
 
 const squash = (value) => String(value ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const escapeRe = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -73,9 +84,13 @@ function bookFor(name) {
   return BY_NAME.get(key) ?? BY_NAME.get(key.replace(/(sportsbook|sports|betting)$/, '')) ?? null;
 }
 
-/** A book for display: a known one, or the service's own name with a plain icon. */
+/** A book for display: a known one, or the service's own name with its initials on grey. */
 function bookOf(name) {
-  return bookFor(name) ?? { key: squash(name) || 'book', label: String(name ?? 'Sportsbook').slice(0, 40), emoji: null };
+  const known = bookFor(name);
+  if (known) return known;
+  const label = String(name ?? 'Sportsbook').slice(0, 40);
+  const initials = label.split(/\s+/).map((word) => word[0]).join('').replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase() || '?';
+  return { key: squash(name) || 'book', label, emoji: null, mark: { text: initials, color: '#B5BAC1' } };
 }
 
 const bookIcon = (book) => (book?.emoji && emoji.E[book.emoji]) || emoji.E.store;
@@ -224,16 +239,15 @@ function inputsOf(source) {
   return inputs;
 }
 
-// ── Replies ─────────────────────────────────────────────────────────────────
+// ── Reading what came back ──────────────────────────────────────────────────
 
-// Every book when none was named; the named one and a few others when it was.
-const MAX_BOOKS = 8;
-const MAX_BOOKS_NAMED = 4;
 const MAX_LEGS = 10;
-const FINE_PRINT = ['Prices can move before the book opens, so check every leg first', '21+', 'Gambling problem? Call 1-800-GAMBLER'];
+const FINE_PRINT = ['Odds move, so check the slip in the book before you bet', '21+', 'Gambling problem? Call 1-800-GAMBLER'];
 
 const safe = (value, max) => fmt.clean(fmt.truncate(String(value ?? ''), max));
 const FULL_GAME = /^(?:full ?game|game|match|full ?time|regulation|ft)$/i;
+const EVENT = /^(.+?)\s+([A-Z][A-Z0-9]{1,4})\s+@\s+(.+?)\s+([A-Z][A-Z0-9]{1,4})$/;
+
 /** "+596", or null for a missing or impossible price. */
 function price(value) {
   if (value === null || value === undefined) return null;
@@ -246,8 +260,29 @@ function price(value) {
  * NOP". When both teams end in an abbreviation, that reads as "LAL @ NOP".
  */
 function eventLabel(event) {
-  const match = /^(.+?)\s+([A-Z][A-Z0-9]{1,4})\s+@\s+(.+?)\s+([A-Z][A-Z0-9]{1,4})$/.exec(String(event ?? '').trim());
+  const match = EVENT.exec(String(event ?? '').trim());
   return match ? `${match[2]} @ ${match[4]}` : event;
+}
+
+/**
+ * One side of that name, in the usual order: "Lakers Los Angeles" is the Los
+ * Angeles Lakers. The city is where the last word starting with the
+ * abbreviation's letter begins (L for LAL, V for VGK); without one the
+ * words are kept as they came.
+ */
+function team(words, abbr) {
+  const parts = words.split(/\s+/);
+  let city = -1;
+  for (let i = parts.length - 1; i >= 1; i -= 1) {
+    if (parts[i][0]?.toUpperCase() === abbr[0]) { city = i; break; }
+  }
+  return { abbr, name: city > 0 ? `${parts.slice(city).join(' ')} ${parts.slice(0, city).join(' ')}` : words };
+}
+
+/** Both teams of a game the service named that way, or null. */
+function teamsOf(event) {
+  const match = EVENT.exec(String(event ?? '').trim());
+  return match ? { away: team(match[1], match[2]), home: team(match[3], match[4]) } : null;
 }
 
 /** A line as people write it: "226.50" is 226.5, "+4.50" is +4.5. */
@@ -258,17 +293,37 @@ function pointsLabel(points) {
   return `${value.startsWith('+') ? '+' : ''}${Number.isInteger(number) ? number : Number(number.toFixed(2))}`;
 }
 
-/** One matched leg: "`1` **LeBron James** · Points Over 25.5 · **-115**". */
-function legLine(leg, index) {
-  const who = leg.player ? `**${safe(leg.player, 50)}**` : safe(eventLabel(leg.event) ?? 'Leg', 70);
+/**
+ * One leg, ready to show: a title (the game as "BAL @ CIN", or the player),
+ * the full matchup under it, and the market with its line.
+ */
+function describeLeg(leg) {
+  const teams = teamsOf(leg.event);
   const side = leg.side && !leg.betType?.toLowerCase().includes(leg.side.toLowerCase()) ? leg.side : null;
-  const what = [leg.betType, side, pointsLabel(leg.points)].filter(Boolean).join(' ');
+  const line = pointsLabel(leg.points);
+  return {
+    title: leg.player ?? eventLabel(leg.event) ?? 'Leg',
+    player: Boolean(leg.player),
+    matchup: teams ? `${teams.away.name} at ${teams.home.name}` : (leg.player ? eventLabel(leg.event) : null),
+    market: [leg.betType, side].filter(Boolean).join(' ') || null,
+    line,
+    period: leg.period && !FULL_GAME.test(leg.period) ? leg.period : null,
+    live: leg.live,
+    price: price(leg.odds),
+    league: leg.league ?? null,
+    startsAt: leg.startsAt ?? null,
+  };
+}
+
+/** One matched leg as a line of text: "`1` **LeBron James** · Points Over 25.5 · **-115**". */
+function legLine(leg, index) {
+  const shown = describeLeg(leg);
   const parts = [
-    who,
-    what ? safe(what, 50) : null,
-    leg.period && !FULL_GAME.test(leg.period) ? safe(leg.period, 20) : null,
-    leg.live ? 'live' : null,
-    price(leg.odds) ? `**${price(leg.odds)}**` : null,
+    leg.player ? `**${safe(shown.title, 50)}**` : safe(shown.title, 70),
+    [shown.market, shown.line].filter(Boolean).length ? safe([shown.market, shown.line].filter(Boolean).join(' '), 50) : null,
+    shown.period ? safe(shown.period, 20) : null,
+    shown.live ? 'live' : null,
+    shown.price ? `**${shown.price}**` : null,
   ];
   return `\`${String(index + 1).padStart(2)}\` ${parts.filter(Boolean).join(' · ')}`;
 }
@@ -309,64 +364,196 @@ function sortSlips(slips, book = null, lines = null) {
     || byPrice(a, b));
 }
 
+/**
+ * Everything the reply, the ticket image and the slip page show, worked out
+ * once so the three always agree: the legs, every book that can open the
+ * pick in order, and the best price among the books that have all of it at
+ * the pick's line.
+ *
+ * @param {object} result   services/slips normalize() output
+ * @param {object} options  book (the one asked for), lines (numbers in the pick), or pickText
+ */
+function summarize(result, { book = null, lines = null, pickText = null } = {}) {
+  const lineSet = lines ? new Set(lines) : linesIn(pickText);
+  const usable = sortSlips((result?.slips ?? []).filter((slip) => slip.link && slip.matched > 0), book, lineSet);
+
+  const books = usable.map((slip) => {
+    const info = bookOf(slip.book);
+    return {
+      key: info.key,
+      label: info.label,
+      emoji: info.emoji,
+      mark: info.mark,
+      price: price(slip.odds),
+      odds: slip.odds,
+      line: slip.legs.length === 1 ? pointsLabel(slip.legs[0].points) : null,
+      matched: slip.matched,
+      requested: slip.requested,
+      complete: complete(slip),
+      lineCheck: lineCheck(slip, lineSet),
+      link: slip.link,
+      asked: Boolean(book) && info.key === book.key,
+      best: false,
+    };
+  });
+
+  // Only a book with the whole pick at its line competes on price, and only
+  // when there are at least two of them is one of them "best".
+  const comparable = books.filter((entry) => entry.complete && entry.lineCheck !== 'different' && entry.odds !== null);
+  if (comparable.length > 1) comparable.reduce((top, entry) => (entry.odds > top.odds ? entry : top)).best = true;
+
+  // The legs as the top book matched them, or as the next book did if it listed none.
+  const top = usable[0] ?? null;
+  const listed = top && !top.legs.length ? usable.find((slip) => slip.legs.length) ?? top : top;
+  const legs = (listed?.legs ?? []).map(describeLeg);
+  const starts = legs.map((leg) => Date.parse(leg.startsAt)).filter(Number.isFinite);
+  const checks = books.map((entry) => entry.lineCheck).filter(Boolean);
+
+  return {
+    books,
+    best: books.find((entry) => entry.best) ?? null,
+    asked: book,
+    askedMissing: Boolean(book) && books.length > 0 && !books.some((entry) => entry.asked),
+    top: books[0] ?? null,
+    legs,
+    legBook: listed ? bookOf(listed.book).label : null,
+    legCount: top ? (top.requested || top.legs.length) : 0,
+    league: legs.find((leg) => leg.league)?.league ?? null,
+    startsAt: starts.length ? new Date(Math.min(...starts)).toISOString() : null,
+    noExactLine: checks.length > 0 && checks.every((check) => check === 'different'),
+    lines: [...lineSet],
+    shareUrl: result?.shareUrl ?? null,
+  };
+}
+
+/** The warnings a member must see before tapping, about the book they will open. */
+function warnings(summary, { missing = true } = {}) {
+  const out = [];
+  const top = summary.top;
+  if (missing && summary.askedMissing) out.push(`No ${safe(summary.asked.label, 40)} slip came back for this pick.`);
+  if (top && top.requested > 0 && !top.complete) out.push(`${safe(top.label, 40)} has only ${top.matched} of ${top.requested} legs.`);
+  if (top?.lineCheck === 'different') out.push(`${safe(top.label, 40)} has ${top.line ? `the ${safe(top.line, 12)} line` : 'a different line'}, not the pick's.`);
+  if (summary.noExactLine) out.push('No book has the exact line from the pick.');
+  return out;
+}
+
+// ── Replies ─────────────────────────────────────────────────────────────────
+
+// The text card lists every book when none was named; the named one and a few others when it was.
+const MAX_BOOKS = 8;
+const MAX_BOOKS_NAMED = 4;
+// The ticket reply has room for four book buttons and the button to the full slip.
+const MAX_BUTTONS = 4;
+
 function linkButton(url, label, icon = 'b_link') {
   return new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(url).setLabel(fmt.truncate(label, 80)).setEmoji(icon);
 }
 
+/** Where a book's button and the "every book" button go: our own pages when there are some. */
+function targets(summary, links) {
+  return {
+    book: (entry) => links?.book?.(entry) ?? entry.link,
+    all: links?.page ? links.page(summary.asked && !summary.askedMissing ? summary.asked.key : null) : summary.shareUrl ?? null,
+  };
+}
+
+/** The line under the ticket: when it starts, whose pick it is, and the fine print. */
+function footLine(summary, authorId) {
+  const at = Date.parse(summary.startsAt);
+  const when = Number.isFinite(at) ? `${at > Date.now() ? 'Starts' : 'Started'} <t:${Math.floor(at / 1000)}:R>` : null;
+  return [when, authorId ? `from <@${authorId}>'s pick` : null, ...FINE_PRINT];
+}
+
 /**
- * The answer: the legs as the top book matched them, then one row per book
- * with its price, how much of the pick it has, and the button that opens it.
+ * The answer, around the ticket image: the image, the warnings that matter
+ * for the first book, a button per book with its price, one to every book,
+ * and the fine print.
  */
-function resultCard(result, { book = null, authorId = null, pickText = null } = {}) {
-  const lines = linesIn(pickText);
-  const usable = sortSlips((result?.slips ?? []).filter((slip) => slip.link && slip.matched > 0), book, lines);
-  if (!usable.length) return noMatchCard(book);
+function ticketCard(summary, { ticket, links = null, authorId = null }) {
+  const go = targets(summary, links);
+  const top = summary.top;
+  const alt = [
+    `Bet slip: ${summary.legs.map((leg) => [leg.title, leg.market, leg.line].filter(Boolean).join(' ')).join(', ')}.`,
+    top?.price ? `${top.label} ${top.price}.` : null,
+    summary.best && summary.best !== top ? `Best price ${summary.best.label} ${summary.best.price}.` : null,
+    `${summary.books.length} ${fmt.plural(summary.books.length, 'book')}.`,
+  ].filter(Boolean).join(' ');
 
-  const top = usable[0];
-  const topBook = bookOf(top.book);
-  const legCount = top.requested || top.legs.length;
-  const missing = book && bookOf(top.book).key !== book.key ? book : null;
+  const card = v2.card();
+  card.image(ticket, 'slip.png', alt);
+  const notes = warnings(summary);
+  if (notes.length) card.text(notes.map((note) => `⚠️ ${note}`));
 
+  const buttons = summary.books.slice(0, MAX_BUTTONS).map((entry) => linkButton(
+    go.book(entry),
+    [entry.label, entry.line, entry.price, entry.complete || entry.requested < 2 ? null : `${entry.matched}/${entry.requested}`].filter(Boolean).join(' '),
+    entry.emoji ?? 'store',
+  ));
+  if (go.all) buttons.push(linkButton(go.all, summary.books.length > MAX_BUTTONS ? `All ${summary.books.length} books` : 'Compare books', 'b_ticket'));
+  card.row(buttons);
+  card.foot(footLine(summary, authorId));
+  return card;
+}
+
+/**
+ * The same answer in text, for a host where the image cannot be drawn: the
+ * legs, then one row per book with its price, line and an Open button.
+ */
+function textCard(summary, { links = null, authorId = null }) {
+  const go = targets(summary, links);
   const card = v2.card();
   card.head('Bet slip ready', {
     icon: '🎟️',
-    meta: [legCount ? `${legCount} ${fmt.plural(legCount, 'leg')}` : null, authorId ? `from <@${authorId}>'s pick` : null],
+    meta: [summary.legCount ? `${summary.legCount} ${fmt.plural(summary.legCount, 'leg')}` : null, authorId ? `from <@${authorId}>'s pick` : null],
   });
-  if (missing) card.text(`-# No ${safe(missing.label, 40)} slip came back for this pick. These books have it:`);
+  if (summary.askedMissing) card.text(`-# No ${safe(summary.asked.label, 40)} slip came back for this pick. These books have it:`);
 
-  // The legs as the top book matched them, or as the next book did if it listed none.
-  const listed = top.legs.length ? top : usable.find((slip) => slip.legs.length) ?? top;
-  const legs = listed.legs.slice(0, MAX_LEGS).map(legLine);
-  if (listed.legs.length > MAX_LEGS) legs.push(`-# and ${listed.legs.length - MAX_LEGS} more`);
-  card.block(`Legs at ${bookOf(listed.book).label}`, legs);
-  if (top.requested > 0 && top.matched < top.requested) {
-    card.text(`⚠️ Only **${top.matched} of ${top.requested}** legs matched at ${safe(topBook.label, 40)}. The slip is missing the rest.`);
-  }
-  const checks = usable.map((slip) => lineCheck(slip, lines)).filter(Boolean);
-  if (checks.length && checks.every((check) => check === 'different')) {
-    card.text('⚠️ No book has the exact line from the pick. These are the closest, so check the line before you bet.');
-  }
+  const legs = summary.legs.slice(0, MAX_LEGS).map((leg, index) => {
+    const parts = [
+      leg.player ? `**${safe(leg.title, 50)}**` : safe(leg.title, 70),
+      [leg.market, leg.line].filter(Boolean).length ? safe([leg.market, leg.line].filter(Boolean).join(' '), 50) : null,
+      leg.period ? safe(leg.period, 20) : null,
+      leg.live ? 'live' : null,
+      leg.price ? `**${leg.price}**` : null,
+    ];
+    return `\`${String(index + 1).padStart(2)}\` ${parts.filter(Boolean).join(' · ')}`;
+  });
+  if (summary.legs.length > MAX_LEGS) legs.push(`-# and ${summary.legs.length - MAX_LEGS} more`);
+  card.block(`Legs at ${summary.legBook ?? 'the book'}`, legs);
+  // The missing book is already said above the legs.
+  const notes = warnings(summary, { missing: false });
+  if (notes.length) card.text(notes.map((note) => `⚠️ ${note}`));
 
   card.divider();
-  const shown = usable.slice(0, book && !missing ? MAX_BOOKS_NAMED : MAX_BOOKS);
-  for (const slip of shown) {
-    const info = bookOf(slip.book);
-    // Books can match a different line (226.5 when 230.5 was asked), so a one-leg slip shows its own.
-    const line = slip.legs.length === 1 ? pointsLabel(slip.legs[0].points) : null;
+  const shown = summary.books.slice(0, summary.asked && !summary.askedMissing ? MAX_BOOKS_NAMED : MAX_BOOKS);
+  for (const entry of shown) {
     const parts = [
-      `${bookIcon(info)} **${safe(info.label, 40)}**`,
-      line ? safe(line, 12) : null,
-      price(slip.odds) ? `**${price(slip.odds)}**` : null,
-      slip.requested > 1 ? `${slip.matched}/${slip.requested} legs${complete(slip) ? '' : ' · missing legs'}` : null,
-      lineCheck(slip, lines) === 'different' ? 'different line' : null,
+      `${bookIcon(entry)} **${safe(entry.label, 40)}**`,
+      entry.line ? safe(entry.line, 12) : null,
+      entry.price ? `**${entry.price}**` : null,
+      entry.requested > 1 ? `${entry.matched}/${entry.requested} legs${entry.complete ? '' : ' · missing legs'}` : null,
+      entry.lineCheck === 'different' ? 'different line' : null,
+      entry.best ? 'best price' : null,
     ];
-    card.section(parts.filter(Boolean).join(' · '), { button: linkButton(slip.link, `Open ${info.label}`) });
+    card.section(parts.filter(Boolean).join(' · '), { button: linkButton(go.book(entry), `Open ${entry.label}`) });
   }
-  if (usable.length > shown.length) card.text(`-# and ${usable.length - shown.length} more ${fmt.plural(usable.length - shown.length, 'book')}`);
+  const more = summary.books.length - shown.length;
+  if (more > 0) card.text(`-# and ${more} more ${fmt.plural(more, 'book')}`);
 
-  if (result.shareUrl) card.row(linkButton(result.shareUrl, 'Compare every book', 'b_chart'));
-  card.foot(FINE_PRINT);
+  if (go.all) card.row(linkButton(go.all, 'Compare every book', 'b_chart'));
+  card.foot(footLine(summary, authorId));
   return card;
+}
+
+/**
+ * The answer to a slip request.
+ *
+ * @param {object} summary  summarize() output
+ * @param {object} options  ticket (the image, when it could be drawn), links (our own pages), authorId
+ */
+function resultCard(summary, options = {}) {
+  if (!summary?.books?.length) return noMatchCard(summary?.asked ?? null);
+  return options.ticket ? ticketCard(summary, options) : textCard(summary, options);
 }
 
 function noMatchCard(book = null) {
@@ -403,10 +590,6 @@ function howToCard(botId) {
   );
 }
 
-function workingCard(book = null) {
-  return v2.notice(`🔎 Reading the pick and finding it ${book ? `at ${safe(book.label, 40)}` : 'at the books'}…`);
-}
-
 function unreadableCard(botId) {
   return v2.notice(
     `I cannot see a pick in that message. Type it after my name, like ${mentionOf(botId)} \`dk Lakers -3.5\`, or attach the slip screenshot.`,
@@ -433,14 +616,19 @@ module.exports = {
   describeBet,
   inputsOf,
   sortSlips,
+  linesIn,
+  summarize,
+  warnings,
+  describeLeg,
+  teamsOf,
   legLine,
   eventLabel,
   pointsLabel,
+  bookIcon,
   resultCard,
   noMatchCard,
   errorCard,
   howToCard,
-  workingCard,
   unreadableCard,
   missingCard,
   ownMessageCard,

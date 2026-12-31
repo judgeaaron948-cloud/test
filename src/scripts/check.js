@@ -40,9 +40,12 @@ const libs = [
   '../interactions',
   '../services/reminders',
   '../services/slips',
+  '../services/slipShares',
   '../lib/slipLinks',
+  '../lib/cards/ticket',
   '../web',
   '../web/recordPage',
+  '../web/slipPage',
 ];
 
 for (const lib of libs) {
