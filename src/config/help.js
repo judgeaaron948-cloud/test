@@ -184,7 +184,7 @@ const CATEGORIES = [
         kind: 'mention',
         description: 'Reply to any pick, typed or a slip screenshot, with `@BetBuddies` and a book, like `@BetBuddies draftkings`, '
           + 'and the bot replies with the slip as a ticket: every book that has it with its line and price, the best price '
-          + 'stamped, and a button that opens each book with the bet already in your slip. Leave the book out to compare them all. '
+          + 'stamped. Its All books button opens the full slip, where each book opens with the bet already in your slip. '
           + 'Check the legs and the price before you place it.',
       },
     ],

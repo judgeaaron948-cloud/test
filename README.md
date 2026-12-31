@@ -221,8 +221,8 @@ replies with a link that opens that book with the bet already in the slip:
 While it matches, the bot shows as typing; a few seconds later one reply arrives (never edited). It is the
 slip drawn as a printed ticket (`src/lib/cards/ticket.js`): the game or the legs, the asked-for book's price,
 a perforated tear line, and the books under it with their lines and prices in a mono face, the best price
-stamped. Under the image are a button per book with its monogram and price, one to the full slip, and the
-start time in each member's own time zone. A slip that is missing legs says so, and so does a book that
+stamped. Under the image is one button, **All N books**, to the full slip page, where each book opens with the
+bet in it, and the start time in each member's own time zone. A slip that is missing legs says so, and so does a book that
 matched a different line than the pick (226.5 when the pick says 230.5), in the image and in text; books
 that kept the line are listed first. Books are named the way people type them (`dk`, `fanduel`, `mgm`,
 `czr`, `pp`, `ud`, `pick6`, `espn bet`…). Where the image cannot be drawn, the same answer comes as text.

@@ -391,13 +391,10 @@ test('the slip card puts the asked-for book first and shows what matched', () =>
   assert.deepEqual(v2.check(payload).problems, []);
 
   const links = nodes.filter((node) => node.type === 2 && node.url).map((node) => [node.label, node.url]);
-  assert.deepEqual(links.slice(0, 3), [
-    ['Open DraftKings', 'https://gambly.com/dl/dk-1'],
-    ['Open FanDuel', 'https://gambly.com/dl/fd-1'],
-    ['Open BetMGM', 'https://gambly.com/dl/mgm-1'],
-  ], 'asked-for book, then whole slips by price, then partial ones');
-  assert.ok(!links.some(([label]) => /Caesars|Some New Book/.test(label)), 'books without a usable link are left out');
-  assert.deepEqual(links.at(-1), ['Compare every book', 'https://gambly.com/s/abc']);
+  assert.deepEqual(links, [['All 3 books', 'https://gambly.com/s/abc']], 'one button, to the full slip');
+  const order = ['DraftKings', 'FanDuel', 'BetMGM'].map((name) => text.indexOf(`**${name}**`));
+  assert.ok(order.every((at) => at > 0) && order[0] < order[1] && order[1] < order[2], 'asked-for book, then whole slips by price, then partial ones');
+  assert.ok(!/Caesars|Some New Book/.test(text), 'books without a usable link are left out');
 
   assert.match(text, /3 legs · from <@222222222222222222>'s pick/);
   assert.match(text, /LEGS AT FANDUEL/, 'DraftKings listed no legs, so the next book\'s are shown');
@@ -497,7 +494,7 @@ test('the ticket draws as a PNG with transparent notches', { skip: !require('../
   assert.equal(await renderTicket({ books: [] }), null, 'nothing to draw without a book');
 });
 
-test('the ticket reply: the image, warnings, a button per book, and our own links', () => {
+test('the ticket reply: the image, warnings, and one button to the full slip on our own domain', () => {
   const summary = slipLinks.summarize(slips.normalize(LIVE_TOTAL), { book: slipLinks.bookFor('dk'), pickText: 'over 230.5' });
   const links = require('../src/services/slipShares').linksFor('AbCdEf23', 'https://dash.example');
   const { payload, nodes, text } = walk(slipLinks.resultCard(summary, { ticket: Buffer.from('png'), links, authorId: USER }));
@@ -510,16 +507,18 @@ test('the ticket reply: the image, warnings, a button per book, and our own link
   assert.match(text, /from <@222222222222222222>'s pick/);
 
   const buttons = nodes.filter((node) => node.type === 2).map((node) => [node.label, node.url]);
-  assert.deepEqual(buttons, [
-    ['DraftKings 226.5 -113', 'https://dash.example/s/AbCdEf23/draftkings'],
-    ['Kalshi 230.5 +128', 'https://dash.example/s/AbCdEf23/kalshi'],
-    ['Polymarket', 'https://dash.example/s/AbCdEf23/polymarket'],
-    ['Compare books', 'https://dash.example/s/AbCdEf23?book=draftkings'],
-  ], 'every button goes through our own domain');
+  assert.deepEqual(buttons, [['All 3 books', 'https://dash.example/s/AbCdEf23?book=draftkings']],
+    'one button: the slip page on our own domain, with the asked-for book marked');
 
-  // Without our pages, the buttons use the slip service's links.
-  const direct = walk(slipLinks.resultCard(summary, { ticket: Buffer.from('png') })).nodes.filter((node) => node.type === 2).map((node) => node.url);
-  assert.deepEqual(direct, ['https://gambly.com/deeplink/dk', 'https://gambly.com/deeplink/kalshi', 'https://gambly.com/deeplink/poly', 'https://gambly.com/share-bet/abc']);
+  // Without our pages, it goes to the slip service's page; without that either, straight to the first book.
+  const shared = walk(slipLinks.resultCard(summary, { ticket: Buffer.from('png') })).nodes.filter((node) => node.type === 2).map((node) => [node.label, node.url]);
+  assert.deepEqual(shared, [['All 3 books', 'https://gambly.com/share-bet/abc']]);
+  const bare = walk(slipLinks.resultCard({ ...summary, shareUrl: null }, { ticket: Buffer.from('png') })).nodes.filter((node) => node.type === 2).map((node) => [node.label, node.url]);
+  assert.deepEqual(bare, [['Open DraftKings -113', 'https://gambly.com/deeplink/dk']]);
+
+  const single = slipLinks.summarize(slips.normalize({ betSlips: [LIVE_TOTAL.betSlips[1]] }));
+  const one = walk(slipLinks.resultCard(single, { ticket: Buffer.from('png'), links })).nodes.filter((node) => node.type === 2).map((node) => node.label);
+  assert.deepEqual(one, ['Open slip'], 'one book is not "All 1 books"');
 });
 
 // ── Slip pages ──────────────────────────────────────────────────────────────
@@ -706,7 +705,8 @@ test('a reply to a pick: typing, then one reply with the ticket and our own link
   assert.equal(drawn[0].options.code, 'AbCdEf23', 'the ticket number is the page code');
   assert.equal(drawn[0].summary.top.key, 'draftkings');
   assert.deepEqual(shares.saved, [{ guildId: 'g1', lines: [560] }]);
-  assert.match(textOf(sent[0]), /https:\/\/dash\.example\/s\/AbCdEf23\/draftkings/);
+  const buttons = sent[0].components.flatMap((part) => JSON.stringify(part.toJSON()).match(/"url":"https:[^"]+"/g) ?? []);
+  assert.deepEqual(buttons, ['"url":"https://dash.example/s/AbCdEf23?book=draftkings"'], 'one button, to the slip page');
 });
 
 test('without our pages or the image, the reply still works with the slip service\'s links', async () => {
@@ -718,7 +718,7 @@ test('without our pages or the image, the reply still works with the slip servic
   await listener.handle(client, msg, { service, shares, render: async () => null });
   assert.equal(sent.length, 1);
   assert.match(textOf(sent[0]), /Bet slip ready/, 'the text card');
-  assert.match(textOf(sent[0]), /https:\/\/gambly\.com\/deeplink\/dk/);
+  assert.match(textOf(sent[0]), /https:\/\/gambly\.com\/share-bet\/ml/, 'its one button goes to the slip service\'s page');
 });
 
 test('a reply to a BetBuddies pick is read from the stored slip', async () => {

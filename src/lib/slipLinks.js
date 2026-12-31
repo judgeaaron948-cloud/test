@@ -442,8 +442,6 @@ function warnings(summary, { missing = true } = {}) {
 // The text card lists every book when none was named; the named one and a few others when it was.
 const MAX_BOOKS = 8;
 const MAX_BOOKS_NAMED = 4;
-// The ticket reply has room for four book buttons and the button to the full slip.
-const MAX_BUTTONS = 4;
 
 function linkButton(url, label, icon = 'b_link') {
   return new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(url).setLabel(fmt.truncate(label, 80)).setEmoji(icon);
@@ -465,9 +463,9 @@ function footLine(summary, authorId) {
 }
 
 /**
- * The answer, around the ticket image: the image, the warnings that matter
- * for the first book, a button per book with its price, one to every book,
- * and the fine print.
+ * The answer, around the ticket image: the image (every book and its price
+ * is on it), the warnings that matter for the first book, one button to the
+ * full slip, and the fine print.
  */
 function ticketCard(summary, { ticket, links = null, authorId = null }) {
   const go = targets(summary, links);
@@ -484,20 +482,25 @@ function ticketCard(summary, { ticket, links = null, authorId = null }) {
   const notes = warnings(summary);
   if (notes.length) card.text(notes.map((note) => `⚠️ ${note}`));
 
-  const buttons = summary.books.slice(0, MAX_BUTTONS).map((entry) => linkButton(
-    go.book(entry),
-    [entry.label, entry.line, entry.price, entry.complete || entry.requested < 2 ? null : `${entry.matched}/${entry.requested}`].filter(Boolean).join(' '),
-    entry.emoji ?? 'store',
-  ));
-  if (go.all) buttons.push(linkButton(go.all, summary.books.length > MAX_BUTTONS ? `All ${summary.books.length} books` : 'Compare books', 'b_ticket'));
-  card.row(buttons);
+  card.row(onlyButton(summary, go));
   card.foot(footLine(summary, authorId));
   return card;
 }
 
 /**
+ * The reply's one button: to the full slip, where every book opens with the
+ * bet in it. Without a slip page it goes straight to the first book instead.
+ */
+function onlyButton(summary, go) {
+  const count = summary.books.length;
+  if (go.all) return linkButton(go.all, count > 1 ? `All ${count} books` : 'Open slip', 'b_ticket');
+  const top = summary.top;
+  return linkButton(go.book(top), [`Open ${top.label}`, top.price].filter(Boolean).join(' '), top.emoji ?? 'store');
+}
+
+/**
  * The same answer in text, for a host where the image cannot be drawn: the
- * legs, then one row per book with its price, line and an Open button.
+ * legs, a line per book with its price and line, and the one button.
  */
 function textCard(summary, { links = null, authorId = null }) {
   const go = targets(summary, links);
@@ -526,21 +529,19 @@ function textCard(summary, { links = null, authorId = null }) {
 
   card.divider();
   const shown = summary.books.slice(0, summary.asked && !summary.askedMissing ? MAX_BOOKS_NAMED : MAX_BOOKS);
-  for (const entry of shown) {
-    const parts = [
-      `${bookIcon(entry)} **${safe(entry.label, 40)}**`,
-      entry.line ? safe(entry.line, 12) : null,
-      entry.price ? `**${entry.price}**` : null,
-      entry.requested > 1 ? `${entry.matched}/${entry.requested} legs${entry.complete ? '' : ' · missing legs'}` : null,
-      entry.lineCheck === 'different' ? 'different line' : null,
-      entry.best ? 'best price' : null,
-    ];
-    card.section(parts.filter(Boolean).join(' · '), { button: linkButton(go.book(entry), `Open ${entry.label}`) });
-  }
+  const rows = shown.map((entry) => [
+    `${bookIcon(entry)} **${safe(entry.label, 40)}**`,
+    entry.line ? safe(entry.line, 12) : null,
+    entry.price ? `**${entry.price}**` : null,
+    entry.requested > 1 ? `${entry.matched}/${entry.requested} legs${entry.complete ? '' : ' · missing legs'}` : null,
+    entry.lineCheck === 'different' ? 'different line' : null,
+    entry.best ? 'best price' : null,
+  ].filter(Boolean).join(' · '));
   const more = summary.books.length - shown.length;
-  if (more > 0) card.text(`-# and ${more} more ${fmt.plural(more, 'book')}`);
+  if (more > 0) rows.push(`-# and ${more} more ${fmt.plural(more, 'book')}`);
+  card.text(rows);
 
-  if (go.all) card.row(linkButton(go.all, 'Compare every book', 'b_chart'));
+  card.row(onlyButton(summary, go));
   card.foot(footLine(summary, authorId));
   return card;
 }
